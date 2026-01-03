@@ -1,0 +1,737 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = "file:./dev.db"
+}
+
+// OTP Verification for Email and Phone
+model OtpVerification {
+  id         String   @id @default(cuid())
+  identifier String // email or phone number
+  type       String // EMAIL or PHONE
+  otp        String
+  expiresAt  DateTime
+  verified   Boolean  @default(false)
+  attempts   Int      @default(0)
+  createdAt  DateTime @default(now())
+
+  @@unique([identifier, type])
+  @@index([identifier])
+}
+
+// User roles: CUSTOMER, ARTIST, ADMIN
+model User {
+  id             String    @id @default(cuid())
+  email          String    @unique
+  password       String
+  name           String?
+  phone          String?
+  address        String?
+  city           String?
+  area           String?
+  profilePicture String?
+  dateOfBirth    DateTime?
+  role           String    @default("CUSTOMER") // CUSTOMER, ARTIST, ADMIN
+  createdAt      DateTime  @default(now())
+  updatedAt      DateTime  @updatedAt
+
+  // Customer Loyalty Fields
+  customerTier         String    @default("BRONZE") // BRONZE, SILVER, GOLD, PLATINUM, VIP
+  customerStatus       String    @default("ACTIVE") // ACTIVE, WARNING, RESTRICTED, SUSPENDED, BANNED
+  reputationScore      Int       @default(100) // 0-100
+  loyaltyPointsBalance Int       @default(0) // Scalar field for current balance
+  totalBookings        Int       @default(0)
+  totalSpent           Float     @default(0)
+  lifetimeValue        Float     @default(0)
+  lastBookingDate      DateTime?
+  registrationDate     DateTime  @default(now())
+  averageRating        Float?
+  totalReviews         Int       @default(0)
+  referralCode         String?   @unique
+  referredBy           String?
+  referralCount        Int       @default(0)
+
+  // Reputation Flags
+  isDiscountEligible Boolean   @default(true)
+  warningCount       Int       @default(0)
+  lastWarningDate    DateTime?
+
+  artist        Artist?
+  bookings      Booking[]      @relation("CustomerBookings")
+  reviews       Review[]
+  conversations Conversation[]
+  messages      Message[]
+
+  // Customer Loyalty Relations
+  customerAnalytics CustomerAnalytics?
+  loyaltyPoints     LoyaltyPoint[]
+  discounts         CustomerDiscount[]
+  behaviors         CustomerBehavior[]
+  reputationAlerts  ReputationAlert[]
+
+  // Enhancement Features Relations
+  userAchievements  UserAchievement[]
+  leaderboards      Leaderboard[]
+  flashSaleBookings FlashSaleBooking[]
+  pointRedemptions  PointRedemption[]
+  reviewVotes       ReviewVote[]
+  transformations   TransformationGallery[]
+  campaignUsage     CampaignUsage[]
+
+  // Social
+  follows       Follow[]       @relation("UserFollows")
+  notifications Notification[]
+}
+
+// Artist profile with all registration fields
+model Artist {
+  id     String @id @default(cuid())
+  userId String @unique
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  // Basic Details
+  fullName       String
+  profilePicture String?
+  phone          String
+  address        String
+  city           String
+  area           String?
+  certifiedBy    String?
+
+  // About Work
+  experience Int // Years of experience
+  expertise  String // HD, AIRBRUSH, BOTH
+
+  // Makeup Charges (in INR)
+  bridalPackage  Float?
+  bridalAirbrush Float?
+  bridalHD       Float?
+  partyPackage   Float?
+  partyAirbrush  Float?
+  partyHD        Float?
+  guestMakeup    Float?
+  bridalMehndi   Float?
+
+  // Additional Info
+  brandsUsed    String? // Comma-separated brands
+  offersCourses Boolean @default(false)
+  ownsSalon     Boolean @default(false)
+  bio           String?
+
+  // Social Links (JSON string)
+  socialLinks String?
+
+  // Custom Services (JSON string: [{ name, price, description }])
+  customServices String?
+
+  // Status
+  status   String  @default("PENDING") // PENDING, APPROVED, SUSPENDED
+  featured Boolean @default(false)
+
+  // Analytics
+  profileViews Int @default(0)
+  inquiryCount Int @default(0)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  portfolio       PortfolioItem[]
+  bookings        Booking[]
+  reviews         Review[]
+  availability    Availability[]
+  conversations   Conversation[]
+  transformations TransformationGallery[]
+
+  // Social
+  followers Follow[]     @relation("ArtistFollowers")
+  posts     ArtistPost[]
+}
+
+// Portfolio images and videos
+model PortfolioItem {
+  id          String   @id @default(cuid())
+  artistId    String?
+  artist      Artist?  @relation(fields: [artistId], references: [id], onDelete: Cascade)
+  type        String // IMAGE, VIDEO
+  url         String
+  beforeImage String? // For before/after transformations
+  title       String?
+  caption     String?
+  category    String   @default("BRIDAL") // BRIDAL, EDITORIAL, FASHION, FANTASY, PARTY, MEHNDI
+  featured    Boolean  @default(false)
+  createdAt   DateTime @default(now())
+}
+
+// Booking with 20% commission model
+model Booking {
+  id         String @id @default(cuid())
+  artistId   String
+  artist     Artist @relation(fields: [artistId], references: [id])
+  customerId String
+  customer   User   @relation("CustomerBookings", fields: [customerId], references: [id])
+
+  serviceType  String // Type of service booked
+  eventDate    DateTime
+  eventAddress String
+
+  amount        Float // Total booking amount
+  commission    Float // 20% platform commission
+  artistEarning Float // 80% artist earning
+
+  status        String @default("PENDING") // PENDING, CONFIRMED, COMPLETED, CANCELLED
+  paymentStatus String @default("UNPAID") // UNPAID, PAID, REFUNDED
+
+  notes  String?
+  review Review?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+// Reviews for artists
+model Review {
+  id         String   @id @default(cuid())
+  artistId   String
+  artist     Artist   @relation(fields: [artistId], references: [id], onDelete: Cascade)
+  customerId String
+  customer   User     @relation(fields: [customerId], references: [id])
+  bookingId  String?  @unique
+  booking    Booking? @relation(fields: [bookingId], references: [id])
+
+  rating  Int // 1-5 stars
+  comment String?
+
+  // Enhanced Social Proof Fields
+  photos      String? // JSON array string
+  beforePhoto String?
+  afterPhoto  String?
+  videoUrl    String?
+
+  isVerified Boolean   @default(false)
+  verifiedAt DateTime?
+
+  helpfulCount    Int @default(0)
+  notHelpfulCount Int @default(0)
+
+  artistResponse String?
+  respondedAt    DateTime?
+
+  isFeatured Boolean   @default(false)
+  featuredAt DateTime?
+
+  reviewVotes ReviewVote[]
+
+  createdAt DateTime @default(now())
+}
+
+// Service categories
+model Service {
+  id          String  @id @default(cuid())
+  name        String  @unique
+  slug        String  @unique
+  description String?
+  icon        String?
+  image       String?
+
+  createdAt DateTime @default(now())
+}
+
+// Artist availability slots
+model Availability {
+  id        String   @id @default(cuid())
+  artistId  String
+  artist    Artist   @relation(fields: [artistId], references: [id], onDelete: Cascade)
+  date      DateTime
+  slot      String // MORNING, AFTERNOON, EVENING
+  isBooked  Boolean  @default(false)
+  createdAt DateTime @default(now())
+}
+
+// Chat System
+model Conversation {
+  id         String @id @default(cuid())
+  artistId   String
+  artist     Artist @relation(fields: [artistId], references: [id], onDelete: Cascade)
+  customerId String
+  customer   User   @relation(fields: [customerId], references: [id])
+
+  messages Message[]
+
+  lastMessageAt DateTime @default(now())
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@unique([artistId, customerId])
+}
+
+model Message {
+  id             String       @id @default(cuid())
+  conversationId String
+  conversation   Conversation @relation(fields: [conversationId], references: [id], onDelete: Cascade)
+
+  senderId String
+  sender   User   @relation(fields: [senderId], references: [id])
+
+  content String
+  isRead  Boolean @default(false)
+
+  createdAt DateTime @default(now())
+}
+
+// Promo Codes
+model PromoCode {
+  id            String    @id @default(cuid())
+  code          String    @unique
+  description   String?
+  discountType  String // PERCENTAGE, FIXED
+  discountValue Float
+  minOrder      Float?
+  maxUses       Int?
+  usedCount     Int       @default(0)
+  validFrom     DateTime  @default(now())
+  validUntil    DateTime?
+  isActive      Boolean   @default(true)
+  createdAt     DateTime  @default(now())
+}
+
+// Platform Settings
+model PlatformSetting {
+  id    String @id @default(cuid())
+  key   String @unique
+  value String
+}
+
+// ============================================
+// CUSTOMER LOYALTY & ANALYTICS SYSTEM
+// ============================================
+
+// Customer Analytics
+model CustomerAnalytics {
+  id     String @id @default(cuid())
+  userId String @unique
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  // Engagement Metrics
+  profileViews       Int      @default(0)
+  artistViews        Int      @default(0)
+  searchCount        Int      @default(0)
+  avgSessionDuration Int      @default(0) // in seconds
+  lastActiveDate     DateTime @default(now())
+
+  // Booking Metrics
+  bookingFrequency  Float @default(0) // bookings per month
+  avgBookingValue   Float @default(0)
+  cancelledBookings Int   @default(0)
+  completedBookings Int   @default(0)
+
+  // Engagement Score (0-100)
+  engagementScore Int @default(0)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+// Loyalty Points
+model LoyaltyPoint {
+  id     String @id @default(cuid())
+  userId String
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  points    Int
+  reason    String
+  type      String // BOOKING_COMPLETED, REVIEW_SUBMITTED, REFERRAL, BIRTHDAY_BONUS, TIER_UPGRADE, SPECIAL_PROMOTION
+  expiresAt DateTime?
+
+  createdAt DateTime @default(now())
+
+  @@index([userId])
+}
+
+// Customer Discounts
+model CustomerDiscount {
+  id     String @id @default(cuid())
+  userId String
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  code            String @unique
+  discountType    String // PERCENTAGE, FIXED_AMOUNT, FREE_SERVICE
+  discountValue   Float // percentage or fixed amount
+  minBookingValue Float?
+  maxDiscount     Float?
+
+  reason    String // "Loyalty Tier", "Birthday", "Referral", etc.
+  isActive  Boolean @default(true)
+  usedCount Int     @default(0)
+  maxUsage  Int     @default(1)
+
+  validFrom  DateTime @default(now())
+  validUntil DateTime
+
+  createdAt DateTime @default(now())
+
+  @@index([userId])
+  @@index([code])
+}
+
+// Customer Behavior Tracking
+model CustomerBehavior {
+  id     String @id @default(cuid())
+  userId String
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  eventType String // PAGE_VIEW, ARTIST_VIEW, SEARCH, BOOKING_INITIATED, BOOKING_COMPLETED, BOOKING_CANCELLED, REVIEW_SUBMITTED, PROFILE_UPDATED, REFERRAL_SENT, DISCOUNT_USED
+  eventData String? // JSON string for flexible data storage
+  ipAddress String?
+  userAgent String?
+
+  createdAt DateTime @default(now())
+
+  @@index([userId])
+  @@index([eventType])
+  @@index([createdAt])
+}
+
+// Reputation Alerts
+model ReputationAlert {
+  id     String @id @default(cuid())
+  userId String
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  alertType String // LOW_RATING_GIVEN, EXCESSIVE_CANCELLATIONS, RUDE_BEHAVIOR_REPORTED, PAYMENT_DISPUTE, NO_SHOW, FAKE_REVIEW, MULTIPLE_COMPLAINTS
+  severity  String // LOW, MEDIUM, HIGH, CRITICAL
+  reason    String
+  details   String? // JSON string
+
+  // Actions taken
+  actionTaken     String? // "Warning sent", "Discounts disabled", "Account suspended"
+  adminNotified   Boolean @default(false)
+  artistsNotified String? // JSON array of artist IDs
+
+  // Resolution
+  isResolved      Boolean   @default(false)
+  resolvedBy      String?
+  resolvedAt      DateTime?
+  resolutionNotes String?
+
+  createdAt DateTime @default(now())
+
+  @@index([userId])
+  @@index([alertType])
+  @@index([severity])
+}
+
+// ============================================
+// ENHANCEMENT FEATURES - PHASE 2
+// ============================================
+
+// Gamification System
+model Achievement {
+  id          String @id @default(cuid())
+  name        String @unique
+  description String
+  icon        String
+  category    String // MILESTONE, SPENDING, ENGAGEMENT, SOCIAL
+
+  // Criteria
+  criteriaType      String // BOOKINGS, SPENDING, REVIEWS, REFERRALS, POINTS
+  criteriaThreshold Int
+
+  // Rewards
+  pointsReward   Int    @default(0)
+  discountReward Float?
+
+  isActive  Boolean  @default(true)
+  createdAt DateTime @default(now())
+
+  userAchievements UserAchievement[]
+}
+
+model UserAchievement {
+  id            String      @id @default(cuid())
+  userId        String
+  user          User        @relation(fields: [userId], references: [id], onDelete: Cascade)
+  achievementId String
+  achievement   Achievement @relation(fields: [achievementId], references: [id])
+
+  unlockedAt  DateTime @default(now())
+  progress    Int      @default(0)
+  isCompleted Boolean  @default(false)
+
+  @@unique([userId, achievementId])
+  @@index([userId])
+}
+
+model Leaderboard {
+  id     String @id @default(cuid())
+  userId String
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  category String // SPENDING, BOOKINGS, REVIEWS, REFERRALS, POINTS
+  period   String // MONTHLY, YEARLY, ALL_TIME
+  rank     Int
+  score    Float
+
+  updatedAt DateTime @updatedAt
+
+  @@unique([userId, category, period])
+  @@index([category, period, rank])
+}
+
+// Flash Sales System
+model FlashSale {
+  id          String  @id @default(cuid())
+  name        String
+  description String?
+
+  // Discount details
+  discountType  String // PERCENTAGE, FIXED_AMOUNT
+  discountValue Float
+  maxDiscount   Float?
+
+  // Eligibility
+  minTier      String  @default("BRONZE")
+  allowedTiers String? // JSON array string
+
+  // Service restrictions
+  serviceTypes String? // JSON array string
+  artistIds    String? // JSON array string
+
+  // Inventory
+  totalSlots       Int
+  usedSlots        Int @default(0)
+  slotsPerCustomer Int @default(1)
+
+  // Timing
+  startTime DateTime
+  endTime   DateTime
+
+  // Status
+  isActive Boolean @default(true)
+
+  createdAt DateTime @default(now())
+
+  flashSaleBookings FlashSaleBooking[]
+
+  @@index([isActive])
+  @@index([startTime, endTime])
+}
+
+model FlashSaleBooking {
+  id          String    @id @default(cuid())
+  flashSaleId String
+  flashSale   FlashSale @relation(fields: [flashSaleId], references: [id])
+  userId      String
+  user        User      @relation(fields: [userId], references: [id])
+  bookingId   String?   @unique
+
+  discountApplied Float
+
+  createdAt DateTime @default(now())
+
+  @@index([flashSaleId])
+  @@index([userId])
+}
+
+// Loyalty Points Marketplace
+model MarketplaceItem {
+  id          String  @id @default(cuid())
+  name        String
+  description String
+  image       String?
+
+  // Cost
+  pointsCost Int
+  cashValue  Float
+
+  // Type
+  itemType String // DISCOUNT_VOUCHER, FREE_SERVICE, PRODUCT, GIFT_CARD, CHARITY, TIER_UPGRADE
+
+  // Details (JSON)
+  itemDetails String // JSON string with type-specific details
+
+  // Inventory
+  totalStock     Int?
+  availableStock Int?
+
+  // Restrictions
+  minTier    String @default("BRONZE")
+  expiryDays Int    @default(30)
+
+  isActive  Boolean  @default(true)
+  createdAt DateTime @default(now())
+
+  redemptions PointRedemption[]
+
+  @@index([isActive])
+  @@index([itemType])
+}
+
+model PointRedemption {
+  id     String          @id @default(cuid())
+  userId String
+  user   User            @relation(fields: [userId], references: [id])
+  itemId String
+  item   MarketplaceItem @relation(fields: [itemId], references: [id])
+
+  pointsSpent Int
+
+  // Voucher details (if applicable)
+  voucherCode  String?   @unique
+  voucherValue Float?
+  expiresAt    DateTime?
+  isUsed       Boolean   @default(false)
+  usedAt       DateTime?
+
+  createdAt DateTime @default(now())
+
+  @@index([userId])
+  @@index([voucherCode])
+}
+
+// Enhanced Social Proof
+model ReviewVote {
+  id       String @id @default(cuid())
+  reviewId String
+  review   Review @relation(fields: [reviewId], references: [id], onDelete: Cascade)
+  userId   String
+  user     User   @relation(fields: [userId], references: [id])
+
+  isHelpful Boolean
+
+  createdAt DateTime @default(now())
+
+  @@unique([reviewId, userId])
+  @@index([reviewId])
+}
+
+model TransformationGallery {
+  id        String  @id @default(cuid())
+  userId    String
+  user      User    @relation(fields: [userId], references: [id])
+  artistId  String
+  artist    Artist  @relation(fields: [artistId], references: [id])
+  bookingId String? @unique
+
+  title       String
+  description String?
+
+  beforePhoto String
+  afterPhoto  String
+
+  serviceType String
+  tags        String? // JSON array string
+
+  likes Int @default(0)
+  views Int @default(0)
+
+  isPublic   Boolean @default(true)
+  isFeatured Boolean @default(false)
+
+  createdAt DateTime @default(now())
+
+  @@index([artistId])
+  @@index([isFeatured])
+}
+
+// Seasonal Campaigns
+model SeasonalCampaign {
+  id          String @id @default(cuid())
+  name        String
+  description String
+
+  // Campaign type
+  campaignType String // FESTIVAL, WEDDING_SEASON, SPECIAL_EVENT
+  occasion     String // DIWALI, CHRISTMAS, VALENTINE, etc.
+
+  // Discount details
+  discountType    String
+  discountValue   Float
+  minBookingValue Float?
+
+  // Targeting
+  targetTiers    String? // JSON array string
+  targetServices String? // JSON array string
+
+  // Timing
+  startDate DateTime
+  endDate   DateTime
+
+  // Automation
+  autoActivate  Boolean @default(true)
+  emailTemplate String?
+  smsTemplate   String?
+
+  isActive Boolean @default(false)
+
+  createdAt DateTime @default(now())
+
+  campaignUsage CampaignUsage[]
+
+  @@index([isActive])
+  @@index([startDate, endDate])
+}
+
+model CampaignUsage {
+  id         String           @id @default(cuid())
+  campaignId String
+  campaign   SeasonalCampaign @relation(fields: [campaignId], references: [id])
+  userId     String
+  user       User             @relation(fields: [userId], references: [id])
+  bookingId  String           @unique
+
+  discountApplied Float
+
+  createdAt DateTime @default(now())
+
+  @@index([campaignId])
+}
+
+// ============================================
+// SOCIAL & NOTIFICATION SYSTEM
+// ============================================
+
+model Follow {
+  id          String   @id @default(cuid())
+  followerId  String
+  follower    User     @relation("UserFollows", fields: [followerId], references: [id])
+  followingId String
+  following   Artist   @relation("ArtistFollowers", fields: [followingId], references: [id])
+  createdAt   DateTime @default(now())
+
+  @@unique([followerId, followingId])
+  @@index([followerId])
+  @@index([followingId])
+}
+
+model Notification {
+  id        String   @id @default(cuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  type      String // ARTIST_UPDATE, BOOKING_UPDATE, SYSTEM
+  title     String
+  message   String
+  link      String?
+  isRead    Boolean  @default(false)
+  createdAt DateTime @default(now())
+
+  @@index([userId])
+  @@index([isRead])
+}
+
+model ArtistPost {
+  id        String   @id @default(cuid())
+  artistId  String
+  artist    Artist   @relation(fields: [artistId], references: [id], onDelete: Cascade)
+  content   String
+  image     String?
+  createdAt DateTime @default(now())
+
+  @@index([artistId])
+}

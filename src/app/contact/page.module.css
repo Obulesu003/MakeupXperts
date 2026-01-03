@@ -1,0 +1,231 @@
+/* Contact Page Styles */
+.page {
+  min-height: 100vh;
+  background: var(--color-black);
+}
+
+.hero {
+  padding: calc(var(--space-20) + 80px) 0 var(--space-12);
+  background: linear-gradient(135deg, #1a1a2e 0%, #0a0a0a 100%);
+  text-align: center;
+}
+
+.container {
+  max-width: var(--container-max);
+  margin: 0 auto;
+  padding: 0 var(--container-padding);
+}
+
+.label {
+  font-size: var(--text-xs);
+  text-transform: uppercase;
+  letter-spacing: 0.3em;
+  color: var(--color-gold);
+  margin-bottom: var(--space-4);
+  display: block;
+}
+
+.title {
+  font-size: clamp(2rem, 5vw, 3.5rem);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  margin-bottom: var(--space-4);
+}
+
+.outlined {
+  -webkit-text-stroke: 1px var(--color-white);
+  color: transparent;
+}
+
+.filled {
+  color: var(--color-white);
+}
+
+.subtitle {
+  font-size: var(--text-lg);
+  color: var(--color-white-muted);
+}
+
+/* Main */
+.main {
+  padding: var(--space-16) 0 var(--space-20);
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: 1fr 400px;
+  gap: var(--space-12);
+}
+
+@media (max-width: 1024px) {
+  .grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* Form Section */
+.formSection h2 {
+  font-size: var(--text-2xl);
+  margin-bottom: var(--space-6);
+}
+
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-5);
+}
+
+.formRow {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--space-5);
+}
+
+@media (max-width: 640px) {
+  .formRow {
+    grid-template-columns: 1fr;
+  }
+}
+
+.formGroup {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.formGroup label {
+  font-size: var(--text-sm);
+  color: var(--color-white-muted);
+}
+
+.formGroup input,
+.formGroup textarea,
+.formGroup select {
+  width: 100%;
+  padding: 14px 18px;
+  border: 2px solid #e5e7eb;
+  border-radius: 8px;
+  font-size: 15px;
+  transition: all 0.3s;
+  font-family: inherit;
+  background: var(--color-black-light); /* Kept from original */
+  color: var(--color-white); /* Kept from original */
+}
+
+.formGroup input:focus,
+.formGroup textarea:focus,
+.formGroup select:focus {
+  outline: none;
+  border-color: var(--emerald); /* Changed from --color-gold */
+  box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.1);
+}
+
+.formGroup textarea {
+  resize: vertical;
+  min-height: 120px;
+}
+
+.inputError {
+  border-color: #ef4444 !important;
+}
+
+.inputError:focus {
+  box-shadow: 0 0 0 3px rgba(239, 68, 68, 0.1) !important;
+}
+
+.errorText {
+  display: block;
+  color: #ef4444;
+  font-size: 13px;
+  margin-top: 6px;
+  font-weight: 500;
+}
+
+.btnSubmit {
+  padding: var(--space-4) var(--space-8);
+  background: var(--color-gold);
+  color: var(--color-black);
+  border: none;
+  font-size: var(--text-sm);
+  font-weight: var(--font-semibold);
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  cursor: pointer;
+  transition: all var(--transition-base);
+  align-self: flex-start;
+}
+
+.btnSubmit:hover {
+  background: var(--color-gold-light);
+  transform: translateY(-2px);
+}
+
+.btnSubmit:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+  transform: none;
+}
+
+/* Info Section */
+.infoSection {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-6);
+}
+
+.infoCard,
+.ctaCard {
+  background: var(--color-black-light);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  padding: var(--space-6);
+}
+
+.infoCard h3,
+.ctaCard h3 {
+  font-size: var(--text-xl);
+  margin-bottom: var(--space-6);
+  color: var(--color-gold);
+}
+
+.infoItem {
+  display: flex;
+  gap: var(--space-4);
+  margin-bottom: var(--space-5);
+}
+
+.infoIcon {
+  font-size: 1.5rem;
+}
+
+.infoItem strong {
+  display: block;
+  margin-bottom: var(--space-1);
+}
+
+.infoItem p {
+  color: var(--color-white-muted);
+  font-size: var(--text-sm);
+}
+
+.ctaCard p {
+  color: var(--color-white-muted);
+  margin-bottom: var(--space-5);
+}
+
+.btnGold {
+  display: inline-block;
+  padding: var(--space-3) var(--space-6);
+  background: var(--color-gold);
+  color: var(--color-black);
+  font-size: var(--text-sm);
+  font-weight: var(--font-semibold);
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  transition: all var(--transition-base);
+}
+
+.btnGold:hover {
+  background: var(--color-gold-light);
+  color: var(--color-black);
+}

@@ -1,0 +1,41 @@
+
+export const BANGALORE_LOCATIONS = [
+  'Koramangala', 
+  'Indiranagar', 
+  'Whitefield', 
+  'HSR Layout', 
+  'JP Nagar',
+  'BTM Layout', 
+  'Marathahalli', 
+  'Electronic City', 
+  'Hebbal', 
+  'Jayanagar',
+  'Banashankari', 
+  'Malleshwaram', 
+  'Rajajinagar', 
+  'Yelahanka', 
+  'Sarjapur Road',
+  'Bellandur', 
+  'Domlur', 
+  'MG Road', 
+  'Brigade Road', 
+  'Lavelle Road',
+  'Richmond Town',
+  'Sadashivanagar',
+  'Bannerghatta Road',
+  'Frazer Town',
+  'Ulsoor',
+  'Kammanahalli',
+  'Kalyan Nagar',
+  'RT Nagar',
+  'Basavanagudi'
+];
+
+export const OCCASIONS = [
+  { id: 'wedding', label: 'Wedding / Bridal', icon: '💍' },
+  { id: 'party', label: 'Party / Event', icon: '🎉' },
+  { id: 'photoshoot', label: 'Photoshoot', icon: '📸' },
+  { id: 'engagement', label: 'Engagement', icon: '💕' },
+  { id: 'reception', label: 'Reception', icon: '🍾' },
+  { id: 'mehndi', label: 'Mehndi / Sangeet', icon: '🎊' },
+];

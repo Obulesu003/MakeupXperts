@@ -1,0 +1,48 @@
+.skeletonCard {
+  background: #fff;
+  border-radius: 12px;
+  padding: 24px;
+  box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+  animation: pulse 1.5s infinite ease-in-out;
+  border: 1px solid #e5e7eb;
+}
+
+.skeletonHeader {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+.skeletonIcon {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: #f3f4f6;
+}
+
+.skeletonText {
+  height: 16px;
+  width: 60%;
+  background: #f3f4f6;
+  border-radius: 4px;
+}
+
+.skeletonContent {
+  height: 32px;
+  width: 40%;
+  background: #f3f4f6;
+  border-radius: 4px;
+}
+
+@keyframes pulse {
+  0% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.5;
+  }
+  100% {
+    opacity: 1;
+  }
+}

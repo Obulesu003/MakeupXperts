@@ -1,0 +1,91 @@
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+}
+
+.form h3 {
+  margin: 0;
+  text-align: center;
+  color: #111827;
+}
+
+.starContainer {
+  display: flex;
+  justify-content: center;
+  gap: 8px;
+}
+
+.starBtn {
+  background: none;
+  border: none;
+  font-size: 2.5rem;
+  color: #e5e7eb;
+  cursor: pointer;
+  transition: color 0.1s;
+  padding: 0;
+  line-height: 1;
+}
+
+.starBtn.filled {
+  color: #fbbf24;
+}
+
+.ratingLabel {
+  text-align: center;
+  height: 1.5rem;
+  font-weight: 500;
+  color: #4b5563;
+}
+
+.textarea {
+  width: 100%;
+  padding: 12px;
+  border: 1px solid #d1d5db;
+  border-radius: 8px;
+  resize: vertical;
+  font-family: inherit;
+}
+
+.textarea:focus {
+  outline: none;
+  border-color: #3b82f6;
+  box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+}
+
+.error {
+  color: #ef4444;
+  font-size: 0.875rem;
+  margin: 0;
+  text-align: center;
+}
+
+.actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 12px;
+}
+
+.cancelBtn, .submitBtn {
+  padding: 10px 20px;
+  border-radius: 6px;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.cancelBtn {
+  background: white;
+  border: 1px solid #d1d5db;
+  color: #374151;
+}
+
+.submitBtn {
+  background: #111827;
+  color: white;
+  border: none;
+}
+
+.submitBtn:disabled {
+  opacity: 0.7;
+  cursor: not-allowed;
+}

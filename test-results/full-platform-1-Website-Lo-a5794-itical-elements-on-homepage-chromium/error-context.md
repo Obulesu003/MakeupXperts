@@ -1,0 +1,88 @@
+# Page snapshot
+
+```yaml
+- generic [active]:
+  - alert [ref=e1]
+  - dialog [ref=e4]:
+    - generic [ref=e5]:
+      - generic [ref=e6]:
+        - heading "Build Error" [level=1] [ref=e7]
+        - generic [ref=e8]:
+          - text: Next.js (15.1.3) is outdated
+          - link "(learn more)" [ref=e10] [cursor=pointer]:
+            - /url: https://nextjs.org/docs/messages/version-staleness
+        - paragraph [ref=e11]: Failed to compile
+      - generic [ref=e12]:
+        - generic [ref=e13]:
+          - link "./src/app/customer/dashboard/page.tsx" [ref=e14] [cursor=pointer]:
+            - text: ./src/app/customer/dashboard/page.tsx
+            - img [ref=e15]
+          - generic [ref=e19]:
+            - generic [ref=e20]: "Error:"
+            - text: ×
+            - generic [ref=e21]: "You're importing a component that needs `useState`. This React hook only works in a client component. To fix, mark the file (or its parent) with the `\"use client\"` directive."
+            - text: │ │
+            - generic [ref=e22]:
+              - text: "Learn more:"
+              - link "https://nextjs.org/docs/app/api-reference/directives/use-client" [ref=e23] [cursor=pointer]:
+                - /url: https://nextjs.org/docs/app/api-reference/directives/use-client
+            - text: │ │
+            - generic [ref=e24]: ╭─[
+            - generic [ref=e25]: E:\Code and Use cases\makeup k xperts\app\src\app\customer\dashboard\page.tsx
+            - generic [ref=e26]: :1:1]
+            - text: "1"
+            - generic [ref=e27]: "│ import { useState, useEffect } from 'react'; ·"
+            - generic [ref=e28]: ────────
+            - text: "2"
+            - generic [ref=e29]: "│ import { useSession } from 'next-auth/react';"
+            - text: "3"
+            - generic [ref=e30]: "│ import { useRouter } from 'next/navigation';"
+            - text: "3"
+            - generic [ref=e31]: │ import Link from 'next/link'; ╰────
+            - text: ×
+            - generic [ref=e32]: "You're importing a component that needs `useEffect`. This React hook only works in a client component. To fix, mark the file (or its parent) with the `\"use client\"` directive."
+            - text: │ │
+            - generic [ref=e33]:
+              - text: "Learn more:"
+              - link "https://nextjs.org/docs/app/api-reference/directives/use-client" [ref=e34] [cursor=pointer]:
+                - /url: https://nextjs.org/docs/app/api-reference/directives/use-client
+            - text: │ │
+            - generic [ref=e35]: ╭─[
+            - generic [ref=e36]: E:\Code and Use cases\makeup k xperts\app\src\app\customer\dashboard\page.tsx
+            - generic [ref=e37]: :1:1]
+            - text: "1"
+            - generic [ref=e38]: "│ import { useState, useEffect } from 'react'; ·"
+            - generic [ref=e39]: ─────────
+            - text: "2"
+            - generic [ref=e40]: "│ import { useSession } from 'next-auth/react';"
+            - text: "3"
+            - generic [ref=e41]: "│ import { useRouter } from 'next/navigation';"
+            - text: "3"
+            - generic [ref=e42]: │ import Link from 'next/link'; ╰────
+            - text: ×
+            - generic [ref=e43]: "You're importing a component that needs `useRouter`. This React hook only works in a client component. To fix, mark the file (or its parent) with the `\"use client\"` directive."
+            - text: │ │
+            - generic [ref=e44]:
+              - text: "Learn more:"
+              - link "https://nextjs.org/docs/app/api-reference/directives/use-client" [ref=e45] [cursor=pointer]:
+                - /url: https://nextjs.org/docs/app/api-reference/directives/use-client
+            - text: │ │
+            - generic [ref=e46]: ╭─[
+            - generic [ref=e47]: E:\Code and Use cases\makeup k xperts\app\src\app\customer\dashboard\page.tsx
+            - generic [ref=e48]: :3:1]
+            - text: "1"
+            - generic [ref=e49]: "│ import { useState, useEffect } from 'react';"
+            - text: "2"
+            - generic [ref=e50]: "│ import { useSession } from 'next-auth/react';"
+            - text: "3"
+            - generic [ref=e51]: "│ import { useRouter } from 'next/navigation'; ·"
+            - generic [ref=e52]: ─────────
+            - text: "4"
+            - generic [ref=e53]: │ import Link from 'next/link';
+            - text: "5"
+            - generic [ref=e54]: │ import styles from './page.module.css';
+            - text: "5"
+            - generic [ref=e55]: │ import Toast from '@/components/Toast'; ╰────
+        - contentinfo [ref=e56]:
+          - paragraph [ref=e57]: This error occurred during the build process and can only be dismissed by fixing the error.
+```

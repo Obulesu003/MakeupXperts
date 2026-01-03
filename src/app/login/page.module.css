@@ -1,0 +1,141 @@
+/* =========================================
+   LOGIN PAGE STYLES
+   ========================================= */
+
+.loginPage {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: var(--space-6);
+  background: var(--color-black);
+}
+
+.loginCard {
+  width: 100%;
+  max-width: 420px;
+  padding: var(--space-10);
+  background: var(--color-black-light);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.header {
+  text-align: center;
+  margin-bottom: var(--space-8);
+}
+
+.header h1 {
+  font-size: var(--text-3xl);
+  font-weight: var(--font-bold);
+  color: var(--color-white);
+  margin-bottom: var(--space-2);
+}
+
+.header p {
+  color: var(--color-white-muted);
+}
+
+.form {
+  margin-bottom: var(--space-8);
+}
+
+.error {
+  padding: var(--space-3);
+  background: rgba(239, 68, 68, 0.1);
+  border: 1px solid #ef4444;
+  color: #ef4444;
+  font-size: var(--text-sm);
+  margin-bottom: var(--space-4);
+  text-align: center;
+}
+
+.formGroup {
+  margin-bottom: var(--space-5);
+}
+
+.formGroup label {
+  display: block;
+  font-size: var(--text-sm);
+  font-weight: var(--font-medium);
+  color: var(--color-white-muted);
+  margin-bottom: var(--space-2);
+}
+
+.formGroup input {
+  width: 100%;
+  padding: var(--space-4);
+  background: var(--color-black);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  color: var(--color-white);
+  font-family: inherit;
+  font-size: var(--text-base);
+  transition: border-color 0.3s ease;
+}
+
+.formGroup input:focus {
+  outline: none;
+  border-color: var(--color-gold);
+}
+
+.submitBtn {
+  width: 100%;
+  padding: var(--space-4);
+  background: var(--color-gold);
+  border: none;
+  color: var(--color-black);
+  font-size: var(--text-base);
+  font-weight: var(--font-bold);
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  cursor: pointer;
+  transition: all 0.3s ease;
+}
+
+.submitBtn:hover:not(:disabled) {
+  background: var(--color-gold-light);
+}
+
+.submitBtn:disabled {
+  opacity: 0.7;
+  cursor: not-allowed;
+}
+
+/* Demo Accounts */
+.demoAccounts {
+  padding: var(--space-4);
+  background: rgba(255, 255, 255, 0.05);
+  margin-bottom: var(--space-6);
+}
+
+.demoAccounts h3 {
+  font-size: var(--text-sm);
+  font-weight: var(--font-semibold);
+  color: var(--color-gold);
+  margin-bottom: var(--space-3);
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+}
+
+.demoAccount {
+  font-size: var(--text-sm);
+  color: var(--color-white-muted);
+  margin-bottom: var(--space-2);
+}
+
+.demoAccount strong {
+  color: var(--color-white);
+}
+
+.footer {
+  text-align: center;
+}
+
+.footer p {
+  font-size: var(--text-sm);
+  color: var(--color-white-muted);
+  margin-bottom: var(--space-2);
+}
+
+.footer a {
+  color: var(--color-gold);
+}

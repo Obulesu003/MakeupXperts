@@ -1,0 +1,45 @@
+.container {
+  min-height: 80vh;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  text-align: center;
+  padding: 20px;
+  background: #f9fafb;
+}
+
+.errorCode {
+  font-size: 100px;
+  font-weight: 800;
+  color: #d4af37;
+  margin: 0;
+  line-height: 1;
+  opacity: 0.5;
+}
+
+.title {
+  font-size: 32px;
+  color: #1f2937;
+  margin: 20px 0 10px;
+}
+
+.description {
+  color: #6b7280;
+  max-width: 500px;
+  margin-bottom: 30px;
+  line-height: 1.6;
+}
+
+.link {
+  background: #1f2937;
+  color: white;
+  padding: 12px 24px;
+  border-radius: 8px;
+  font-weight: 600;
+  transition: opacity 0.2s;
+}
+
+.link:hover {
+  opacity: 0.9;
+}

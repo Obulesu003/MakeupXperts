@@ -1,0 +1,511 @@
+/* Container & Layout */
+.container {
+  display: flex;
+  flex-direction: column;
+  gap: 2rem;
+  animation: fadeIn 0.4s ease;
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.loading {
+  color: #a1a1aa;
+  font-size: 1rem;
+  padding: 2rem;
+  text-align: center;
+}
+
+/* Header */
+.header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  margin-bottom: 0.5rem;
+}
+
+.headerActions {
+  display: flex;
+  gap: 1rem;
+  align-items: center;
+}
+
+.dateInputs {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  background: rgba(255, 255, 255, 0.05);
+  padding: 0 0.5rem;
+  border-radius: 8px;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.dateInput {
+  background: transparent;
+  border: none;
+  color: #fff;
+  padding: 0.5rem;
+  font-family: inherit;
+  font-size: 0.875rem;
+  outline: none;
+}
+
+.dateSeparator {
+  color: #71717a;
+}
+
+.title {
+  font-size: 1.75rem;
+  font-weight: 700;
+  color: #fff;
+  margin-bottom: 0.25rem;
+  letter-spacing: -0.02em;
+}
+
+.subtitle {
+  color: #a1a1aa;
+  font-size: 0.875rem;
+}
+
+.periodSelect {
+  background: #18181b; /* Solid background for better contrast */
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  color: #fff;
+  padding: 0.5rem 1rem;
+  border-radius: 8px;
+  outline: none;
+  font-size: 0.875rem;
+  cursor: pointer;
+}
+
+.periodSelect option {
+  background-color: #18181b;
+  color: #fff;
+  padding: 10px;
+}
+
+.exportActions {
+  display: flex;
+  gap: 0.5rem;
+}
+
+.downloadBtn {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.5rem 1rem;
+  background: var(--color-gold);
+  border: none;
+  color: #000;
+  border-radius: 8px;
+  font-size: 0.875rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.downloadBtnSecondary {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.5rem 1rem;
+  background: rgba(255, 255, 255, 0.1);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  color: #fff;
+  border-radius: 8px;
+  font-size: 0.875rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.downloadBtn:hover, .downloadBtnSecondary:hover {
+  transform: translateY(-1px);
+  filter: brightness(1.1);
+}
+
+/* Stats Cards */
+.statsGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+  gap: 1.5rem;
+}
+
+.card {
+  background: rgba(20, 20, 22, 0.7);
+  backdrop-filter: blur(20px);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 16px;
+  padding: 1.5rem;
+  position: relative;
+  overflow: hidden;
+  transition: transform 0.3s ease, border-color 0.3s ease;
+}
+
+.card:hover {
+  border-color: rgba(201, 169, 98, 0.3);
+  transform: translateY(-2px);
+}
+
+.balanceCard {
+  background: linear-gradient(145deg, rgba(20, 20, 22, 0.9) 0%, rgba(201, 169, 98, 0.05) 100%);
+  border-color: rgba(201, 169, 98, 0.2);
+}
+
+.cardGlow {
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: 150px;
+  height: 150px;
+  background: radial-gradient(circle at top right, rgba(201, 169, 98, 0.15), transparent 70%);
+  z-index: 0;
+  pointer-events: none;
+}
+
+.cardHeader {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 1.5rem;
+  position: relative;
+  z-index: 1;
+}
+
+.cardLabel {
+  font-size: 0.75rem;
+  color: #a1a1aa;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  font-weight: 600;
+}
+
+.iconContainerGold, .iconContainerGreen, .iconContainerOrange {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.iconContainerGold { background: rgba(201, 169, 98, 0.1); color: var(--color-gold); border: 1px solid rgba(201, 169, 98, 0.2); }
+.iconContainerGreen { background: rgba(34, 197, 94, 0.1); color: #22c55e; border: 1px solid rgba(34, 197, 94, 0.2); }
+.iconContainerOrange { background: rgba(249, 115, 22, 0.1); color: #f97316; border: 1px solid rgba(249, 115, 22, 0.2); }
+
+.amountLarge {
+  font-size: 2.75rem;
+  font-weight: 700;
+  color: #fff;
+  margin-bottom: 0.5rem;
+  position: relative;
+  z-index: 1;
+}
+
+.amountMedium {
+  font-size: 2.25rem;
+  font-weight: 700;
+  color: #fff;
+  margin-bottom: 0.5rem;
+}
+
+.trendPositive {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  color: #22c55e;
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+
+.trendLabel {
+  color: #71717a;
+  font-weight: 400;
+}
+
+.payoutBtn {
+  margin-top: 1rem;
+  width: 100%;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 0.75rem 1rem;
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  color: #fff;
+  border-radius: 8px;
+  font-size: 0.875rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.payoutBtn:hover {
+  background: rgba(255, 255, 255, 0.1);
+  border-color: rgba(255, 255, 255, 0.2);
+}
+
+.progressBar {
+  height: 4px;
+  background: rgba(255, 255, 255, 0.1);
+  border-radius: 2px;
+  margin-top: 1rem;
+  margin-bottom: 0.5rem;
+  overflow: hidden;
+}
+
+.progressFill {
+  height: 100%;
+  background: #f97316;
+  border-radius: 2px;
+}
+
+.helperText {
+  font-size: 0.75rem;
+  color: #71717a;
+}
+
+/* Split Section */
+.gridSplit {
+  display: grid;
+  grid-template-columns: 2fr 1fr;
+  gap: 1.5rem;
+}
+
+.sectionHeader {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 1rem;
+}
+
+.sectionHeader h3 {
+  font-size: 1.125rem;
+  font-weight: 600;
+  color: #fff;
+}
+
+/* Chart */
+.chartCard {
+  display: flex;
+  flex-direction: column;
+}
+
+.growthBadge {
+  background: rgba(34, 197, 94, 0.1);
+  color: #22c55e;
+  padding: 2px 8px;
+  border-radius: 4px;
+  font-size: 0.75rem;
+  font-weight: 600;
+}
+
+.chartContainer {
+  flex: 1;
+  position: relative;
+  min-height: 250px;
+  padding-bottom: 2rem;
+}
+
+.chartSvg {
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.chartPoint {
+  fill: var(--color-gold);
+  stroke: #000;
+  stroke-width: 0.5px;
+  transition: r 0.3s;
+  cursor: pointer;
+}
+
+.chartPoint:hover {
+  r: 3;
+}
+
+.chartLabels {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 0.5rem;
+  color: #71717a;
+  font-size: 0.75rem;
+  font-weight: 500;
+  padding: 0 5%;
+}
+
+/* Services */
+.servicesCard {
+  display: flex;
+  flex-direction: column;
+}
+
+.servicesList {
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+  margin-top: 0.5rem;
+}
+
+.serviceItem {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.serviceInfo {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.875rem;
+}
+
+.serviceName {
+  color: #fff;
+  font-weight: 500;
+}
+
+.serviceCount {
+  color: #71717a;
+  font-size: 0.75rem;
+}
+
+.serviceBarBg {
+  height: 6px;
+  background: rgba(255, 255, 255, 0.05);
+  border-radius: 3px;
+  overflow: hidden;
+}
+
+.serviceBarFill {
+  height: 100%;
+  background: linear-gradient(90deg, var(--color-gold) 0%, rgba(201, 169, 98, 0.6) 100%);
+  border-radius: 3px;
+}
+
+.serviceAmount {
+  font-size: 0.75rem;
+  color: var(--color-gold);
+  text-align: right;
+  font-weight: 600;
+}
+
+/* Transactions Table */
+.viewAllBtn {
+  color: var(--color-gold);
+  background: none;
+  border: none;
+  font-size: 0.75rem;
+  font-weight: 600;
+  cursor: pointer;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+
+.tableHeaderRow {
+  display: grid;
+  grid-template-columns: 0.8fr 2fr 1.5fr 1fr 1fr;
+  padding: 0.75rem 1rem;
+  background: rgba(255, 255, 255, 0.03);
+  border-radius: 8px;
+  margin-bottom: 0.5rem;
+  
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: #71717a;
+  letter-spacing: 0.05em;
+}
+
+.transactionList {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.transactionRow {
+  display: grid;
+  grid-template-columns: 0.8fr 2fr 1.5fr 1fr 1fr;
+  align-items: center;
+  padding: 1rem;
+  background: rgba(255, 255, 255, 0.02);
+  border: 1px solid transparent;
+  border-radius: 12px;
+  transition: all 0.2s;
+  
+  font-size: 0.875rem;
+  color: #d4d4d8;
+}
+
+.transactionRow:hover {
+  background: rgba(255, 255, 255, 0.04);
+  border-color: rgba(255, 255, 255, 0.05);
+}
+
+.tDate {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.2;
+}
+
+.dateDay { font-weight: 700; color: #fff; }
+.dateMonth { font-size: 0.75rem; color: #71717a; text-transform: uppercase; }
+
+.tCustomer {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  color: #fff;
+  font-weight: 500;
+}
+
+.tAvatar {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #333 0%, #111 100%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.75rem;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.tStatus { display: flex; }
+
+.badgePaid, .badgePending {
+  padding: 4px 8px;
+  border-radius: 4px;
+  font-size: 0.65rem;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+
+.badgePaid { background: rgba(34, 197, 94, 0.15); color: #4ade80; }
+.badgePending { background: rgba(234, 179, 8, 0.15); color: #facc15; }
+
+.tAmount {
+  text-align: right;
+  font-family: 'Geist Mono', monospace;
+  font-weight: 600;
+  color: #fff;
+}
+
+@media (max-width: 1024px) {
+  .gridSplit { grid-template-columns: 1fr; }
+}
+
+@media (max-width: 768px) {
+  .statsGrid { grid-template-columns: 1fr; }
+  .tableHeaderRow { display: none; }
+  .transactionRow {
+    grid-template-columns: 1fr 1fr;
+    gap: 1rem;
+    position: relative;
+  }
+  .tService, .tDate { display: none; }
+  .tAmount { position: absolute; right: 1rem; top: 1rem; }
+  .tStatus { grid-column: 1 / -1; margin-top: 0.5rem; }
+}

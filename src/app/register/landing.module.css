@@ -1,0 +1,376 @@
+/* =========================================
+   REGISTRATION LANDING - POLISHED DESIGN
+   ========================================= */
+
+.container {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 120px 2rem 3rem;
+  position: relative;
+  overflow: hidden;
+}
+
+/* Background Glow */
+.backgroundGlow {
+  position: absolute;
+  inset: 0;
+  background: 
+    radial-gradient(ellipse 80% 50% at 20% 40%, rgba(27, 107, 77, 0.15) 0%, transparent 50%),
+    radial-gradient(ellipse 60% 40% at 80% 60%, rgba(201, 169, 98, 0.1) 0%, transparent 50%);
+  pointer-events: none;
+}
+
+/* Content */
+.content {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  max-width: 1100px;
+  animation: fadeUp 0.6s ease-out;
+}
+
+/* Header */
+.header {
+  text-align: center;
+  margin-bottom: 4rem;
+}
+
+.badge {
+  display: inline-block;
+  padding: 0.5rem 1.25rem;
+  background: rgba(201, 169, 98, 0.1);
+  border: 1px solid rgba(201, 169, 98, 0.3);
+  border-radius: 100px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.15em;
+  color: var(--color-gold);
+  margin-bottom: 1.5rem;
+}
+
+.title {
+  font-family: var(--font-accent);
+  font-size: clamp(2.5rem, 5vw, 3.5rem);
+  color: var(--color-white);
+  margin-bottom: 1rem;
+  line-height: 1.1;
+}
+
+.subtitle {
+  font-size: 1.125rem;
+  color: var(--color-white-muted);
+  max-width: 500px;
+  margin: 0 auto;
+  line-height: 1.6;
+}
+
+/* Cards Container */
+.cardsContainer {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  gap: 2rem;
+  align-items: stretch;
+}
+
+/* Card */
+.card {
+  position: relative;
+  background: rgba(255, 255, 255, 0.02);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 24px;
+  padding: 2.5rem;
+  text-decoration: none;
+  display: flex;
+  flex-direction: column;
+  transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+  overflow: hidden;
+}
+
+.card::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(135deg, rgba(255,255,255,0.03) 0%, transparent 50%);
+  opacity: 0;
+  transition: opacity 0.4s ease;
+  border-radius: 24px;
+}
+
+.card:hover {
+  transform: translateY(-8px);
+  border-color: rgba(201, 169, 98, 0.4);
+  box-shadow: 
+    0 20px 40px rgba(0, 0, 0, 0.3),
+    0 0 60px rgba(201, 169, 98, 0.1);
+}
+
+.card:hover::before {
+  opacity: 1;
+}
+
+.card.dimmed {
+  opacity: 0.5;
+  transform: scale(0.98);
+}
+
+/* Artist Card Accent */
+.artistCard {
+  background: linear-gradient(135deg, rgba(27, 107, 77, 0.1) 0%, rgba(255, 255, 255, 0.02) 100%);
+}
+
+.artistCard:hover {
+  border-color: rgba(27, 107, 77, 0.5);
+  box-shadow: 
+    0 20px 40px rgba(0, 0, 0, 0.3),
+    0 0 60px rgba(27, 107, 77, 0.15);
+}
+
+/* Card Icon */
+.cardIcon {
+  width: 64px;
+  height: 64px;
+  border-radius: 16px;
+  background: rgba(201, 169, 98, 0.1);
+  border: 1px solid rgba(201, 169, 98, 0.2);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 1.5rem;
+  transition: all 0.4s ease;
+}
+
+.cardIcon svg {
+  width: 32px;
+  height: 32px;
+  color: var(--color-gold);
+}
+
+.card:hover .cardIcon {
+  background: var(--color-gold);
+  border-color: var(--color-gold);
+  transform: scale(1.05);
+}
+
+.card:hover .cardIcon svg {
+  color: var(--color-black);
+}
+
+.artistCard .cardIcon {
+  background: rgba(27, 107, 77, 0.15);
+  border-color: rgba(27, 107, 77, 0.3);
+}
+
+.artistCard .cardIcon svg {
+  color: var(--color-primary-light);
+}
+
+.artistCard:hover .cardIcon {
+  background: var(--color-primary);
+  border-color: var(--color-primary);
+}
+
+.artistCard:hover .cardIcon svg {
+  color: var(--color-white);
+}
+
+/* Card Content */
+.cardContent {
+  flex: 1;
+}
+
+.cardLabel {
+  display: block;
+  font-size: 0.75rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  color: var(--color-white-subtle);
+  margin-bottom: 0.5rem;
+}
+
+.cardTitle {
+  font-family: var(--font-accent);
+  font-size: 2.25rem;
+  color: var(--color-white);
+  margin-bottom: 0.75rem;
+  line-height: 1.1;
+}
+
+.cardDescription {
+  font-size: 0.95rem;
+  color: var(--color-white-muted);
+  line-height: 1.6;
+  margin-bottom: 1.5rem;
+}
+
+/* Feature List */
+.featureList {
+  list-style: none;
+  padding: 0;
+  margin: 0 0 2rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.625rem;
+}
+
+.featureList li {
+  display: flex;
+  align-items: center;
+  gap: 0.625rem;
+  font-size: 0.875rem;
+  color: var(--color-white);
+  opacity: 0.85;
+}
+
+.featureList svg {
+  width: 16px;
+  height: 16px;
+  color: var(--color-gold);
+  flex-shrink: 0;
+}
+
+.artistCard .featureList svg {
+  color: var(--color-primary-light);
+}
+
+/* Card CTA */
+.cardCta {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.875rem 1.5rem;
+  background: var(--color-gold);
+  color: var(--color-black);
+  font-size: 0.8125rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  border-radius: 8px;
+  margin-top: auto;
+  transition: all 0.3s ease;
+}
+
+.cardCta svg {
+  width: 16px;
+  height: 16px;
+  transition: transform 0.3s ease;
+}
+
+.card:hover .cardCta {
+  background: var(--color-gold-light);
+  box-shadow: 0 4px 20px rgba(201, 169, 98, 0.3);
+}
+
+.card:hover .cardCta svg {
+  transform: translateX(4px);
+}
+
+.artistCard .cardCta {
+  background: var(--color-primary);
+  color: var(--color-white);
+}
+
+.artistCard:hover .cardCta {
+  background: var(--color-primary-light);
+  box-shadow: 0 4px 20px rgba(27, 107, 77, 0.3);
+}
+
+/* Divider */
+.divider {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0 1rem;
+}
+
+.divider span {
+  width: 48px;
+  height: 48px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--color-black-lighter);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 50%;
+  font-size: 0.6875rem;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  color: var(--color-white-subtle);
+}
+
+/* Footer */
+.footer {
+  text-align: center;
+  margin-top: 3rem;
+  padding-top: 2rem;
+  border-top: 1px solid rgba(255, 255, 255, 0.05);
+}
+
+.footer p {
+  font-size: 0.9375rem;
+  color: var(--color-white-muted);
+}
+
+.footer a {
+  color: var(--color-gold);
+  font-weight: 600;
+  text-decoration: none;
+  transition: color 0.3s ease;
+}
+
+.footer a:hover {
+  color: var(--color-white);
+}
+
+/* Animation */
+@keyframes fadeUp {
+  from {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* Responsive */
+@media (max-width: 900px) {
+  .container {
+    padding-top: 100px;
+  }
+
+  .cardsContainer {
+    grid-template-columns: 1fr;
+    gap: 1.5rem;
+  }
+
+  .divider {
+    padding: 0.5rem 0;
+  }
+
+  .card {
+    padding: 2rem;
+  }
+
+  .title {
+    font-size: 2rem;
+  }
+
+  .cardTitle {
+    font-size: 1.75rem;
+  }
+}
+
+@media (max-width: 480px) {
+  .card {
+    padding: 1.5rem;
+  }
+
+  .header {
+    margin-bottom: 2.5rem;
+  }
+}

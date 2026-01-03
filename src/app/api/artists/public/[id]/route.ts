@@ -1,0 +1,65 @@
+import { NextRequest, NextResponse } from 'next/server';
+import { prisma } from '@/lib/prisma';
+
+export async function GET(
+  request: NextRequest,
+  { params }: { params: { id: string } }
+) {
+  try {
+    const artist = await prisma.artist.findUnique({
+      where: { id: params.id },
+      include: {
+        reviews: {
+          include: {
+            customer: {
+              select: {
+                name: true,
+                profilePicture: true
+              }
+            }
+          },
+          orderBy: { createdAt: 'desc' }
+        },
+        portfolio: {
+          take: 50,
+          orderBy: { createdAt: 'desc' }
+        },
+        _count: {
+          select: {
+            bookings: true,
+            reviews: true
+          }
+        }
+      }
+    });
+
+    if (!artist) {
+      return NextResponse.json({ error: 'Artist not found' }, { status: 404 });
+    }
+
+    // Calculate ratings
+    const avgRating = artist.reviews.length > 0
+      ? artist.reviews.reduce((sum, r) => sum + r.rating, 0) / artist.reviews.length
+      : 0;
+
+    // Parse social links if string
+    let socialLinks = {};
+    if (artist.socialLinks) {
+       try {
+         socialLinks = JSON.parse(artist.socialLinks);
+       } catch (e) {
+         // fallback if legacy
+       }
+    }
+
+    return NextResponse.json({
+      ...artist,
+      socialLinks,
+      avgRating,
+      reviewCount: artist._count.reviews
+    });
+  } catch (error) {
+    console.error('Error fetching artist:', error);
+    return NextResponse.json({ error: 'Failed to fetch artist' }, { status: 500 });
+  }
+}

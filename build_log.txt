@@ -1,0 +1,24 @@
+   ▲ Next.js 15.1.3
+   - Environments: .env.local, .env
+
+   Creating an optimized production build ...
+Failed to compile.
+
+./src/lib/emailNotifications.ts
+Module not found: Can't resolve 'resend'
+
+https://nextjs.org/docs/messages/module-not-found
+
+Import trace for requested module:
+./src/app/api/admin/reputation/status/route.ts
+
+./src/lib/smsNotifications.ts
+Module not found: Can't resolve 'twilio'
+
+https://nextjs.org/docs/messages/module-not-found
+
+Import trace for requested module:
+./src/app/api/admin/reputation/status/route.ts
+
+
+> Build failed because of webpack errors

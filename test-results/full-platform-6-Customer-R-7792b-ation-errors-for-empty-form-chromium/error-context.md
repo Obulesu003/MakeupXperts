@@ -1,0 +1,268 @@
+# Page snapshot
+
+```yaml
+- generic [active] [ref=e1]:
+  - generic [ref=e3]:
+    - generic [ref=e4]:
+      - img [ref=e5]
+      - text: Bangalore, India
+    - generic [ref=e7]:
+      - generic [ref=e8]: Elevate Your Beauty. Expertly.
+      - link "Login" [ref=e9] [cursor=pointer]:
+        - /url: /login
+  - banner [ref=e10]:
+    - generic [ref=e11]:
+      - link "makeup xpert.in" [ref=e12] [cursor=pointer]:
+        - /url: /
+        - img "makeup xpert.in" [ref=e13]
+      - generic [ref=e14]:
+        - generic [ref=e15]:
+          - img [ref=e16]
+          - combobox [ref=e18] [cursor=pointer]:
+            - option "Search by Location" [selected]
+            - option "Adugodi"
+            - option "Airport Road"
+            - option "Arekere"
+            - option "BTM Layout"
+            - option "Banashankari"
+            - option "Banashankari 6th Stage"
+            - option "Banaswadi"
+            - option "Basavanagudi"
+            - option "Begur"
+            - option "Bellandur"
+            - option "Bommanahalli"
+            - option "Brigade Road"
+            - option "Brookfield"
+            - option "CV Raman Nagar"
+            - option "Carmelaram"
+            - option "Commercial Street"
+            - option "Cubbon Park"
+            - option "Dasarahalli"
+            - option "Devanahalli"
+            - option "Domlur"
+            - option "EPIP Zone"
+            - option "Electronic City"
+            - option "HAL Airport"
+            - option "HBR Layout"
+            - option "HSR Layout"
+            - option "Hebbal"
+            - option "Hennur"
+            - option "Hoodi"
+            - option "Hulimavu"
+            - option "ITPL"
+            - option "Indiranagar"
+            - option "JP Nagar"
+            - option "Jakkur"
+            - option "Jalahalli"
+            - option "Jayanagar"
+            - option "KR Puram"
+            - option "Kadugodi"
+            - option "Kalyan Nagar"
+            - option "Kammanahalli"
+            - option "Kengeri"
+            - option "Koramangala"
+            - option "Kundalahalli"
+            - option "MG Road"
+            - option "Madiwala"
+            - option "Mahadevapura"
+            - option "Malleswaram"
+            - option "Manyata Tech Park"
+            - option "Marathahalli"
+            - option "Mathikere"
+            - option "Mysore Road"
+            - option "Nagarbhavi"
+            - option "Nagawara"
+            - option "Nayandahalli"
+            - option "Old Airport Road"
+            - option "Peenya"
+            - option "RT Nagar"
+            - option "Rajajinagar"
+            - option "Rajarajeshwari Nagar"
+            - option "Ramamurthy Nagar"
+            - option "Richmond Town"
+            - option "Sadashivanagar"
+            - option "Sahakarnagar"
+            - option "Sanjaynagar"
+            - option "Sarjapur Road"
+            - option "Shivajinagar"
+            - option "Silk Board"
+            - option "Sunkadakatte"
+            - option "Thanisandra"
+            - option "Ulsoor"
+            - option "Uttarahalli"
+            - option "Varthur"
+            - option "Vidyaranyapura"
+            - option "Vijayanagar"
+            - option "Whitefield"
+            - option "Wilson Garden"
+            - option "Yelahanka"
+            - option "Yeshwanthpur"
+        - button "Search Artists" [ref=e19] [cursor=pointer]
+      - generic [ref=e20]:
+        - link "Find Artists" [ref=e21] [cursor=pointer]:
+          - /url: /artists
+        - button "Toggle menu" [ref=e22] [cursor=pointer]
+  - main [ref=e25]:
+    - generic [ref=e26]:
+      - generic [ref=e28]:
+        - generic [ref=e29]: Join Our Network
+        - heading "BECOME A FEATURED ARTIST" [level=1] [ref=e30]:
+          - generic [ref=e31]: BECOME A
+          - generic [ref=e32]: FEATURED ARTIST
+        - paragraph [ref=e33]:
+          - text: Registration is
+          - strong [ref=e34]: completely FREE
+          - text: . We only charge 20% commission on confirmed bookings.
+      - generic [ref=e36]:
+        - generic [ref=e37]:
+          - generic [ref=e38]:
+            - generic [ref=e39]: "1"
+            - generic [ref=e40]: Basic Details
+          - generic [ref=e41]:
+            - generic [ref=e42]: "2"
+            - generic [ref=e43]: About Work
+          - generic [ref=e44]:
+            - generic [ref=e45]: "3"
+            - generic [ref=e46]: Pricing
+          - generic [ref=e47]:
+            - generic [ref=e48]: "4"
+            - generic [ref=e49]: Additional
+        - generic [ref=e50]:
+          - generic [ref=e51]:
+            - heading "Basic Details" [level=2] [ref=e52]
+            - generic [ref=e53]:
+              - generic [ref=e54]:
+                - generic [ref=e55]: Full Name *
+                - textbox "Your full name" [ref=e56]
+              - generic [ref=e57]:
+                - generic [ref=e58]: Email *
+                - textbox "your@email.com" [ref=e59]
+              - generic [ref=e60]:
+                - generic [ref=e61]: Password *
+                - textbox "Create a password" [ref=e62]
+              - generic [ref=e63]:
+                - generic [ref=e64]: Contact Number *
+                - textbox "+91 XXXXX XXXXX" [ref=e65]
+              - generic [ref=e66]:
+                - generic [ref=e67]: Area in Bangalore *
+                - combobox [ref=e68] [cursor=pointer]:
+                  - option "Select your area" [selected]
+                  - option "Koramangala"
+                  - option "Indiranagar"
+                  - option "Whitefield"
+                  - option "HSR Layout"
+                  - option "JP Nagar"
+                  - option "BTM Layout"
+                  - option "Marathahalli"
+                  - option "Electronic City"
+                  - option "Hebbal"
+                  - option "Jayanagar"
+                  - option "Banashankari"
+                  - option "Malleshwaram"
+                  - option "Rajajinagar"
+                  - option "Yelahanka"
+                  - option "Sarjapur Road"
+                  - option "Bellandur"
+                  - option "Domlur"
+                  - option "MG Road"
+                  - option "Brigade Road"
+                  - option "Other"
+              - generic [ref=e69]:
+                - generic [ref=e70]: Certified By (Optional)
+                - textbox "e.g., Lakme Academy, VLCCs" [ref=e71]
+              - generic [ref=e72]:
+                - generic [ref=e73]: Address *
+                - textbox "Your studio/home address" [ref=e74]
+          - button "Continue →" [ref=e76] [cursor=pointer]
+        - generic [ref=e77]:
+          - heading "What happens next?" [level=3] [ref=e78]
+          - list [ref=e79]:
+            - listitem [ref=e80]: ✓ Our team will review your profile within 24-48 hours
+            - listitem [ref=e81]: ✓ Once approved, your profile will be live on our platform
+            - listitem [ref=e82]: ✓ You can upload portfolio photos from your dashboard
+            - listitem [ref=e83]: ✓ Start receiving client inquiries directly!
+  - contentinfo [ref=e84]:
+    - generic [ref=e86]:
+      - heading "READY TO SHINE?" [level=2] [ref=e87]:
+        - generic [ref=e88]: READY TO
+        - generic [ref=e89]: SHINE?
+      - paragraph [ref=e90]: Whether you're a bride-to-be or a makeup artist looking to grow your career
+      - generic [ref=e91]:
+        - link "Find an Artist" [ref=e92] [cursor=pointer]:
+          - /url: /artists
+        - link "Join as Artist — It's Free" [ref=e93] [cursor=pointer]:
+          - /url: /register
+    - generic [ref=e96]:
+      - generic [ref=e97]:
+        - generic [ref=e98]:
+          - generic [ref=e99]: MAKEUP
+          - generic [ref=e100]: K XPERTS
+        - paragraph [ref=e101]: Bangalore's premier platform for discovering exceptional makeup artists.
+        - generic [ref=e102]:
+          - link "Instagram" [ref=e103] [cursor=pointer]:
+            - /url: https://instagram.com
+            - img [ref=e104]
+          - link "Facebook" [ref=e106] [cursor=pointer]:
+            - /url: https://facebook.com
+            - img [ref=e107]
+          - link "YouTube" [ref=e109] [cursor=pointer]:
+            - /url: https://youtube.com
+            - img [ref=e110]
+      - generic [ref=e112]:
+        - heading "Quick Links" [level=4] [ref=e113]
+        - link "Find Artists" [ref=e114] [cursor=pointer]:
+          - /url: /artists
+        - link "About Us" [ref=e115] [cursor=pointer]:
+          - /url: /about
+        - link "Contact" [ref=e116] [cursor=pointer]:
+          - /url: /contact
+        - link "Gallery" [ref=e117] [cursor=pointer]:
+          - /url: /gallery
+      - generic [ref=e118]:
+        - heading "For Artists" [level=4] [ref=e119]
+        - link "Register Free" [ref=e120] [cursor=pointer]:
+          - /url: /register
+        - link "Artist Login" [ref=e121] [cursor=pointer]:
+          - /url: /login
+        - link "How It Works" [ref=e122] [cursor=pointer]:
+          - /url: /about
+      - generic [ref=e123]:
+        - heading "Services" [level=4] [ref=e124]
+        - link "Bridal Makeup" [ref=e125] [cursor=pointer]:
+          - /url: /artists?service=Bridal+Makeup
+        - link "Party Makeup" [ref=e126] [cursor=pointer]:
+          - /url: /artists?service=Party+Makeup
+        - link "HD Makeup" [ref=e127] [cursor=pointer]:
+          - /url: /artists?service=HD+Makeup
+        - link "Hair Styling" [ref=e128] [cursor=pointer]:
+          - /url: /artists?service=Hair+Styling
+        - link "Mehndi" [ref=e129] [cursor=pointer]:
+          - /url: /artists?service=Mehndi
+      - generic [ref=e130]:
+        - heading "Popular Areas" [level=4] [ref=e131]
+        - link "Koramangala" [ref=e132] [cursor=pointer]:
+          - /url: /artists?location=Koramangala
+        - link "Indiranagar" [ref=e133] [cursor=pointer]:
+          - /url: /artists?location=Indiranagar
+        - link "Whitefield" [ref=e134] [cursor=pointer]:
+          - /url: /artists?location=Whitefield
+        - link "HSR Layout" [ref=e135] [cursor=pointer]:
+          - /url: /artists?location=HSR+Layout
+        - link "JP Nagar" [ref=e136] [cursor=pointer]:
+          - /url: /artists?location=JP+Nagar
+    - generic [ref=e138]:
+      - paragraph [ref=e139]: © 2025 Makeup K Xperts. All rights reserved.
+      - generic [ref=e140]:
+        - link "Contact Us" [ref=e141] [cursor=pointer]:
+          - /url: /contact
+        - link "About" [ref=e142] [cursor=pointer]:
+          - /url: /about
+  - status [ref=e143]:
+    - generic [ref=e144]:
+      - img [ref=e146]
+      - generic [ref=e148]:
+        - text: Static route
+        - button "Hide static indicator" [ref=e149] [cursor=pointer]:
+          - img [ref=e150]
+  - alert [ref=e153]
+```

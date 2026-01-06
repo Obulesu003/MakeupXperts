@@ -1,7 +1,7 @@
 // Bad Behavior Detection System
 
-import { prisma } from '@/lib/prisma';
-import { createReputationAlert, updateReputationScore } from './analytics';
+import { prisma } from "@/lib/prisma";
+import { createReputationAlert, updateReputationScore } from "./analytics";
 
 // ============================================
 // DETECTION RULES
@@ -16,35 +16,40 @@ export async function detectLowRatingPattern(userId: string) {
     const reviews = await prisma.review.findMany({
       where: { customerId: userId },
       select: { rating: true },
-      orderBy: { createdAt: 'desc' },
+      orderBy: { createdAt: "desc" },
       take: 10,
     });
 
     if (reviews.length < 5) return { triggered: false };
 
-    const avgRating = reviews.reduce((sum, r) => sum + r.rating, 0) / reviews.length;
+    const avgRating =
+      reviews.reduce((sum, r) => sum + r.rating, 0) / reviews.length;
     const lowRatingCount = reviews.filter((r) => r.rating < 3).length;
 
     if (avgRating < 3.0 && lowRatingCount >= 5) {
       await createReputationAlert(
         userId,
-        'Customer consistently gives low ratings',
-        'MEDIUM',
+        "Customer consistently gives low ratings",
+        "MEDIUM",
         {
           averageRating: avgRating,
           lowRatingCount,
           totalReviews: reviews.length,
-        }
+        },
       );
 
-      await updateReputationScore(userId, -5, 'Consistent low ratings detected');
+      await updateReputationScore(
+        userId,
+        -5,
+        "Consistent low ratings detected",
+      );
 
       return { triggered: true, avgRating, lowRatingCount };
     }
 
     return { triggered: false };
   } catch (error) {
-    console.error('Error detecting low rating pattern:', error);
+    console.error("Error detecting low rating pattern:", error);
     return { triggered: false, error };
   }
 }
@@ -62,28 +67,30 @@ export async function detectExcessiveCancellations(userId: string) {
 
     if (bookings.length < 3) return { triggered: false };
 
-    const cancelledCount = bookings.filter((b) => b.status === 'CANCELLED').length;
+    const cancelledCount = bookings.filter(
+      (b) => b.status === "CANCELLED",
+    ).length;
     const cancellationRate = cancelledCount / bookings.length;
 
     if (cancellationRate > 0.3) {
       await createReputationAlert(
         userId,
-        'Cancellation rate exceeds 30%',
-        'HIGH',
+        "Cancellation rate exceeds 30%",
+        "HIGH",
         {
           totalBookings: bookings.length,
           cancelledBookings: cancelledCount,
           cancellationRate: Math.round(cancellationRate * 100),
-        }
+        },
       );
 
-      await updateReputationScore(userId, -10, 'Excessive cancellations');
+      await updateReputationScore(userId, -10, "Excessive cancellations");
 
       // Update user status to WARNING
       await prisma.user.update({
         where: { id: userId },
         data: {
-          customerStatus: 'WARNING',
+          customerStatus: "WARNING",
           warningCount: { increment: 1 },
           lastWarningDate: new Date(),
         },
@@ -94,7 +101,7 @@ export async function detectExcessiveCancellations(userId: string) {
 
     return { triggered: false };
   } catch (error) {
-    console.error('Error detecting excessive cancellations:', error);
+    console.error("Error detecting excessive cancellations:", error);
     return { triggered: false, error };
   }
 }
@@ -108,27 +115,27 @@ export async function detectMultipleComplaints(userId: string) {
     const complaints = await prisma.reputationAlert.findMany({
       where: {
         userId,
-        alertType: 'RUDE_BEHAVIOR_REPORTED',
+        alertType: "RUDE_BEHAVIOR_REPORTED",
       },
     });
 
     if (complaints.length >= 2) {
       await createReputationAlert(
         userId,
-        'Multiple artists reported issues with this customer',
-        'CRITICAL',
+        "Multiple artists reported issues with this customer",
+        "CRITICAL",
         {
           complaintCount: complaints.length,
-        }
+        },
       );
 
-      await updateReputationScore(userId, -20, 'Multiple artist complaints');
+      await updateReputationScore(userId, -20, "Multiple artist complaints");
 
       // Update user status to RESTRICTED
       await prisma.user.update({
         where: { id: userId },
         data: {
-          customerStatus: 'RESTRICTED',
+          customerStatus: "RESTRICTED",
           isDiscountEligible: false,
         },
       });
@@ -138,7 +145,7 @@ export async function detectMultipleComplaints(userId: string) {
 
     return { triggered: false };
   } catch (error) {
-    console.error('Error detecting multiple complaints:', error);
+    console.error("Error detecting multiple complaints:", error);
     return { triggered: false, error };
   }
 }
@@ -152,9 +159,9 @@ export async function detectNoShowPattern(userId: string) {
     const noShows = await prisma.customerBehavior.findMany({
       where: {
         userId,
-        eventType: 'BOOKING_CANCELLED',
+        eventType: "BOOKING_CANCELLED",
         eventData: {
-          contains: 'no-show',
+          contains: "no-show",
         },
       },
     });
@@ -162,20 +169,20 @@ export async function detectNoShowPattern(userId: string) {
     if (noShows.length >= 2) {
       await createReputationAlert(
         userId,
-        'Customer has multiple no-shows',
-        'HIGH',
+        "Customer has multiple no-shows",
+        "HIGH",
         {
           noShowCount: noShows.length,
-        }
+        },
       );
 
-      await updateReputationScore(userId, -15, 'Multiple no-shows');
+      await updateReputationScore(userId, -15, "Multiple no-shows");
 
       // Update user status to WARNING
       await prisma.user.update({
         where: { id: userId },
         data: {
-          customerStatus: 'WARNING',
+          customerStatus: "WARNING",
           warningCount: { increment: 1 },
           lastWarningDate: new Date(),
         },
@@ -186,7 +193,7 @@ export async function detectNoShowPattern(userId: string) {
 
     return { triggered: false };
   } catch (error) {
-    console.error('Error detecting no-show pattern:', error);
+    console.error("Error detecting no-show pattern:", error);
     return { triggered: false, error };
   }
 }
@@ -200,7 +207,7 @@ export async function detectLateCancellations(userId: string) {
     const recentCancellations = await prisma.booking.findMany({
       where: {
         customerId: userId,
-        status: 'CANCELLED',
+        status: "CANCELLED",
       },
       select: {
         eventDate: true,
@@ -210,28 +217,32 @@ export async function detectLateCancellations(userId: string) {
 
     const lateCancellations = recentCancellations.filter((booking) => {
       const hoursDifference =
-        (booking.eventDate.getTime() - booking.updatedAt.getTime()) / (1000 * 60 * 60);
+        (booking.eventDate.getTime() - booking.updatedAt.getTime()) /
+        (1000 * 60 * 60);
       return hoursDifference < 24;
     });
 
     if (lateCancellations.length >= 2) {
       await createReputationAlert(
         userId,
-        'Multiple late cancellations (< 24 hours notice)',
-        'MEDIUM',
+        "Multiple late cancellations (< 24 hours notice)",
+        "MEDIUM",
         {
           lateCancellationCount: lateCancellations.length,
-        }
+        },
       );
 
-      await updateReputationScore(userId, -10, 'Late cancellations');
+      await updateReputationScore(userId, -10, "Late cancellations");
 
-      return { triggered: true, lateCancellationCount: lateCancellations.length };
+      return {
+        triggered: true,
+        lateCancellationCount: lateCancellations.length,
+      };
     }
 
     return { triggered: false };
   } catch (error) {
-    console.error('Error detecting late cancellations:', error);
+    console.error("Error detecting late cancellations:", error);
     return { triggered: false, error };
   }
 }
@@ -260,7 +271,7 @@ export async function runBehaviorDetection(userId: string) {
       results,
     };
   } catch (error) {
-    console.error('Error running behavior detection:', error);
+    console.error("Error running behavior detection:", error);
     return { success: false, error };
   }
 }
@@ -274,8 +285,8 @@ export async function runScheduledBehaviorDetection() {
     // Get all active customers
     const customers = await prisma.user.findMany({
       where: {
-        role: 'CUSTOMER',
-        customerStatus: { in: ['ACTIVE', 'WARNING'] },
+        role: "CUSTOMER",
+        customerStatus: { in: ["ACTIVE", "WARNING"] },
       },
       select: { id: true },
     });
@@ -299,7 +310,7 @@ export async function runScheduledBehaviorDetection() {
       results,
     };
   } catch (error) {
-    console.error('Error running scheduled behavior detection:', error);
+    console.error("Error running scheduled behavior detection:", error);
     return { success: false, error };
   }
 }

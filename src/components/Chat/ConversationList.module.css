@@ -1,4 +1,3 @@
-
 .list {
   display: flex;
   flex-direction: column;
@@ -96,7 +95,8 @@
   text-overflow: ellipsis;
 }
 
-.loading, .empty {
+.loading,
+.empty {
   padding: var(--space-6);
   text-align: center;
   color: var(--color-white-muted);

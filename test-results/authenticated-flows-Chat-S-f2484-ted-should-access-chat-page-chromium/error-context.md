@@ -1,88 +1,142 @@
 # Page snapshot
 
 ```yaml
-- generic [active]:
-  - alert [ref=e1]
-  - dialog [ref=e4]:
-    - generic [ref=e5]:
-      - generic [ref=e6]:
-        - heading "Build Error" [level=1] [ref=e7]
-        - generic [ref=e8]:
-          - text: Next.js (15.1.3) is outdated
-          - link "(learn more)" [ref=e10] [cursor=pointer]:
-            - /url: https://nextjs.org/docs/messages/version-staleness
-        - paragraph [ref=e11]: Failed to compile
-      - generic [ref=e12]:
-        - generic [ref=e13]:
-          - link "./src/app/customer/dashboard/page.tsx" [ref=e14] [cursor=pointer]:
-            - text: ./src/app/customer/dashboard/page.tsx
-            - img [ref=e15]
-          - generic [ref=e19]:
-            - generic [ref=e20]: "Error:"
-            - text: ×
-            - generic [ref=e21]: "You're importing a component that needs `useState`. This React hook only works in a client component. To fix, mark the file (or its parent) with the `\"use client\"` directive."
-            - text: │ │
-            - generic [ref=e22]:
-              - text: "Learn more:"
-              - link "https://nextjs.org/docs/app/api-reference/directives/use-client" [ref=e23] [cursor=pointer]:
-                - /url: https://nextjs.org/docs/app/api-reference/directives/use-client
-            - text: │ │
-            - generic [ref=e24]: ╭─[
-            - generic [ref=e25]: E:\Code and Use cases\makeup k xperts\app\src\app\customer\dashboard\page.tsx
-            - generic [ref=e26]: :1:1]
-            - text: "1"
-            - generic [ref=e27]: "│ import { useState, useEffect } from 'react'; ·"
-            - generic [ref=e28]: ────────
-            - text: "2"
-            - generic [ref=e29]: "│ import { useSession } from 'next-auth/react';"
-            - text: "3"
-            - generic [ref=e30]: "│ import { useRouter } from 'next/navigation';"
-            - text: "3"
-            - generic [ref=e31]: │ import Link from 'next/link'; ╰────
-            - text: ×
-            - generic [ref=e32]: "You're importing a component that needs `useEffect`. This React hook only works in a client component. To fix, mark the file (or its parent) with the `\"use client\"` directive."
-            - text: │ │
-            - generic [ref=e33]:
-              - text: "Learn more:"
-              - link "https://nextjs.org/docs/app/api-reference/directives/use-client" [ref=e34] [cursor=pointer]:
-                - /url: https://nextjs.org/docs/app/api-reference/directives/use-client
-            - text: │ │
-            - generic [ref=e35]: ╭─[
-            - generic [ref=e36]: E:\Code and Use cases\makeup k xperts\app\src\app\customer\dashboard\page.tsx
-            - generic [ref=e37]: :1:1]
-            - text: "1"
-            - generic [ref=e38]: "│ import { useState, useEffect } from 'react'; ·"
-            - generic [ref=e39]: ─────────
-            - text: "2"
-            - generic [ref=e40]: "│ import { useSession } from 'next-auth/react';"
-            - text: "3"
-            - generic [ref=e41]: "│ import { useRouter } from 'next/navigation';"
-            - text: "3"
-            - generic [ref=e42]: │ import Link from 'next/link'; ╰────
-            - text: ×
-            - generic [ref=e43]: "You're importing a component that needs `useRouter`. This React hook only works in a client component. To fix, mark the file (or its parent) with the `\"use client\"` directive."
-            - text: │ │
-            - generic [ref=e44]:
-              - text: "Learn more:"
-              - link "https://nextjs.org/docs/app/api-reference/directives/use-client" [ref=e45] [cursor=pointer]:
-                - /url: https://nextjs.org/docs/app/api-reference/directives/use-client
-            - text: │ │
-            - generic [ref=e46]: ╭─[
-            - generic [ref=e47]: E:\Code and Use cases\makeup k xperts\app\src\app\customer\dashboard\page.tsx
-            - generic [ref=e48]: :3:1]
-            - text: "1"
-            - generic [ref=e49]: "│ import { useState, useEffect } from 'react';"
-            - text: "2"
-            - generic [ref=e50]: "│ import { useSession } from 'next-auth/react';"
-            - text: "3"
-            - generic [ref=e51]: "│ import { useRouter } from 'next/navigation'; ·"
-            - generic [ref=e52]: ─────────
-            - text: "4"
-            - generic [ref=e53]: │ import Link from 'next/link';
-            - text: "5"
-            - generic [ref=e54]: │ import styles from './page.module.css';
-            - text: "5"
-            - generic [ref=e55]: │ import Toast from '@/components/Toast'; ╰────
-        - contentinfo [ref=e56]:
-          - paragraph [ref=e57]: This error occurred during the build process and can only be dismissed by fixing the error.
+- generic [active] [ref=e1]:
+  - generic [ref=e3]:
+    - generic [ref=e4]:
+      - img [ref=e5]
+      - text: BANGALORE, INDIA
+    - generic [ref=e7]: Elevate Your Beauty. Expertly.
+  - banner [ref=e8]:
+    - generic [ref=e9]:
+      - link "Makeup Xpert Makeup Xpert" [ref=e10] [cursor=pointer]:
+        - /url: /
+        - img "Makeup Xpert" [ref=e11]
+        - generic [ref=e12]: Makeup Xpert
+      - generic [ref=e13]:
+        - generic [ref=e14]:
+          - img [ref=e15]
+          - combobox [ref=e17] [cursor=pointer]:
+            - option "All Locations" [selected]
+            - option "BTM Layout"
+            - option "Banashankari"
+            - option "Bellandur"
+            - option "Electronic City"
+            - option "HSR Layout"
+            - option "Hebbal"
+            - option "Indiranagar"
+            - option "JP Nagar"
+            - option "Jayanagar"
+            - option "Koramangala"
+            - option "Malleswaram"
+            - option "Marathahalli"
+            - option "Rajajinagar"
+            - option "Whitefield"
+            - option "Yelahanka"
+        - button "Search" [ref=e18] [cursor=pointer]:
+          - img [ref=e19]
+          - text: Search
+      - generic [ref=e21]:
+        - link "Find Artists" [ref=e22] [cursor=pointer]:
+          - /url: /artists
+          - img [ref=e23]
+          - text: Find Artists
+        - button [ref=e26] [cursor=pointer]:
+          - img [ref=e27]
+        - button "T" [ref=e30] [cursor=pointer]:
+          - generic [ref=e31]: T
+          - img [ref=e32]
+  - main [ref=e34]:
+    - generic [ref=e36]:
+      - generic [ref=e38]:
+        - paragraph [ref=e39]: No messages yet.
+        - paragraph [ref=e40]: Start a conversation by booking an artist!
+      - generic [ref=e42]:
+        - generic [ref=e43]: 💬
+        - heading "Select a conversation" [level=2] [ref=e44]
+        - paragraph [ref=e45]: Choose a chat from the left to view messages
+  - contentinfo [ref=e46]:
+    - generic [ref=e48]:
+      - heading "READY TO SHINE?" [level=2] [ref=e49]:
+        - generic [ref=e50]: READY TO
+        - generic [ref=e51]: SHINE?
+      - paragraph [ref=e52]: Whether you're a bride-to-be or a makeup artist looking to grow your career
+      - generic [ref=e53]:
+        - link "Find an Artist" [ref=e54] [cursor=pointer]:
+          - /url: /artists
+        - link "Join as Artist — It's Free" [ref=e55] [cursor=pointer]:
+          - /url: /register/artist
+    - generic [ref=e58]:
+      - generic [ref=e59]:
+        - generic [ref=e60]:
+          - generic [ref=e61]: MAKEUP
+          - generic [ref=e62]: XPERT
+        - paragraph [ref=e63]: Bangalore's premier platform for discovering exceptional makeup artists.
+        - generic [ref=e64]:
+          - link "Instagram" [ref=e65] [cursor=pointer]:
+            - /url: https://instagram.com
+            - img [ref=e66]
+          - link "Facebook" [ref=e68] [cursor=pointer]:
+            - /url: https://facebook.com
+            - img [ref=e69]
+          - link "YouTube" [ref=e71] [cursor=pointer]:
+            - /url: https://youtube.com
+            - img [ref=e72]
+      - generic [ref=e74]:
+        - heading "Quick Links" [level=4] [ref=e75]
+        - link "Find Artists" [ref=e76] [cursor=pointer]:
+          - /url: /artists
+        - link "About Us" [ref=e77] [cursor=pointer]:
+          - /url: /about
+        - link "Contact" [ref=e78] [cursor=pointer]:
+          - /url: /contact
+        - link "Gallery" [ref=e79] [cursor=pointer]:
+          - /url: /gallery
+      - generic [ref=e80]:
+        - heading "For Artists" [level=4] [ref=e81]
+        - link "Register Free" [ref=e82] [cursor=pointer]:
+          - /url: /register/artist
+        - link "Artist Login" [ref=e83] [cursor=pointer]:
+          - /url: /login
+        - link "How It Works" [ref=e84] [cursor=pointer]:
+          - /url: /about
+      - generic [ref=e85]:
+        - heading "Services" [level=4] [ref=e86]
+        - link "Bridal Makeup" [ref=e87] [cursor=pointer]:
+          - /url: /artists?service=Bridal+Makeup
+        - link "Party Makeup" [ref=e88] [cursor=pointer]:
+          - /url: /artists?service=Party+Makeup
+        - link "HD Makeup" [ref=e89] [cursor=pointer]:
+          - /url: /artists?service=HD+Makeup
+        - link "Hair Styling" [ref=e90] [cursor=pointer]:
+          - /url: /artists?service=Hair+Styling
+        - link "Mehndi" [ref=e91] [cursor=pointer]:
+          - /url: /artists?service=Mehndi
+      - generic [ref=e92]:
+        - heading "Popular Areas" [level=4] [ref=e93]
+        - link "Koramangala" [ref=e94] [cursor=pointer]:
+          - /url: /artists?location=Koramangala
+        - link "Indiranagar" [ref=e95] [cursor=pointer]:
+          - /url: /artists?location=Indiranagar
+        - link "Whitefield" [ref=e96] [cursor=pointer]:
+          - /url: /artists?location=Whitefield
+        - link "HSR Layout" [ref=e97] [cursor=pointer]:
+          - /url: /artists?location=HSR+Layout
+        - link "JP Nagar" [ref=e98] [cursor=pointer]:
+          - /url: /artists?location=JP+Nagar
+    - generic [ref=e100]:
+      - paragraph [ref=e101]: © 2026 Makeup Xpert. All rights reserved.
+      - generic [ref=e102]:
+        - link "Contact Us" [ref=e103] [cursor=pointer]:
+          - /url: /contact
+        - link "About" [ref=e104] [cursor=pointer]:
+          - /url: /about
+  - status [ref=e105]:
+    - generic [ref=e106]:
+      - img [ref=e108]
+      - generic [ref=e110]:
+        - text: Static route
+        - button "Hide static indicator" [ref=e111] [cursor=pointer]:
+          - img [ref=e112]
+  - alert [ref=e115]
 ```

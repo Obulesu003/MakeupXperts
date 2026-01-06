@@ -1,7 +1,7 @@
-import { NextRequest, NextResponse } from 'next/server';
-import { getServerSession } from 'next-auth';
-import { authOptions } from '@/lib/auth';
-import prisma from '@/lib/prisma';
+import { NextRequest, NextResponse } from "next/server";
+import { getServerSession } from "next-auth";
+import { authOptions } from "@/lib/auth";
+import prisma from "@/lib/prisma";
 
 // GET /api/admin/reputation
 export async function GET(request: NextRequest) {
@@ -9,10 +9,7 @@ export async function GET(request: NextRequest) {
     const session = await getServerSession(authOptions);
 
     if (!session || !session.user) {
-      return NextResponse.json(
-        { error: 'Unauthorized' },
-        { status: 401 }
-      );
+      return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
     }
 
     // Check if user is admin
@@ -21,22 +18,22 @@ export async function GET(request: NextRequest) {
       select: { role: true },
     });
 
-    if (user?.role !== 'ADMIN') {
+    if (user?.role !== "ADMIN") {
       return NextResponse.json(
-        { error: 'Forbidden - Admin access required' },
-        { status: 403 }
+        { error: "Forbidden - Admin access required" },
+        { status: 403 },
       );
     }
 
     const searchParams = request.nextUrl.searchParams;
-    const filter = searchParams.get('filter') || 'unresolved';
+    const filter = searchParams.get("filter") || "unresolved";
 
     // Build query based on filter
     const whereClause: any = {};
-    if (filter === 'unresolved') {
+    if (filter === "unresolved") {
       whereClause.isResolved = false;
-    } else if (filter === 'critical') {
-      whereClause.severity = 'CRITICAL';
+    } else if (filter === "critical") {
+      whereClause.severity = "CRITICAL";
     }
 
     // Fetch alerts with user info
@@ -57,10 +54,7 @@ export async function GET(request: NextRequest) {
           },
         },
       },
-      orderBy: [
-        { severity: 'desc' },
-        { createdAt: 'desc' },
-      ],
+      orderBy: [{ severity: "desc" }, { createdAt: "desc" }],
       take: 100,
     });
 
@@ -73,10 +67,10 @@ export async function GET(request: NextRequest) {
       stats,
     });
   } catch (error) {
-    console.error('Error fetching reputation data:', error);
+    console.error("Error fetching reputation data:", error);
     return NextResponse.json(
-      { error: 'Internal server error' },
-      { status: 500 }
+      { error: "Internal server error" },
+      { status: 500 },
     );
   }
 }
@@ -93,12 +87,20 @@ async function calculateDashboardStats() {
   ] = await Promise.all([
     prisma.reputationAlert.count(),
     prisma.reputationAlert.count({ where: { isResolved: false } }),
-    prisma.reputationAlert.count({ where: { severity: 'CRITICAL', isResolved: false } }),
-    prisma.reputationAlert.count({ where: { severity: 'HIGH', isResolved: false } }),
-    prisma.user.count({ where: { customerStatus: 'SUSPENDED', role: 'CUSTOMER' } }),
-    prisma.user.count({ where: { customerStatus: 'WARNING', role: 'CUSTOMER' } }),
+    prisma.reputationAlert.count({
+      where: { severity: "CRITICAL", isResolved: false },
+    }),
+    prisma.reputationAlert.count({
+      where: { severity: "HIGH", isResolved: false },
+    }),
+    prisma.user.count({
+      where: { customerStatus: "SUSPENDED", role: "CUSTOMER" },
+    }),
+    prisma.user.count({
+      where: { customerStatus: "WARNING", role: "CUSTOMER" },
+    }),
     prisma.user.aggregate({
-      where: { role: 'CUSTOMER' },
+      where: { role: "CUSTOMER" },
       _avg: { reputationScore: true },
     }),
   ]);

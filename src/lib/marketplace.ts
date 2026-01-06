@@ -1,8 +1,8 @@
 // Loyalty Points Marketplace System
 
-import { prisma } from '@/lib/prisma';
-import { getLoyaltyPointsBalance } from './analytics';
-import { generateDiscountCode } from './loyalty';
+import { prisma } from "@/lib/prisma";
+import { getLoyaltyPointsBalance } from "./analytics";
+import { generateDiscountCode } from "./loyalty";
 
 // ============================================
 // PREDEFINED MARKETPLACE ITEMS
@@ -103,7 +103,7 @@ export async function initializeMarketplace() {
     }
     return { success: true, count: MARKETPLACE_ITEMS.length };
   } catch (error) {
-    console.error('Error initializing marketplace:', error);
+    console.error("Error initializing marketplace:", error);
     return { success: false, error };
   }
 }
@@ -116,7 +116,7 @@ export async function getMarketplaceItems(userId?: string) {
   try {
     const items = await prisma.marketplaceItem.findMany({
       where: { isActive: true },
-      orderBy: { pointsCost: 'asc' },
+      orderBy: { pointsCost: "asc" },
     });
 
     // If userId provided, check eligibility
@@ -130,12 +130,15 @@ export async function getMarketplaceItems(userId?: string) {
 
       const itemsWithEligibility = items.map((item) => ({
         ...item,
-        canAfford: pointsBalance.success && pointsBalance.total >= item.pointsCost,
-        tierEligible: !item.minTier || user?.customerTier >= item.minTier,
+        canAfford:
+          pointsBalance.success &&
+          (pointsBalance.total || 0) >= item.pointsCost,
+        tierEligible:
+          !item.minTier || (user?.customerTier || "BRONZE") >= item.minTier,
         eligible:
           pointsBalance.success &&
-          pointsBalance.total >= item.pointsCost &&
-          (!item.minTier || user?.customerTier >= item.minTier),
+          (pointsBalance.total || 0) >= item.pointsCost &&
+          (!item.minTier || (user?.customerTier || "BRONZE") >= item.minTier),
       }));
 
       return { success: true, items: itemsWithEligibility };
@@ -143,7 +146,7 @@ export async function getMarketplaceItems(userId?: string) {
 
     return { success: true, items };
   } catch (error) {
-    console.error('Error getting marketplace items:', error);
+    console.error("Error getting marketplace items:", error);
     return { success: false, error };
   }
 }
@@ -160,7 +163,7 @@ export async function redeemPoints(userId: string, itemId: string) {
     });
 
     if (!user) {
-      return { success: false, error: 'User not found' };
+      return { success: false, error: "User not found" };
     }
 
     const item = await prisma.marketplaceItem.findUnique({
@@ -168,7 +171,7 @@ export async function redeemPoints(userId: string, itemId: string) {
     });
 
     if (!item || !item.isActive) {
-      return { success: false, error: 'Item not available' };
+      return { success: false, error: "Item not available" };
     }
 
     // Check tier eligibility
@@ -181,13 +184,16 @@ export async function redeemPoints(userId: string, itemId: string) {
 
     // Check points balance
     const pointsBalance = await getLoyaltyPointsBalance(userId);
-    if (!pointsBalance.success || pointsBalance.total < item.pointsCost) {
-      return { success: false, error: 'Insufficient points' };
+    if (
+      !pointsBalance.success ||
+      (pointsBalance.total || 0) < item.pointsCost
+    ) {
+      return { success: false, error: "Insufficient points" };
     }
 
     // Check stock
     if (item.availableStock !== null && item.availableStock <= 0) {
-      return { success: false, error: 'Item out of stock' };
+      return { success: false, error: "Item out of stock" };
     }
 
     // Use transaction for atomic operation
@@ -198,7 +204,7 @@ export async function redeemPoints(userId: string, itemId: string) {
           userId,
           points: -item.pointsCost,
           reason: `Redeemed: ${item.name}`,
-          type: 'REDEMPTION',
+          type: "REDEMPTION",
         },
       });
 
@@ -206,7 +212,10 @@ export async function redeemPoints(userId: string, itemId: string) {
       let voucherCode = null;
       let voucherValue = null;
 
-      if (item.itemType === 'DISCOUNT_VOUCHER' || item.itemType === 'GIFT_CARD') {
+      if (
+        item.itemType === "DISCOUNT_VOUCHER" ||
+        item.itemType === "GIFT_CARD"
+      ) {
         voucherCode = generateDiscountCode();
         const details = JSON.parse(item.itemDetails);
         voucherValue = details.discountValue || details.value;
@@ -220,7 +229,9 @@ export async function redeemPoints(userId: string, itemId: string) {
           pointsSpent: item.pointsCost,
           voucherCode,
           voucherValue,
-          expiresAt: new Date(Date.now() + item.expiryDays * 24 * 60 * 60 * 1000),
+          expiresAt: new Date(
+            Date.now() + item.expiryDays * 24 * 60 * 60 * 1000,
+          ),
         },
       });
 
@@ -233,7 +244,7 @@ export async function redeemPoints(userId: string, itemId: string) {
       }
 
       // Handle tier upgrade
-      if (item.itemType === 'TIER_UPGRADE') {
+      if (item.itemType === "TIER_UPGRADE") {
         const details = JSON.parse(item.itemDetails);
         // TODO: Implement temporary tier upgrade logic
       }
@@ -246,11 +257,11 @@ export async function redeemPoints(userId: string, itemId: string) {
     return {
       success: true,
       redemption: result,
-      message: 'Points redeemed successfully!',
+      message: "Points redeemed successfully!",
     };
   } catch (error) {
-    console.error('Error redeeming points:', error);
-    return { success: false, error: 'Error processing redemption' };
+    console.error("Error redeeming points:", error);
+    return { success: false, error: "Error processing redemption" };
   }
 }
 
@@ -263,15 +274,15 @@ export async function getUserRedemptions(userId: string) {
     const redemptions = await prisma.pointRedemption.findMany({
       where: { userId },
       include: { item: true },
-      orderBy: { createdAt: 'desc' },
+      orderBy: { createdAt: "desc" },
     });
 
     const active = redemptions.filter(
-      (r) => !r.isUsed && (!r.expiresAt || r.expiresAt > new Date())
+      (r) => !r.isUsed && (!r.expiresAt || r.expiresAt > new Date()),
     );
 
     const expired = redemptions.filter(
-      (r) => !r.isUsed && r.expiresAt && r.expiresAt <= new Date()
+      (r) => !r.isUsed && r.expiresAt && r.expiresAt <= new Date(),
     );
 
     const used = redemptions.filter((r) => r.isUsed);
@@ -286,12 +297,15 @@ export async function getUserRedemptions(userId: string) {
       },
       stats: {
         totalRedeemed: redemptions.length,
-        totalPointsSpent: redemptions.reduce((sum, r) => sum + r.pointsSpent, 0),
+        totalPointsSpent: redemptions.reduce(
+          (sum, r) => sum + r.pointsSpent,
+          0,
+        ),
         activeVouchers: active.length,
       },
     };
   } catch (error) {
-    console.error('Error getting user redemptions:', error);
+    console.error("Error getting user redemptions:", error);
     return { success: false, error };
   }
 }
@@ -308,15 +322,15 @@ export async function useVoucher(voucherCode: string, bookingId: string) {
     });
 
     if (!redemption) {
-      return { success: false, error: 'Invalid voucher code' };
+      return { success: false, error: "Invalid voucher code" };
     }
 
     if (redemption.isUsed) {
-      return { success: false, error: 'Voucher already used' };
+      return { success: false, error: "Voucher already used" };
     }
 
     if (redemption.expiresAt && redemption.expiresAt < new Date()) {
-      return { success: false, error: 'Voucher expired' };
+      return { success: false, error: "Voucher expired" };
     }
 
     // Mark as used
@@ -331,11 +345,11 @@ export async function useVoucher(voucherCode: string, bookingId: string) {
     return {
       success: true,
       discount: redemption.voucherValue || 0,
-      message: 'Voucher applied successfully',
+      message: "Voucher applied successfully",
     };
   } catch (error) {
-    console.error('Error using voucher:', error);
-    return { success: false, error: 'Error applying voucher' };
+    console.error("Error using voucher:", error);
+    return { success: false, error: "Error applying voucher" };
   }
 }
 
@@ -362,7 +376,7 @@ export async function expireOldVouchers() {
       expired: result.count,
     };
   } catch (error) {
-    console.error('Error expiring old vouchers:', error);
+    console.error("Error expiring old vouchers:", error);
     return { success: false, error };
   }
 }

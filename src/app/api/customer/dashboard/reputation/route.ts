@@ -1,18 +1,18 @@
 // Customer Reputation & Activity API
 // GET /api/customer/dashboard/reputation
 
-import { NextRequest, NextResponse } from 'next/server';
-import { getServerSession } from 'next-auth';
-import { authOptions } from '@/lib/auth';
-import { prisma } from '@/lib/prisma';
-import { getReputationStatus } from '@/lib/loyalty';
+import { NextRequest, NextResponse } from "next/server";
+import { getServerSession } from "next-auth";
+import { authOptions } from "@/lib/auth";
+import { prisma } from "@/lib/prisma";
+import { getReputationStatus } from "@/lib/loyalty";
 
 export async function GET(request: NextRequest) {
   try {
     const session = await getServerSession(authOptions);
 
     if (!session || !session.user) {
-      return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
+      return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
     }
 
     const userId = session.user.id;
@@ -29,7 +29,7 @@ export async function GET(request: NextRequest) {
     });
 
     if (!user) {
-      return NextResponse.json({ error: 'User not found' }, { status: 404 });
+      return NextResponse.json({ error: "User not found" }, { status: 404 });
     }
 
     // Get reputation status
@@ -44,14 +44,10 @@ export async function GET(request: NextRequest) {
         userId,
         createdAt: { gte: thirtyDaysAgo },
         eventType: {
-          in: [
-            'BOOKING_COMPLETED',
-            'BOOKING_CANCELLED',
-            'REVIEW_SUBMITTED',
-          ],
+          in: ["BOOKING_COMPLETED", "BOOKING_CANCELLED", "REVIEW_SUBMITTED"],
         },
       },
-      orderBy: { createdAt: 'desc' },
+      orderBy: { createdAt: "desc" },
       take: 20,
     });
 
@@ -61,27 +57,29 @@ export async function GET(request: NextRequest) {
         userId,
         isResolved: false,
       },
-      orderBy: { createdAt: 'desc' },
+      orderBy: { createdAt: "desc" },
     });
 
     // Get activity timeline
     const recentActivity = await prisma.customerBehavior.findMany({
       where: { userId },
-      orderBy: { createdAt: 'desc' },
+      orderBy: { createdAt: "desc" },
       take: 10,
     });
 
     // Tips to improve reputation
     const tips: string[] = [];
     if (user.reputationScore < 70) {
-      tips.push('Complete your upcoming bookings without cancellations');
-      tips.push('Provide fair and honest reviews (avoid consistently low ratings)');
-      tips.push('Communicate professionally with artists');
-      tips.push('Give at least 24 hours notice if you need to cancel');
+      tips.push("Complete your upcoming bookings without cancellations");
+      tips.push(
+        "Provide fair and honest reviews (avoid consistently low ratings)",
+      );
+      tips.push("Communicate professionally with artists");
+      tips.push("Give at least 24 hours notice if you need to cancel");
     }
     if (user.reputationScore < 50) {
-      tips.push('Contact support to discuss your account status');
-      tips.push('Review our community guidelines');
+      tips.push("Contact support to discuss your account status");
+      tips.push("Review our community guidelines");
     }
 
     return NextResponse.json({
@@ -112,10 +110,10 @@ export async function GET(request: NextRequest) {
       tips,
     });
   } catch (error) {
-    console.error('Error fetching reputation data:', error);
+    console.error("Error fetching reputation data:", error);
     return NextResponse.json(
-      { error: 'Internal server error' },
-      { status: 500 }
+      { error: "Internal server error" },
+      { status: 500 },
     );
   }
 }

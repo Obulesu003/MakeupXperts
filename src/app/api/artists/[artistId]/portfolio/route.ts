@@ -1,18 +1,18 @@
-
-import { NextResponse } from 'next/server';
-import { getServerSession } from 'next-auth';
-import prisma from '@/lib/prisma';
-import authOptions from '@/lib/auth';
+import { NextResponse } from "next/server";
+import { getServerSession } from "next-auth";
+import prisma from "@/lib/prisma";
+import authOptions from "@/lib/auth";
 
 // POST: Add item to portfolio
 export async function POST(
   req: Request,
-  { params }: { params: { artistId: string } }
+  props: { params: Promise<{ artistId: string }> },
 ) {
+  const params = await props.params;
   try {
     const session = await getServerSession(authOptions);
     if (!session?.user?.id) {
-      return new NextResponse('Unauthorized', { status: 401 });
+      return new NextResponse("Unauthorized", { status: 401 });
     }
 
     // Verify ownership
@@ -21,14 +21,14 @@ export async function POST(
     });
 
     if (!artist || artist.id !== params.artistId) {
-      return new NextResponse('Unauthorized: Not the artist', { status: 403 });
+      return new NextResponse("Unauthorized: Not the artist", { status: 403 });
     }
 
     const body = await req.json();
     const { url, type, category, title, caption } = body;
 
     if (!url || !type || !category) {
-      return new NextResponse('Missing required fields', { status: 400 });
+      return new NextResponse("Missing required fields", { status: 400 });
     }
 
     const item = await prisma.portfolioItem.create({
@@ -44,24 +44,25 @@ export async function POST(
 
     return NextResponse.json(item);
   } catch (error) {
-    console.error('Create Portfolio Item API Error:', error);
-    return new NextResponse('Internal Error', { status: 500 });
+    console.error("Create Portfolio Item API Error:", error);
+    return new NextResponse("Internal Error", { status: 500 });
   }
 }
 
 // GET: Fetch portfolio items (if needed separately, though usually fetched with artist)
 export async function GET(
   req: Request,
-  { params }: { params: { artistId: string } }
+  props: { params: Promise<{ artistId: string }> },
 ) {
+  const params = await props.params;
   try {
     const items = await prisma.portfolioItem.findMany({
       where: { artistId: params.artistId },
-      orderBy: { createdAt: 'desc' },
+      orderBy: { createdAt: "desc" },
     });
     return NextResponse.json(items);
   } catch (error) {
-    console.error('Fetch Portfolio API Error:', error);
-    return new NextResponse('Internal Error', { status: 500 });
+    console.error("Fetch Portfolio API Error:", error);
+    return new NextResponse("Internal Error", { status: 500 });
   }
 }

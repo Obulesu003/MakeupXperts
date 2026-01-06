@@ -1,0 +1,1039 @@
+"use client";
+
+import { useState, useEffect } from "react";
+import { useRouter } from "next/navigation";
+import { useSession } from "next-auth/react";
+import styles from "./page.module.css";
+import { BANGALORE_LOCATIONS } from "@/lib/constants";
+import ImageUpload from "@/components/ImageUpload";
+import { Icons } from "@/components/Icons";
+import GoogleSignInButton from "@/components/GoogleSignInButton";
+
+// Expertise options
+const EXPERTISE_OPTIONS = [
+  "Bridal Makeup",
+  "Party Makeup",
+  "Engagement Makeup",
+  "Reception Makeup",
+  "HD Makeup",
+  "Airbrush Makeup",
+  "Editorial/Fashion",
+  "Hairstyling",
+  "Mehndi",
+  "Saree Draping",
+  "Pre-Wedding Shoot",
+  "Natural/No-Makeup Look",
+  "South Indian Bridal",
+  "North Indian Bridal",
+  "Muslim Bridal",
+  "Christian Bridal",
+];
+
+// Validation helpers
+const validatePhone = (phone: string) =>
+  /^[6-9]\d{9}$/.test(phone.replace(/\s/g, ""));
+const validateEmail = (email: string) =>
+  /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
+const validatePassword = (pwd: string) =>
+  pwd.length >= 8 && /[A-Z]/.test(pwd) && /[0-9]/.test(pwd);
+const validateAadhaar = (aadhaar: string) =>
+  /^\d{4}\s?\d{4}\s?\d{4}$/.test(aadhaar);
+
+type FormData = {
+  fullName: string;
+  email: string;
+  password: string;
+  phone: string;
+  address: string;
+  city: string;
+  area: string;
+  experience: string;
+  expertise: string[];
+  customExpertise: string[];
+  bio: string;
+  aadhaarNumber: string;
+  panNumber: string;
+  aadhaarFrontUrl: string;
+  aadhaarBackUrl: string;
+  panCardUrl: string;
+  certificationUrl: string;
+  videoIntroUrl: string;
+  profilePicture: string;
+  pricing: Record<string, string>;
+  instagram: string;
+  facebook: string;
+  offersCourses: boolean;
+  ownsSalon: boolean;
+};
+
+const initialFormData: FormData = {
+  fullName: "",
+  email: "",
+  password: "",
+  phone: "",
+  address: "",
+  city: "Bangalore",
+  area: "",
+  experience: "",
+  expertise: [],
+  customExpertise: [],
+  bio: "",
+  aadhaarNumber: "",
+  panNumber: "",
+  aadhaarFrontUrl: "",
+  aadhaarBackUrl: "",
+  panCardUrl: "",
+  certificationUrl: "",
+  videoIntroUrl: "",
+  profilePicture: "",
+  pricing: {},
+  instagram: "",
+  facebook: "",
+  offersCourses: false,
+  ownsSalon: false,
+};
+
+const stepLabels = ["Details", "Profile", "Verification", "Pricing"];
+
+export default function ArtistRegisterPage() {
+  const router = useRouter();
+  // Session for Google SSO detection
+  const { data: session, status } = useSession();
+  const [isGoogleUser, setIsGoogleUser] = useState(false);
+
+  const [step, setStep] = useState(1);
+  const [formData, setFormData] = useState<FormData>(initialFormData);
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [error, setError] = useState("");
+  const [isCustomArea, setIsCustomArea] = useState(false);
+  const [newCustomExpertise, setNewCustomExpertise] = useState("");
+  const totalSteps = 4;
+
+  // OTP Verification State - Email only
+  const [emailOtp, setEmailOtp] = useState("");
+  const [emailVerified, setEmailVerified] = useState(false);
+  const [sendingEmailOtp, setSendingEmailOtp] = useState(false);
+  const [verifyingEmailOtp, setVerifyingEmailOtp] = useState(false);
+  const [otpMessage, setOtpMessage] = useState("");
+
+  // Detect Google SSO user - skip to Step 2 (Professional Profile)
+  // Also detect dev mode auth params from URL
+  useEffect(() => {
+    // Check for dev mode auth params in URL
+    const urlParams = new URLSearchParams(window.location.search);
+    const devAuth = urlParams.get("dev_auth");
+    const devEmail = urlParams.get("dev_user_email");
+    const devName = urlParams.get("dev_user_name");
+
+    if (devAuth === "google" && devEmail) {
+      // Dev mode Google auth - skip to Profile step
+      setIsGoogleUser(true);
+      setFormData((prev) => ({
+        ...prev,
+        fullName: devName || "",
+        email: devEmail,
+      }));
+      setEmailVerified(true);
+      setStep(2);
+      // Clean up URL
+      window.history.replaceState({}, "", "/register/artist");
+      return;
+    }
+
+    // Check real session auth
+    if (status === "authenticated" && session?.user) {
+      const authProvider = (session.user as any).authProvider;
+      if (authProvider === "google") {
+        setIsGoogleUser(true);
+        setFormData((prev) => ({
+          ...prev,
+          fullName: session.user?.name || "",
+          email: session.user?.email || "",
+        }));
+        setEmailVerified(true);
+        setStep(2);
+      }
+    }
+  }, [session, status]);
+
+  // Send Email OTP
+  const sendEmailOtp = async () => {
+    if (!validateEmail(formData.email)) {
+      setError("Please enter a valid email first.");
+      return;
+    }
+    setSendingEmailOtp(true);
+    setOtpMessage("");
+    try {
+      const res = await fetch("/api/otp/email", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ email: formData.email, action: "send" }),
+      });
+      const data = await res.json();
+      if (res.ok) {
+        setOtpMessage(data.message || "OTP sent to your email!");
+        // Dev mode helper
+        if (data.devOtp) console.log("Dev Email OTP:", data.devOtp);
+      } else {
+        setError(data.error || "Failed to send OTP");
+      }
+    } catch (err) {
+      setError("Network error. Please try again.");
+    } finally {
+      setSendingEmailOtp(false);
+    }
+  };
+
+  // Verify Email OTP
+  const verifyEmailOtp = async () => {
+    if (!emailOtp || emailOtp.length !== 6) {
+      setError("Please enter the 6-digit OTP.");
+      return;
+    }
+    setVerifyingEmailOtp(true);
+    try {
+      const res = await fetch("/api/otp/email", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          email: formData.email,
+          action: "verify",
+          otp: emailOtp,
+        }),
+      });
+      const data = await res.json();
+      if (res.ok && data.verified) {
+        setEmailVerified(true);
+        setOtpMessage("Email verified successfully!");
+        setError("");
+      } else {
+        setError(data.error || "Invalid OTP");
+      }
+    } catch (err) {
+      setError("Network error. Please try again.");
+    } finally {
+      setVerifyingEmailOtp(false);
+    }
+  };
+
+  const updateFormData = (field: keyof FormData, value: any) => {
+    setFormData((prev) => ({ ...prev, [field]: value }));
+  };
+
+  const handleExpertiseChange = (exp: string) => {
+    setFormData((prev) => ({
+      ...prev,
+      expertise: prev.expertise.includes(exp)
+        ? prev.expertise.filter((e) => e !== exp)
+        : [...prev.expertise, exp],
+    }));
+  };
+
+  const addCustomExpertise = () => {
+    if (
+      newCustomExpertise.trim() &&
+      !formData.customExpertise.includes(newCustomExpertise.trim())
+    ) {
+      setFormData((prev) => ({
+        ...prev,
+        customExpertise: [...prev.customExpertise, newCustomExpertise.trim()],
+      }));
+      setNewCustomExpertise("");
+    }
+  };
+
+  const removeCustomExpertise = (exp: string) => {
+    setFormData((prev) => ({
+      ...prev,
+      customExpertise: prev.customExpertise.filter((e) => e !== exp),
+    }));
+  };
+
+  // Dynamic pricing fields based on expertise
+  const allExpertise = [...formData.expertise, ...formData.customExpertise];
+
+  const updatePricing = (service: string, price: string) => {
+    setFormData((prev) => ({
+      ...prev,
+      pricing: { ...prev.pricing, [service]: price },
+    }));
+  };
+
+  // Validation for each step
+  const validateStep = (stepNum: number): string | null => {
+    if (stepNum === 1) {
+      if (!formData.fullName.trim()) return "Full name is required.";
+      if (!validateEmail(formData.email))
+        return "Please enter a valid email address.";
+      if (!emailVerified) return "Please verify your email address with OTP.";
+      if (!validatePassword(formData.password))
+        return "Password must be at least 8 characters with 1 uppercase and 1 number.";
+      // Phone is optional - no validation required
+    }
+    if (stepNum === 2) {
+      if (!formData.experience) return "Please enter your years of experience.";
+      if (
+        formData.expertise.length === 0 &&
+        formData.customExpertise.length === 0
+      ) {
+        return "Please select at least one area of expertise.";
+      }
+    }
+    if (stepNum === 3) {
+      if (!validateAadhaar(formData.aadhaarNumber))
+        return "Please enter a valid 12-digit Aadhaar number.";
+      if (!formData.profilePicture)
+        return "Please upload your profile picture.";
+      if (!formData.aadhaarFrontUrl || !formData.aadhaarBackUrl)
+        return "Please upload both sides of your Aadhaar card.";
+      if (!formData.panCardUrl) return "Please upload your PAN card.";
+    }
+    return null;
+  };
+
+  const nextStep = () => {
+    const validationError = validateStep(step);
+    if (validationError) {
+      setError(validationError);
+      return;
+    }
+    setError("");
+    setStep((prev) => Math.min(prev + 1, totalSteps));
+  };
+
+  const prevStep = () => setStep((prev) => Math.max(prev - 1, 1));
+
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+
+    // Validate pricing - at least one price for selected expertise
+    const hasAtLeastOnePrice = allExpertise.some(
+      (exp) => formData.pricing[exp] && parseFloat(formData.pricing[exp]) > 0,
+    );
+    if (!hasAtLeastOnePrice) {
+      setError("Please set a price for at least one of your services.");
+      return;
+    }
+
+    setIsSubmitting(true);
+    setError("");
+
+    try {
+      const res = await fetch("/api/artists", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          ...formData,
+          expertise: [...formData.expertise, ...formData.customExpertise].join(
+            ", ",
+          ),
+          socialLinks: JSON.stringify({
+            instagram: formData.instagram,
+            facebook: formData.facebook,
+          }),
+          // Map pricing to specific fields
+          bridalHD:
+            formData.pricing["Bridal Makeup"] ||
+            formData.pricing["HD Makeup"] ||
+            null,
+          partyPackage: formData.pricing["Party Makeup"] || null,
+        }),
+      });
+      if (!res.ok) {
+        const data = await res.json();
+        throw new Error(data.error || "Registration failed");
+      }
+      router.push("/register/success");
+    } catch (err: any) {
+      setError(err.message);
+    } finally {
+      setIsSubmitting(false);
+    }
+  };
+
+  return (
+    <div className={styles.page}>
+      {/* Hero Section */}
+      <section className={styles.hero}>
+        <div className={styles.heroContent}>
+          <span className={styles.label}>Apply Now</span>
+          <h1 className={styles.title}>
+            <span className={styles.outlined}>Join Our</span>
+            <span className={styles.filled}>Elite Artist Network</span>
+          </h1>
+          <p className={styles.subtitle}>
+            Showcase your talent to thousands of clients across Bangalore.
+            <span className={styles.gold}> Earn 80%</span> of every booking.
+          </p>
+        </div>
+      </section>
+
+      {/* Form Section */}
+      <section className={styles.formSection}>
+        <div className={styles.container}>
+          {/* Progress Indicator */}
+          <div className={styles.progress}>
+            {isGoogleUser && (
+              <div className={`${styles.progressStep} ${styles.completed}`}>
+                <div className={styles.progressNumber}>✓</div>
+                <span className={styles.progressLabel}>Google</span>
+              </div>
+            )}
+            {(isGoogleUser ? stepLabels.slice(1) : stepLabels).map(
+              (label, i) => {
+                const actualStep = isGoogleUser ? i + 2 : i + 1;
+                return (
+                  <div
+                    key={label}
+                    className={`${styles.progressStep} ${step === actualStep ? styles.active : ""} ${step > actualStep ? styles.completed : ""}`}
+                  >
+                    <div className={styles.progressNumber}>
+                      {step > actualStep ? "✓" : isGoogleUser ? i + 2 : i + 1}
+                    </div>
+                    <span className={styles.progressLabel}>{label}</span>
+                  </div>
+                );
+              },
+            )}
+          </div>
+
+          {/* Form Card */}
+          <form onSubmit={handleSubmit} className={styles.form}>
+            {error && (
+              <div className={styles.error}>
+                <Icons.Alert size={16} /> {error}
+              </div>
+            )}
+
+            {/* STEP 1: BASIC DETAILS */}
+            {step === 1 && (
+              <div className={styles.stepContent}>
+                <h2 className={styles.stepTitle}>Basic Details</h2>
+                <p className={styles.stepHint}>Tell us about yourself</p>
+
+                {/* Google SSO Option */}
+                <div style={{ marginBottom: "24px" }}>
+                  <GoogleSignInButton
+                    mode="signup"
+                    callbackUrl="/complete-profile/artist"
+                  />
+                  <p
+                    style={{
+                      textAlign: "center",
+                      color: "var(--color-white-muted)",
+                      fontSize: "12px",
+                      marginTop: "8px",
+                    }}
+                  >
+                    Quick signup - skip email & password verification
+                  </p>
+                </div>
+
+                {/* Divider */}
+                <div
+                  style={{
+                    display: "flex",
+                    alignItems: "center",
+                    gap: "16px",
+                    margin: "24px 0",
+                  }}
+                >
+                  <div
+                    style={{
+                      flex: 1,
+                      height: "1px",
+                      background: "rgba(255,255,255,0.1)",
+                    }}
+                  />
+                  <span
+                    style={{
+                      color: "var(--color-white-muted)",
+                      fontSize: "14px",
+                    }}
+                  >
+                    or register with email
+                  </span>
+                  <div
+                    style={{
+                      flex: 1,
+                      height: "1px",
+                      background: "rgba(255,255,255,0.1)",
+                    }}
+                  />
+                </div>
+
+                <div className={styles.grid}>
+                  <div className={styles.formGroup}>
+                    <label>Full Name *</label>
+                    <input
+                      type="text"
+                      value={formData.fullName}
+                      onChange={(e) =>
+                        updateFormData("fullName", e.target.value)
+                      }
+                      placeholder="Your full name"
+                    />
+                  </div>
+                  <div className={styles.formGroup}>
+                    <label>
+                      Email *{" "}
+                      {emailVerified && (
+                        <span style={{ color: "#22c55e", fontSize: "12px" }}>
+                          ✓ Verified
+                        </span>
+                      )}
+                    </label>
+                    <div style={{ display: "flex", gap: "10px" }}>
+                      <input
+                        type="email"
+                        value={formData.email}
+                        onChange={(e) => {
+                          updateFormData("email", e.target.value);
+                          setEmailVerified(false);
+                        }}
+                        placeholder="you@example.com"
+                        disabled={emailVerified}
+                        style={{ flex: 1 }}
+                      />
+                      {!emailVerified && validateEmail(formData.email) && (
+                        <button
+                          type="button"
+                          onClick={sendEmailOtp}
+                          disabled={sendingEmailOtp}
+                          style={{
+                            padding: "10px 16px",
+                            background: "var(--color-gold)",
+                            color: "black",
+                            border: "none",
+                            borderRadius: "8px",
+                            fontWeight: 600,
+                            cursor: "pointer",
+                            whiteSpace: "nowrap",
+                          }}
+                        >
+                          {sendingEmailOtp ? "Sending..." : "Send OTP"}
+                        </button>
+                      )}
+                    </div>
+                    {formData.email && !validateEmail(formData.email) && (
+                      <span style={{ color: "#ef4444", fontSize: "12px" }}>
+                        Invalid email format
+                      </span>
+                    )}
+                    {!emailVerified && validateEmail(formData.email) && (
+                      <div
+                        style={{
+                          display: "flex",
+                          gap: "10px",
+                          marginTop: "10px",
+                        }}
+                      >
+                        <input
+                          type="text"
+                          value={emailOtp}
+                          onChange={(e) =>
+                            setEmailOtp(
+                              e.target.value.replace(/\D/g, "").slice(0, 6),
+                            )
+                          }
+                          placeholder="Enter 6-digit OTP"
+                          style={{ flex: 1 }}
+                        />
+                        <button
+                          type="button"
+                          onClick={verifyEmailOtp}
+                          disabled={verifyingEmailOtp || emailOtp.length !== 6}
+                          style={{
+                            padding: "10px 16px",
+                            background:
+                              emailOtp.length === 6
+                                ? "#22c55e"
+                                : "rgba(255,255,255,0.1)",
+                            color:
+                              emailOtp.length === 6
+                                ? "white"
+                                : "var(--color-white-muted)",
+                            border: "none",
+                            borderRadius: "8px",
+                            fontWeight: 600,
+                            cursor:
+                              emailOtp.length === 6 ? "pointer" : "not-allowed",
+                          }}
+                        >
+                          {verifyingEmailOtp ? "Verifying..." : "Verify"}
+                        </button>
+                      </div>
+                    )}
+                  </div>
+                  <div className={styles.formGroup}>
+                    <label>Password *</label>
+                    <input
+                      type="password"
+                      value={formData.password}
+                      onChange={(e) =>
+                        updateFormData("password", e.target.value)
+                      }
+                      placeholder="Min 8 chars, 1 uppercase, 1 number"
+                    />
+                    {formData.password &&
+                      !validatePassword(formData.password) && (
+                        <span style={{ color: "#ef4444", fontSize: "12px" }}>
+                          Min 8 chars, 1 uppercase, 1 number required
+                        </span>
+                      )}
+                  </div>
+                  <div className={styles.formGroup}>
+                    <label>Phone (optional)</label>
+                    <input
+                      type="tel"
+                      value={formData.phone}
+                      onChange={(e) =>
+                        updateFormData(
+                          "phone",
+                          e.target.value.replace(/\D/g, "").slice(0, 10),
+                        )
+                      }
+                      placeholder="9876543210"
+                      style={{ flex: 1 }}
+                    />
+                    <span
+                      style={{
+                        fontSize: "12px",
+                        color: "var(--color-white-muted)",
+                      }}
+                    >
+                      Phone verification can be completed later
+                    </span>
+                  </div>
+                  <div className={`${styles.formGroup} ${styles.fullWidth}`}>
+                    <label>Area in Bangalore</label>
+                    <select
+                      value={isCustomArea ? "Other" : formData.area}
+                      onChange={(e) => {
+                        if (e.target.value === "Other") {
+                          setIsCustomArea(true);
+                          updateFormData("area", "");
+                        } else {
+                          setIsCustomArea(false);
+                          updateFormData("area", e.target.value);
+                        }
+                      }}
+                    >
+                      <option value="">Select Area</option>
+                      {BANGALORE_LOCATIONS.map((a) => (
+                        <option key={a} value={a}>
+                          {a}
+                        </option>
+                      ))}
+                      <option value="Other">Other</option>
+                    </select>
+                    {isCustomArea && (
+                      <input
+                        type="text"
+                        value={formData.area}
+                        onChange={(e) => updateFormData("area", e.target.value)}
+                        placeholder="Enter your area"
+                        style={{ marginTop: "10px" }}
+                      />
+                    )}
+                  </div>
+                </div>
+              </div>
+            )}
+
+            {/* STEP 2: PROFESSIONAL PROFILE */}
+            {step === 2 && (
+              <div className={styles.stepContent}>
+                <h2 className={styles.stepTitle}>Professional Profile</h2>
+                <p className={styles.stepHint}>
+                  Share your experience and expertise
+                </p>
+                <div className={styles.grid}>
+                  <div className={styles.formGroup}>
+                    <label>Years of Experience *</label>
+                    <input
+                      type="number"
+                      value={formData.experience}
+                      onChange={(e) =>
+                        updateFormData("experience", e.target.value)
+                      }
+                      placeholder="e.g. 5"
+                      min="0"
+                    />
+                  </div>
+                  <div className={`${styles.formGroup} ${styles.fullWidth}`}>
+                    <label>Expertise * (Select all that apply)</label>
+                    <div className={styles.checkboxGroup}>
+                      {EXPERTISE_OPTIONS.map((exp) => (
+                        <label
+                          key={exp}
+                          className={`${styles.checkbox} ${formData.expertise.includes(exp) ? styles.checked : ""}`}
+                        >
+                          <input
+                            type="checkbox"
+                            checked={formData.expertise.includes(exp)}
+                            onChange={() => handleExpertiseChange(exp)}
+                          />
+                          {exp}
+                        </label>
+                      ))}
+                    </div>
+                  </div>
+
+                  {/* Custom Expertise */}
+                  <div className={`${styles.formGroup} ${styles.fullWidth}`}>
+                    <label>Add Custom Services</label>
+                    <div style={{ display: "flex", gap: "10px" }}>
+                      <input
+                        type="text"
+                        value={newCustomExpertise}
+                        onChange={(e) => setNewCustomExpertise(e.target.value)}
+                        placeholder="e.g., Fantasy Makeup, SFX Makeup"
+                        style={{ flex: 1 }}
+                        onKeyDown={(e) =>
+                          e.key === "Enter" &&
+                          (e.preventDefault(), addCustomExpertise())
+                        }
+                      />
+                      <button
+                        type="button"
+                        onClick={addCustomExpertise}
+                        style={{
+                          padding: "10px 20px",
+                          background: "var(--color-gold)",
+                          color: "black",
+                          border: "none",
+                          borderRadius: "8px",
+                          fontWeight: 600,
+                          cursor: "pointer",
+                        }}
+                      >
+                        Add
+                      </button>
+                    </div>
+                    {formData.customExpertise.length > 0 && (
+                      <div
+                        style={{
+                          display: "flex",
+                          flexWrap: "wrap",
+                          gap: "8px",
+                          marginTop: "12px",
+                        }}
+                      >
+                        {formData.customExpertise.map((exp) => (
+                          <span
+                            key={exp}
+                            style={{
+                              padding: "6px 12px",
+                              background: "var(--color-gold)",
+                              color: "black",
+                              borderRadius: "20px",
+                              fontSize: "14px",
+                              display: "flex",
+                              alignItems: "center",
+                              gap: "8px",
+                            }}
+                          >
+                            {exp}
+                            <button
+                              type="button"
+                              onClick={() => removeCustomExpertise(exp)}
+                              style={{
+                                background: "none",
+                                border: "none",
+                                cursor: "pointer",
+                                fontSize: "16px",
+                                lineHeight: 1,
+                              }}
+                            >
+                              ×
+                            </button>
+                          </span>
+                        ))}
+                      </div>
+                    )}
+                  </div>
+
+                  <div className={`${styles.formGroup} ${styles.fullWidth}`}>
+                    <label>Bio / About You</label>
+                    <textarea
+                      value={formData.bio}
+                      onChange={(e) => updateFormData("bio", e.target.value)}
+                      placeholder="Tell clients about your style, training, and what makes you unique..."
+                      rows={4}
+                      maxLength={500}
+                    />
+                    <span className={styles.charCount}>
+                      {formData.bio.length} / 500
+                    </span>
+                  </div>
+                </div>
+              </div>
+            )}
+
+            {/* STEP 3: VERIFICATION */}
+            {step === 3 && (
+              <div className={styles.stepContent}>
+                <h2
+                  className={styles.stepTitle}
+                  style={{ color: "var(--color-gold)" }}
+                >
+                  <Icons.Shield size={28} style={{ marginRight: 10 }} />{" "}
+                  Verification
+                </h2>
+                <p className={styles.stepHint}>
+                  We require valid government ID for trust and safety.
+                </p>
+                <div className={styles.grid}>
+                  <div className={styles.formGroup}>
+                    <label>Aadhaar Number * (12 digits)</label>
+                    <input
+                      type="text"
+                      value={formData.aadhaarNumber}
+                      onChange={(e) => {
+                        // Format as XXXX XXXX XXXX
+                        const val = e.target.value
+                          .replace(/\D/g, "")
+                          .slice(0, 12);
+                        const formatted = val.replace(/(\d{4})(?=\d)/g, "$1 ");
+                        updateFormData("aadhaarNumber", formatted);
+                      }}
+                      placeholder="1234 5678 9012"
+                    />
+                    {formData.aadhaarNumber &&
+                      !validateAadhaar(formData.aadhaarNumber) && (
+                        <span style={{ color: "#ef4444", fontSize: "12px" }}>
+                          Enter valid 12-digit Aadhaar
+                        </span>
+                      )}
+                  </div>
+                  <div className={styles.formGroup}>
+                    <label>PAN Number (Optional)</label>
+                    <input
+                      type="text"
+                      value={formData.panNumber}
+                      onChange={(e) =>
+                        updateFormData(
+                          "panNumber",
+                          e.target.value.toUpperCase().slice(0, 10),
+                        )
+                      }
+                      placeholder="ABCDE1234F"
+                    />
+                  </div>
+                  <div className={`${styles.formGroup} ${styles.fullWidth}`}>
+                    <label>Profile Picture *</label>
+                    <ImageUpload
+                      onUpload={(url) => updateFormData("profilePicture", url)}
+                      currentImage={formData.profilePicture}
+                      folder="profiles"
+                      label="Upload Photo"
+                      usePublicApi={true}
+                    />
+                  </div>
+                  <div className={`${styles.formGroup} ${styles.fullWidth}`}>
+                    <label>Aadhaar Card Front *</label>
+                    <ImageUpload
+                      onUpload={(url) => updateFormData("aadhaarFrontUrl", url)}
+                      currentImage={formData.aadhaarFrontUrl}
+                      folder="verification"
+                      label="Upload Front Side"
+                      usePublicApi={true}
+                    />
+                  </div>
+                  <div className={`${styles.formGroup} ${styles.fullWidth}`}>
+                    <label>Aadhaar Card Back *</label>
+                    <ImageUpload
+                      onUpload={(url) => updateFormData("aadhaarBackUrl", url)}
+                      currentImage={formData.aadhaarBackUrl}
+                      folder="verification"
+                      label="Upload Back Side"
+                      usePublicApi={true}
+                    />
+                  </div>
+                  <div className={`${styles.formGroup} ${styles.fullWidth}`}>
+                    <label>PAN Card Image *</label>
+                    <ImageUpload
+                      onUpload={(url) => updateFormData("panCardUrl", url)}
+                      currentImage={formData.panCardUrl}
+                      folder="verification"
+                      label="Upload PAN Card"
+                      usePublicApi={true}
+                    />
+                  </div>
+                  <div className={`${styles.formGroup} ${styles.fullWidth}`}>
+                    <label>Makeup Certification (Optional)</label>
+                    <ImageUpload
+                      onUpload={(url) =>
+                        updateFormData("certificationUrl", url)
+                      }
+                      currentImage={formData.certificationUrl}
+                      folder="verification"
+                      label="Select Certificate"
+                      usePublicApi={true}
+                    />
+                  </div>
+                  <div className={`${styles.formGroup} ${styles.fullWidth}`}>
+                    <label>Video Introduction (Optional, 30-60 sec)</label>
+                    <p
+                      style={{
+                        fontSize: "12px",
+                        color: "var(--color-white-muted)",
+                        marginBottom: "10px",
+                      }}
+                    >
+                      A short video helps us verify your identity and showcases
+                      your personality to clients.
+                    </p>
+                    <ImageUpload
+                      onUpload={(url) => updateFormData("videoIntroUrl", url)}
+                      currentImage={formData.videoIntroUrl}
+                      folder="verification"
+                      label="Upload Video"
+                      accept="video/mp4,video/webm,video/quicktime"
+                      usePublicApi={true}
+                    />
+                  </div>
+                </div>
+              </div>
+            )}
+
+            {/* STEP 4: DYNAMIC PRICING */}
+            {step === 4 && (
+              <div className={styles.stepContent}>
+                <h2 className={styles.stepTitle}>Set Your Pricing</h2>
+                <p className={styles.stepHint}>
+                  Set prices for the services you selected (
+                  {allExpertise.length} services)
+                </p>
+
+                {allExpertise.length === 0 ? (
+                  <div
+                    style={{
+                      padding: "40px",
+                      textAlign: "center",
+                      color: "var(--color-white-muted)",
+                    }}
+                  >
+                    <Icons.Alert size={32} style={{ marginBottom: "16px" }} />
+                    <p>
+                      No services selected. Please go back and select at least
+                      one expertise.
+                    </p>
+                  </div>
+                ) : (
+                  <div className={styles.grid}>
+                    {allExpertise.map((exp) => (
+                      <div key={exp} className={styles.priceGroup}>
+                        <h3>{exp}</h3>
+                        <div className={styles.priceInput}>
+                          <span>₹</span>
+                          <input
+                            type="number"
+                            value={formData.pricing[exp] || ""}
+                            onChange={(e) => updatePricing(exp, e.target.value)}
+                            placeholder="Enter price"
+                            min="0"
+                          />
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                )}
+
+                <div className={styles.grid} style={{ marginTop: "24px" }}>
+                  <div className={styles.formGroup}>
+                    <label>Instagram Profile URL</label>
+                    <input
+                      type="url"
+                      value={formData.instagram}
+                      onChange={(e) =>
+                        updateFormData("instagram", e.target.value)
+                      }
+                      placeholder="https://instagram.com/..."
+                    />
+                  </div>
+                  <div className={styles.formGroup}>
+                    <label>Facebook Page URL</label>
+                    <input
+                      type="url"
+                      value={formData.facebook}
+                      onChange={(e) =>
+                        updateFormData("facebook", e.target.value)
+                      }
+                    />
+                  </div>
+                  <div className={`${styles.formGroup} ${styles.fullWidth}`}>
+                    <div className={styles.checkboxGroup}>
+                      <label className={styles.checkbox}>
+                        <input
+                          type="checkbox"
+                          checked={formData.offersCourses}
+                          onChange={(e) =>
+                            updateFormData("offersCourses", e.target.checked)
+                          }
+                        />
+                        I offer makeup courses
+                      </label>
+                      <label className={styles.checkbox}>
+                        <input
+                          type="checkbox"
+                          checked={formData.ownsSalon}
+                          onChange={(e) =>
+                            updateFormData("ownsSalon", e.target.checked)
+                          }
+                        />
+                        I own a studio/salon
+                      </label>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            )}
+
+            {/* Navigation Buttons */}
+            <div className={styles.formNav}>
+              {step > 1 && (
+                <button
+                  type="button"
+                  onClick={prevStep}
+                  className={styles.btnBack}
+                >
+                  Back
+                </button>
+              )}
+              {step < totalSteps ? (
+                <button
+                  type="button"
+                  onClick={nextStep}
+                  className={styles.btnNext}
+                >
+                  Continue
+                </button>
+              ) : (
+                <button
+                  type="submit"
+                  disabled={isSubmitting}
+                  className={styles.btnSubmit}
+                >
+                  {isSubmitting ? "Submitting..." : "Submit Application"}
+                </button>
+              )}
+            </div>
+          </form>
+
+          <div className={styles.infoBox}>
+            <h3>Why Join Makeup Xperts?</h3>
+            <ul>
+              <li>Reach thousands of verified clients</li>
+              <li>Manage your bookings with our easy dashboard</li>
+              <li>Keep 80% of every booking</li>
+              <li>Build your professional portfolio</li>
+            </ul>
+          </div>
+        </div>
+      </section>
+    </div>
+  );
+}

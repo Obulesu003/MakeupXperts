@@ -1,19 +1,23 @@
 // Customer Dashboard Overview API
 // GET /api/customer/dashboard/overview
 
-import { NextRequest, NextResponse } from 'next/server';
-import { getServerSession } from 'next-auth';
-import { authOptions } from '@/lib/auth';
-import { prisma } from '@/lib/prisma';
-import { calculateCustomerTier, getTierBenefits, calculateTierProgress } from '@/lib/loyalty';
-import { getLoyaltyPointsBalance } from '@/lib/analytics';
+import { NextRequest, NextResponse } from "next/server";
+import { getServerSession } from "next-auth";
+import { authOptions } from "@/lib/auth";
+import { prisma } from "@/lib/prisma";
+import {
+  calculateCustomerTier,
+  getTierBenefits,
+  calculateTierProgress,
+} from "@/lib/loyalty";
+import { getLoyaltyPointsBalance } from "@/lib/analytics";
 
 export async function GET(request: NextRequest) {
   try {
     const session = await getServerSession(authOptions);
 
     if (!session || !session.user) {
-      return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
+      return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
     }
 
     const userId = session.user.id;
@@ -25,9 +29,9 @@ export async function GET(request: NextRequest) {
         customerAnalytics: true,
         bookings: {
           where: {
-            status: { in: ['PENDING', 'CONFIRMED'] },
+            status: { in: ["PENDING", "CONFIRMED"] },
           },
-          orderBy: { eventDate: 'asc' },
+          orderBy: { eventDate: "asc" },
           take: 5,
           include: {
             artist: {
@@ -42,7 +46,7 @@ export async function GET(request: NextRequest) {
     });
 
     if (!user) {
-      return NextResponse.json({ error: 'User not found' }, { status: 404 });
+      return NextResponse.json({ error: "User not found" }, { status: 404 });
     }
 
     // Get loyalty points balance
@@ -58,11 +62,13 @@ export async function GET(request: NextRequest) {
         isActive: true,
         validUntil: { gt: new Date() },
       },
-      orderBy: { validUntil: 'asc' },
+      orderBy: { validUntil: "asc" },
     });
 
     // Filter discounts where usedCount < maxUsage
-    const activeDiscounts = allActiveDiscounts.filter(d => d.usedCount < d.maxUsage);
+    const activeDiscounts = allActiveDiscounts.filter(
+      (d) => d.usedCount < d.maxUsage,
+    );
 
     // Calculate spending trend (vs last month)
     const lastMonth = new Date();
@@ -71,7 +77,7 @@ export async function GET(request: NextRequest) {
     const lastMonthSpending = await prisma.booking.aggregate({
       where: {
         customerId: userId,
-        status: 'COMPLETED',
+        status: "COMPLETED",
         createdAt: { gte: lastMonth },
       },
       _sum: { amount: true },
@@ -83,7 +89,7 @@ export async function GET(request: NextRequest) {
     const previousMonthSpending = await prisma.booking.aggregate({
       where: {
         customerId: userId,
-        status: 'COMPLETED',
+        status: "COMPLETED",
         createdAt: { gte: previousMonth, lt: lastMonth },
       },
       _sum: { amount: true },
@@ -91,7 +97,8 @@ export async function GET(request: NextRequest) {
 
     const spendingTrend =
       previousMonthSpending._sum.amount && previousMonthSpending._sum.amount > 0
-        ? ((lastMonthSpending._sum.amount || 0) - previousMonthSpending._sum.amount) /
+        ? ((lastMonthSpending._sum.amount || 0) -
+            previousMonthSpending._sum.amount) /
           previousMonthSpending._sum.amount
         : 0;
 
@@ -147,10 +154,10 @@ export async function GET(request: NextRequest) {
       },
     });
   } catch (error) {
-    console.error('Error fetching dashboard overview:', error);
+    console.error("Error fetching dashboard overview:", error);
     return NextResponse.json(
-      { error: 'Internal server error' },
-      { status: 500 }
+      { error: "Internal server error" },
+      { status: 500 },
     );
   }
 }

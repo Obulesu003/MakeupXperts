@@ -1,7 +1,7 @@
-'use client';
+"use client";
 
-import { useState, useEffect, useRef } from 'react';
-import styles from './AnimatedStats.module.css';
+import { useState, useEffect, useRef } from "react";
+import styles from "./AnimatedStats.module.css";
 
 interface Stat {
   icon: React.ReactNode;
@@ -15,7 +15,11 @@ interface AnimatedStatsProps {
   stats: Stat[];
 }
 
-function useCountUp(end: number, duration: number = 2000, isVisible: boolean = false) {
+function useCountUp(
+  end: number,
+  duration: number = 2000,
+  isVisible: boolean = false,
+) {
   const [count, setCount] = useState(0);
 
   useEffect(() => {
@@ -27,7 +31,7 @@ function useCountUp(end: number, duration: number = 2000, isVisible: boolean = f
     const animate = (currentTime: number) => {
       if (!startTime) startTime = currentTime;
       const progress = Math.min((currentTime - startTime) / duration, 1);
-      
+
       setCount(Math.floor(progress * end));
 
       if (progress < 1) {
@@ -43,20 +47,27 @@ function useCountUp(end: number, duration: number = 2000, isVisible: boolean = f
   return count;
 }
 
-function StatItem({ stat, isVisible, index }: { stat: Stat; isVisible: boolean; index: number }) {
+function StatItem({
+  stat,
+  isVisible,
+  index,
+}: {
+  stat: Stat;
+  isVisible: boolean;
+  index: number;
+}) {
   const count = useCountUp(stat.number, 2000, isVisible);
-  
+
   return (
     <div
       className={styles.statCard}
       style={{ transitionDelay: `${(stat.delay || index) * 0.1}s` }}
     >
-      <div className={styles.statIcon}>
-        {stat.icon}
-      </div>
+      <div className={styles.statIcon}>{stat.icon}</div>
       <div className={styles.statContent}>
         <span className={styles.statNumber}>
-          {count.toLocaleString()}{stat.suffix}
+          {count.toLocaleString()}
+          {stat.suffix}
         </span>
         <span className={styles.statLabel}>{stat.label}</span>
       </div>
@@ -75,7 +86,7 @@ export default function AnimatedStats({ stats }: AnimatedStatsProps) {
           setIsVisible(true);
         }
       },
-      { threshold: 0.3 }
+      { threshold: 0.3 },
     );
 
     if (ref.current) {

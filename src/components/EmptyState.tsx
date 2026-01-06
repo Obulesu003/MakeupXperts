@@ -1,7 +1,7 @@
-import React from 'react';
-import Link from 'next/link';
-import { Icons } from './Icons';
-import styles from './EmptyState.module.css';
+import React from "react";
+import Link from "next/link";
+import { Icons } from "./Icons";
+import styles from "./EmptyState.module.css";
 
 interface EmptyStateProps {
   title: string;
@@ -13,7 +13,12 @@ interface EmptyStateProps {
   icon?: keyof typeof Icons;
 }
 
-export default function EmptyState({ title, description, action, icon = 'Empty' }: EmptyStateProps) {
+export default function EmptyState({
+  title,
+  description,
+  action,
+  icon = "Empty",
+}: EmptyStateProps) {
   const IconComponent = Icons[icon] || Icons.Empty;
 
   return (

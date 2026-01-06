@@ -1,69 +1,73 @@
-import { NextRequest, NextResponse } from 'next/server';
-import { getServerSession } from 'next-auth';
-import { prisma } from '@/lib/prisma';
-import { authOptions } from '@/lib/auth';
+import { NextRequest, NextResponse } from "next/server";
+import { getServerSession } from "next-auth";
+import { prisma } from "@/lib/prisma";
+import { authOptions } from "@/lib/auth";
 
 // GET - Get artist earnings and transactions
 export async function GET(request: NextRequest) {
   const session = await getServerSession(authOptions);
-  
-  if (!session || session.user.role !== 'ARTIST') {
-    return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
+
+  if (!session || session.user.role !== "ARTIST") {
+    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
 
   try {
     const artist = await prisma.artist.findUnique({
-      where: { userId: session.user.id }
+      where: { userId: session.user.id },
     });
 
     if (!artist) {
-      return NextResponse.json({ error: 'Artist not found' }, { status: 404 });
+      return NextResponse.json({ error: "Artist not found" }, { status: 404 });
     }
 
     const { searchParams } = new URL(request.url);
-    const startDateParam = searchParams.get('startDate');
-    const endDateParam = searchParams.get('endDate');
+    const startDateParam = searchParams.get("startDate");
+    const endDateParam = searchParams.get("endDate");
 
     const dateFilter: any = {
       artistId: artist.id,
-      status: 'COMPLETED' // Only count completed bookings for earnings
+      status: "COMPLETED", // Only count completed bookings for earnings
     };
 
     if (startDateParam && endDateParam) {
       dateFilter.eventDate = {
         gte: new Date(startDateParam),
-        lte: new Date(endDateParam)
+        lte: new Date(endDateParam),
       };
     }
 
     // Get all completed bookings matching filter
     const bookings = await prisma.booking.findMany({
       where: dateFilter,
-      orderBy: { eventDate: 'asc' }, // Ascending for chart
+      orderBy: { eventDate: "asc" }, // Ascending for chart
       include: {
         customer: {
-          select: { name: true }
-        }
-      }
+          select: { name: true },
+        },
+      },
     });
 
     // --- Aggregations ---
 
     // 1. Total Stats
     const totalTransactions = bookings.length;
-    const totalEarnings = bookings.reduce((sum, b) => sum + (b.amount * 0.8), 0); // 80% share
-    // In a real app, pending payout would be checked against a Payout table. 
-    // For now, we'll assume earnings not yet requested are pending.
-    const pendingPayout = totalEarnings; 
+    const totalEarnings = bookings.reduce(
+      (sum, b) => sum + (b.artistEarning || b.amount * 0.8),
+      0,
+    );
+
+    // Calculate REAL pending payout (Earnings - Payouts)
+    // Use atomic Wallet Balance as the source of truth for Pending Payout
+    const pendingPayout = artist.walletBalance;
 
     // 2. Chart Data (Monthly or Daily aggregation)
     // Simple monthly aggregation string map "YYYY-MM" -> amount
     const chartMap = new Map<string, number>();
-    
-    bookings.forEach(b => {
+
+    bookings.forEach((b) => {
       const date = new Date(b.eventDate);
       // Format as "Jan" or "Jan 12" depending on range, for simplicity using Month names
-      const key = date.toLocaleString('default', { month: 'short' }); 
+      const key = date.toLocaleString("default", { month: "short" });
       const amount = b.amount * 0.8;
       chartMap.set(key, (chartMap.get(key) || 0) + amount);
     });
@@ -71,16 +75,19 @@ export async function GET(request: NextRequest) {
     // Convert map to array for frontend
     const chartData = Array.from(chartMap.entries()).map(([month, amount]) => ({
       month,
-      amount
+      amount,
     }));
 
     // 3. Service Performance
-    const serviceMap = new Map<string, { count: number, amount: number }>();
-    bookings.forEach(b => {
+    const serviceMap = new Map<string, { count: number; amount: number }>();
+    bookings.forEach((b) => {
       const type = b.serviceType;
       const amount = b.amount * 0.8;
       const current = serviceMap.get(type) || { count: 0, amount: 0 };
-      serviceMap.set(type, { count: current.count + 1, amount: current.amount + amount });
+      serviceMap.set(type, {
+        count: current.count + 1,
+        amount: current.amount + amount,
+      });
     });
 
     const servicePerformance = Array.from(serviceMap.entries())
@@ -89,34 +96,33 @@ export async function GET(request: NextRequest) {
       .slice(0, 5); // Top 5
 
     // 4. Recent Transactions (Reverse order for list)
-    const transactions = [...bookings].reverse().map(b => ({
+    const transactions = [...bookings].reverse().map((b) => ({
       id: b.id,
       date: b.eventDate,
-      customer: b.customer?.name || 'Customer',
+      customer: b.customer?.name || "Customer",
       service: b.serviceType,
-      amount: b.amount, // Gross amount shown in transaction list usually? Or net? 
+      amount: b.amount, // Gross amount shown in transaction list usually? Or net?
       // Showing Net Earnings in transaction list is clearer for "Earnings" page
       earnings: b.amount * 0.8,
-      status: 'Paid', // Completed means paid usually
-      paymentStatus: b.paymentStatus 
+      status: "Paid", // Completed means paid usually
+      paymentStatus: b.paymentStatus,
     }));
 
     return NextResponse.json({
       summary: {
         totalEarnings,
         pendingPayout,
-        completedBookings: totalTransactions
+        completedBookings: totalTransactions,
       },
       chartData, // [{ month: 'Jan', amount: 1000 }]
       servicePerformance, // [{ name: 'Bridal', count: 5, amount: 5000 }]
-      transactions // Full list for table
+      transactions, // Full list for table
     });
-
   } catch (error) {
-    console.error('Error fetching earnings:', error);
+    console.error("Error fetching earnings:", error);
     return NextResponse.json(
-      { error: 'Failed to fetch earnings' },
-      { status: 500 }
+      { error: "Failed to fetch earnings" },
+      { status: 500 },
     );
   }
 }
@@ -124,9 +130,9 @@ export async function GET(request: NextRequest) {
 // POST - Request Payout
 export async function POST(request: NextRequest) {
   const session = await getServerSession(authOptions);
-  
-  if (!session || session.user.role !== 'ARTIST') {
-    return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
+
+  if (!session || session.user.role !== "ARTIST") {
+    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
 
   try {
@@ -134,9 +140,12 @@ export async function POST(request: NextRequest) {
     // For now, just return success
     return NextResponse.json({
       success: true,
-      message: 'Payout request initiated successfully'
+      message: "Payout request initiated successfully",
     });
   } catch (error) {
-    return NextResponse.json({ error: 'Failed to request payout' }, { status: 500 });
+    return NextResponse.json(
+      { error: "Failed to request payout" },
+      { status: 500 },
+    );
   }
 }

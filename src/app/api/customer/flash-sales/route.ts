@@ -1,12 +1,12 @@
-import { NextRequest, NextResponse } from 'next/server';
-import { getServerSession } from 'next-auth';
-import { authOptions } from '@/lib/auth';
+import { NextRequest, NextResponse } from "next/server";
+import { getServerSession } from "next-auth";
+import { authOptions } from "@/lib/auth";
 import {
   getActiveFlashSales,
   getUpcomingFlashSales,
   checkFlashSaleEligibility,
   claimFlashSaleSlot,
-} from '@/lib/flashSales';
+} from "@/lib/flashSales";
 
 // GET /api/customer/flash-sales
 export async function GET(request: NextRequest) {
@@ -14,17 +14,14 @@ export async function GET(request: NextRequest) {
     const session = await getServerSession(authOptions);
 
     if (!session || !session.user) {
-      return NextResponse.json(
-        { error: 'Unauthorized' },
-        { status: 401 }
-      );
+      return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
     }
 
     const userId = session.user.id;
     const searchParams = request.nextUrl.searchParams;
-    const type = searchParams.get('type') || 'active';
+    const type = searchParams.get("type") || "active";
 
-    if (type === 'upcoming') {
+    if (type === "upcoming") {
       const result = await getUpcomingFlashSales(5);
       return NextResponse.json(result);
     }
@@ -34,8 +31,8 @@ export async function GET(request: NextRequest) {
 
     if (!result.success) {
       return NextResponse.json(
-        { error: result.error || 'Failed to fetch flash sales' },
-        { status: 500 }
+        { error: result.error || "Failed to fetch flash sales" },
+        { status: 500 },
       );
     }
 
@@ -44,10 +41,10 @@ export async function GET(request: NextRequest) {
       flashSales: result.flashSales,
     });
   } catch (error) {
-    console.error('Error in flash sales API:', error);
+    console.error("Error in flash sales API:", error);
     return NextResponse.json(
-      { error: 'Internal server error' },
-      { status: 500 }
+      { error: "Internal server error" },
+      { status: 500 },
     );
   }
 }
@@ -58,10 +55,7 @@ export async function POST(request: NextRequest) {
     const session = await getServerSession(authOptions);
 
     if (!session || !session.user) {
-      return NextResponse.json(
-        { error: 'Unauthorized' },
-        { status: 401 }
-      );
+      return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
     }
 
     const userId = session.user.id;
@@ -70,8 +64,8 @@ export async function POST(request: NextRequest) {
 
     if (!flashSaleId) {
       return NextResponse.json(
-        { error: 'Flash sale ID is required' },
-        { status: 400 }
+        { error: "Flash sale ID is required" },
+        { status: 400 },
       );
     }
 
@@ -79,10 +73,7 @@ export async function POST(request: NextRequest) {
     const eligibility = await checkFlashSaleEligibility(userId, flashSaleId);
 
     if (!eligibility.eligible) {
-      return NextResponse.json(
-        { error: eligibility.reason },
-        { status: 400 }
-      );
+      return NextResponse.json({ error: eligibility.reason }, { status: 400 });
     }
 
     // Claim slot
@@ -90,8 +81,8 @@ export async function POST(request: NextRequest) {
 
     if (!result.success) {
       return NextResponse.json(
-        { error: result.reason || 'Failed to claim slot' },
-        { status: 400 }
+        { error: result.reason || "Failed to claim slot" },
+        { status: 400 },
       );
     }
 
@@ -101,10 +92,10 @@ export async function POST(request: NextRequest) {
       message: result.message,
     });
   } catch (error) {
-    console.error('Error in claim flash sale API:', error);
+    console.error("Error in claim flash sale API:", error);
     return NextResponse.json(
-      { error: 'Internal server error' },
-      { status: 500 }
+      { error: "Internal server error" },
+      { status: 500 },
     );
   }
 }

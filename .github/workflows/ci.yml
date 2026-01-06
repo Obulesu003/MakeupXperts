@@ -1,0 +1,40 @@
+name: CI Pipeline
+
+on:
+  push:
+    branches: [main, master]
+  pull_request:
+    branches: [main, master]
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v3
+
+      - name: Use Node.js
+        uses: actions/setup-node@v3
+        with:
+          node-version: "18"
+          cache: "npm"
+          cache-dependency-path: app/package-lock.json
+
+      - name: Install Dependencies
+        working-directory: ./app
+        run: npm ci
+
+      - name: Generate Prisma Client
+        working-directory: ./app
+        run: npx prisma generate
+
+      - name: Run Linting
+        working-directory: ./app
+        run: npm run lint
+
+      - name: Run Unit Tests
+        working-directory: ./app
+        run: npx vitest run
+
+      - name: Run Build
+        working-directory: ./app
+        run: npm run build

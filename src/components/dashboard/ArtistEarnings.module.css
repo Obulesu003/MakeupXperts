@@ -7,8 +7,14 @@
 }
 
 @keyframes fadeIn {
-  from { opacity: 0; transform: translateY(10px); }
-  to { opacity: 1; transform: translateY(0); }
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
 }
 
 .loading {
@@ -121,7 +127,8 @@
   transition: all 0.2s;
 }
 
-.downloadBtn:hover, .downloadBtnSecondary:hover {
+.downloadBtn:hover,
+.downloadBtnSecondary:hover {
   transform: translateY(-1px);
   filter: brightness(1.1);
 }
@@ -141,7 +148,9 @@
   padding: 1.5rem;
   position: relative;
   overflow: hidden;
-  transition: transform 0.3s ease, border-color 0.3s ease;
+  transition:
+    transform 0.3s ease,
+    border-color 0.3s ease;
 }
 
 .card:hover {
@@ -150,7 +159,11 @@
 }
 
 .balanceCard {
-  background: linear-gradient(145deg, rgba(20, 20, 22, 0.9) 0%, rgba(201, 169, 98, 0.05) 100%);
+  background: linear-gradient(
+    145deg,
+    rgba(20, 20, 22, 0.9) 0%,
+    rgba(201, 169, 98, 0.05) 100%
+  );
   border-color: rgba(201, 169, 98, 0.2);
 }
 
@@ -160,7 +173,11 @@
   right: 0;
   width: 150px;
   height: 150px;
-  background: radial-gradient(circle at top right, rgba(201, 169, 98, 0.15), transparent 70%);
+  background: radial-gradient(
+    circle at top right,
+    rgba(201, 169, 98, 0.15),
+    transparent 70%
+  );
   z-index: 0;
   pointer-events: none;
 }
@@ -182,7 +199,9 @@
   font-weight: 600;
 }
 
-.iconContainerGold, .iconContainerGreen, .iconContainerOrange {
+.iconContainerGold,
+.iconContainerGreen,
+.iconContainerOrange {
   width: 40px;
   height: 40px;
   border-radius: 50%;
@@ -191,9 +210,21 @@
   justify-content: center;
 }
 
-.iconContainerGold { background: rgba(201, 169, 98, 0.1); color: var(--color-gold); border: 1px solid rgba(201, 169, 98, 0.2); }
-.iconContainerGreen { background: rgba(34, 197, 94, 0.1); color: #22c55e; border: 1px solid rgba(34, 197, 94, 0.2); }
-.iconContainerOrange { background: rgba(249, 115, 22, 0.1); color: #f97316; border: 1px solid rgba(249, 115, 22, 0.2); }
+.iconContainerGold {
+  background: rgba(201, 169, 98, 0.1);
+  color: var(--color-gold);
+  border: 1px solid rgba(201, 169, 98, 0.2);
+}
+.iconContainerGreen {
+  background: rgba(34, 197, 94, 0.1);
+  color: #22c55e;
+  border: 1px solid rgba(34, 197, 94, 0.2);
+}
+.iconContainerOrange {
+  background: rgba(249, 115, 22, 0.1);
+  color: #f97316;
+  border: 1px solid rgba(249, 115, 22, 0.2);
+}
 
 .amountLarge {
   font-size: 2.75rem;
@@ -381,7 +412,11 @@
 
 .serviceBarFill {
   height: 100%;
-  background: linear-gradient(90deg, var(--color-gold) 0%, rgba(201, 169, 98, 0.6) 100%);
+  background: linear-gradient(
+    90deg,
+    var(--color-gold) 0%,
+    rgba(201, 169, 98, 0.6) 100%
+  );
   border-radius: 3px;
 }
 
@@ -411,7 +446,7 @@
   background: rgba(255, 255, 255, 0.03);
   border-radius: 8px;
   margin-bottom: 0.5rem;
-  
+
   font-size: 0.75rem;
   font-weight: 600;
   color: #71717a;
@@ -433,7 +468,7 @@
   border: 1px solid transparent;
   border-radius: 12px;
   transition: all 0.2s;
-  
+
   font-size: 0.875rem;
   color: #d4d4d8;
 }
@@ -449,8 +484,15 @@
   line-height: 1.2;
 }
 
-.dateDay { font-weight: 700; color: #fff; }
-.dateMonth { font-size: 0.75rem; color: #71717a; text-transform: uppercase; }
+.dateDay {
+  font-weight: 700;
+  color: #fff;
+}
+.dateMonth {
+  font-size: 0.75rem;
+  color: #71717a;
+  text-transform: uppercase;
+}
 
 .tCustomer {
   display: flex;
@@ -472,9 +514,12 @@
   border: 1px solid rgba(255, 255, 255, 0.1);
 }
 
-.tStatus { display: flex; }
+.tStatus {
+  display: flex;
+}
 
-.badgePaid, .badgePending {
+.badgePaid,
+.badgePending {
   padding: 4px 8px;
   border-radius: 4px;
   font-size: 0.65rem;
@@ -483,29 +528,51 @@
   text-transform: uppercase;
 }
 
-.badgePaid { background: rgba(34, 197, 94, 0.15); color: #4ade80; }
-.badgePending { background: rgba(234, 179, 8, 0.15); color: #facc15; }
+.badgePaid {
+  background: rgba(34, 197, 94, 0.15);
+  color: #4ade80;
+}
+.badgePending {
+  background: rgba(234, 179, 8, 0.15);
+  color: #facc15;
+}
 
 .tAmount {
   text-align: right;
-  font-family: 'Geist Mono', monospace;
+  font-family: "Geist Mono", monospace;
   font-weight: 600;
   color: #fff;
 }
 
 @media (max-width: 1024px) {
-  .gridSplit { grid-template-columns: 1fr; }
+  .gridSplit {
+    grid-template-columns: 1fr;
+  }
 }
 
 @media (max-width: 768px) {
-  .statsGrid { grid-template-columns: 1fr; }
-  .tableHeaderRow { display: none; }
+  .statsGrid {
+    grid-template-columns: 1fr;
+  }
+  .tableHeaderRow {
+    display: none;
+  }
   .transactionRow {
     grid-template-columns: 1fr 1fr;
     gap: 1rem;
     position: relative;
   }
-  .tService, .tDate { display: none; }
-  .tAmount { position: absolute; right: 1rem; top: 1rem; }
-  .tStatus { grid-column: 1 / -1; margin-top: 0.5rem; }
+  .tService,
+  .tDate {
+    display: none;
+  }
+  .tAmount {
+    position: absolute;
+    right: 1rem;
+    top: 1rem;
+  }
+  .tStatus {
+    grid-column: 1 / -1;
+    margin-top: 0.5rem;
+  }
 }

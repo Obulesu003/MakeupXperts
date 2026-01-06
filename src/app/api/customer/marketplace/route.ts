@@ -1,11 +1,11 @@
-import { NextRequest, NextResponse } from 'next/server';
-import { getServerSession } from 'next-auth';
-import { authOptions } from '@/lib/auth';
+import { NextRequest, NextResponse } from "next/server";
+import { getServerSession } from "next-auth";
+import { authOptions } from "@/lib/auth";
 import {
   getMarketplaceItems,
   redeemPoints,
   getUserRedemptions,
-} from '@/lib/marketplace';
+} from "@/lib/marketplace";
 
 // GET /api/customer/marketplace
 export async function GET(request: NextRequest) {
@@ -13,10 +13,7 @@ export async function GET(request: NextRequest) {
     const session = await getServerSession(authOptions);
 
     if (!session || !session.user) {
-      return NextResponse.json(
-        { error: 'Unauthorized' },
-        { status: 401 }
-      );
+      return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
     }
 
     const userId = session.user.id;
@@ -25,8 +22,8 @@ export async function GET(request: NextRequest) {
 
     if (!result.success) {
       return NextResponse.json(
-        { error: result.error || 'Failed to fetch marketplace items' },
-        { status: 500 }
+        { error: result.error || "Failed to fetch marketplace items" },
+        { status: 500 },
       );
     }
 
@@ -35,10 +32,10 @@ export async function GET(request: NextRequest) {
       items: result.items,
     });
   } catch (error) {
-    console.error('Error in marketplace API:', error);
+    console.error("Error in marketplace API:", error);
     return NextResponse.json(
-      { error: 'Internal server error' },
-      { status: 500 }
+      { error: "Internal server error" },
+      { status: 500 },
     );
   }
 }
@@ -49,10 +46,7 @@ export async function POST(request: NextRequest) {
     const session = await getServerSession(authOptions);
 
     if (!session || !session.user) {
-      return NextResponse.json(
-        { error: 'Unauthorized' },
-        { status: 401 }
-      );
+      return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
     }
 
     const userId = session.user.id;
@@ -61,8 +55,8 @@ export async function POST(request: NextRequest) {
 
     if (!itemId) {
       return NextResponse.json(
-        { error: 'Item ID is required' },
-        { status: 400 }
+        { error: "Item ID is required" },
+        { status: 400 },
       );
     }
 
@@ -70,8 +64,8 @@ export async function POST(request: NextRequest) {
 
     if (!result.success) {
       return NextResponse.json(
-        { error: result.error || 'Failed to redeem points' },
-        { status: 400 }
+        { error: result.error || "Failed to redeem points" },
+        { status: 400 },
       );
     }
 
@@ -81,10 +75,10 @@ export async function POST(request: NextRequest) {
       message: result.message,
     });
   } catch (error) {
-    console.error('Error in redeem points API:', error);
+    console.error("Error in redeem points API:", error);
     return NextResponse.json(
-      { error: 'Internal server error' },
-      { status: 500 }
+      { error: "Internal server error" },
+      { status: 500 },
     );
   }
 }

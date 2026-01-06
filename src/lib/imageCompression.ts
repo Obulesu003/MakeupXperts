@@ -1,7 +1,6 @@
-
 /**
  * Compresses an image file using the Canvas API.
- * 
+ *
  * @param file The original File object.
  * @param maxWidth The maximum width of the output image. Default 1920.
  * @param maxHeight The maximum height of the output image. Default 1080.
@@ -12,7 +11,7 @@ export async function compressImage(
   file: File,
   maxWidth: number = 1920,
   maxHeight: number = 1080,
-  quality: number = 0.8
+  quality: number = 0.8,
 ): Promise<File> {
   return new Promise((resolve, reject) => {
     const reader = new FileReader();
@@ -37,13 +36,13 @@ export async function compressImage(
           }
         }
 
-        const canvas = document.createElement('canvas');
+        const canvas = document.createElement("canvas");
         canvas.width = width;
         canvas.height = height;
-        const ctx = canvas.getContext('2d');
+        const ctx = canvas.getContext("2d");
         if (!ctx) {
-            reject(new Error('Could not get canvas context'));
-            return;
+          reject(new Error("Could not get canvas context"));
+          return;
         }
 
         ctx.drawImage(img, 0, 0, width, height);
@@ -52,18 +51,18 @@ export async function compressImage(
         canvas.toBlob(
           (blob) => {
             if (!blob) {
-              reject(new Error('Canvas to Blob conversion failed'));
+              reject(new Error("Canvas to Blob conversion failed"));
               return;
             }
             // Create a new file with the compressed blob
             const compressedFile = new File([blob], file.name, {
-              type: 'image/jpeg', // Force convert to jpeg for better compression consistency
+              type: "image/jpeg", // Force convert to jpeg for better compression consistency
               lastModified: Date.now(),
             });
             resolve(compressedFile);
           },
-          'image/jpeg',
-          quality
+          "image/jpeg",
+          quality,
         );
       };
       img.onerror = (error) => reject(error);

@@ -1,8 +1,12 @@
-import { NextRequest, NextResponse } from 'next/server';
-import { getServerSession } from 'next-auth';
-import { authOptions } from '@/lib/auth';
-import prisma from '@/lib/prisma';
-import { calculateSimpleTierProgress, getNextTier, CustomerTier } from '@/lib/loyalty';
+import { NextRequest, NextResponse } from "next/server";
+import { getServerSession } from "next-auth";
+import { authOptions } from "@/lib/auth";
+import prisma from "@/lib/prisma";
+import {
+  calculateSimpleTierProgress,
+  getNextTier,
+  CustomerTier,
+} from "@/lib/loyalty";
 
 // GET /api/customer/profile
 export async function GET(request: NextRequest) {
@@ -10,10 +14,7 @@ export async function GET(request: NextRequest) {
     const session = await getServerSession(authOptions);
 
     if (!session || !session.user) {
-      return NextResponse.json(
-        { error: 'Unauthorized' },
-        { status: 401 }
-      );
+      return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
     }
 
     const user = await prisma.user.findUnique({
@@ -21,16 +22,13 @@ export async function GET(request: NextRequest) {
     });
 
     if (!user) {
-      return NextResponse.json(
-        { error: 'User not found' },
-        { status: 404 }
-      );
+      return NextResponse.json({ error: "User not found" }, { status: 404 });
     }
 
     // Calculate tier progress
     const tierProgress = calculateSimpleTierProgress(
       user.totalSpent,
-      user.customerTier as CustomerTier
+      user.customerTier as CustomerTier,
     );
     const nextTier = getNextTier(user.customerTier as CustomerTier);
 
@@ -40,7 +38,7 @@ export async function GET(request: NextRequest) {
         name: user.name,
         email: user.email,
         phone: user.phone,
-        dateOfBirth: user.dateOfBirth?.toISOString().split('T')[0],
+        dateOfBirth: user.dateOfBirth?.toISOString().split("T")[0],
         tier: user.customerTier,
         status: user.customerStatus,
         reputationScore: user.reputationScore,
@@ -54,10 +52,10 @@ export async function GET(request: NextRequest) {
       },
     });
   } catch (error) {
-    console.error('Error fetching profile:', error);
+    console.error("Error fetching profile:", error);
     return NextResponse.json(
-      { error: 'Internal server error' },
-      { status: 500 }
+      { error: "Internal server error" },
+      { status: 500 },
     );
   }
 }
@@ -68,10 +66,7 @@ export async function PUT(request: NextRequest) {
     const session = await getServerSession(authOptions);
 
     if (!session || !session.user) {
-      return NextResponse.json(
-        { error: 'Unauthorized' },
-        { status: 401 }
-      );
+      return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
     }
 
     const body = await request.json();
@@ -91,7 +86,7 @@ export async function PUT(request: NextRequest) {
 
     const tierProgress = calculateSimpleTierProgress(
       user.totalSpent,
-      user.customerTier as CustomerTier
+      user.customerTier as CustomerTier,
     );
     const nextTier = getNextTier(user.customerTier as CustomerTier);
 
@@ -101,7 +96,7 @@ export async function PUT(request: NextRequest) {
         name: user.name,
         email: user.email,
         phone: user.phone,
-        dateOfBirth: user.dateOfBirth?.toISOString().split('T')[0],
+        dateOfBirth: user.dateOfBirth?.toISOString().split("T")[0],
         tier: user.customerTier,
         status: user.customerStatus,
         reputationScore: user.reputationScore,
@@ -115,10 +110,10 @@ export async function PUT(request: NextRequest) {
       },
     });
   } catch (error) {
-    console.error('Error updating profile:', error);
+    console.error("Error updating profile:", error);
     return NextResponse.json(
-      { error: 'Internal server error' },
-      { status: 500 }
+      { error: "Internal server error" },
+      { status: 500 },
     );
   }
 }

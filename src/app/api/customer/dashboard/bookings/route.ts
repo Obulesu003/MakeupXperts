@@ -1,40 +1,40 @@
 // Customer Bookings History API
 // GET /api/customer/dashboard/bookings
 
-import { NextRequest, NextResponse } from 'next/server';
-import { getServerSession } from 'next-auth';
-import { authOptions } from '@/lib/auth';
-import { prisma } from '@/lib/prisma';
+import { NextRequest, NextResponse } from "next/server";
+import { getServerSession } from "next-auth";
+import { authOptions } from "@/lib/auth";
+import { prisma } from "@/lib/prisma";
 
 export async function GET(request: NextRequest) {
   try {
     const session = await getServerSession(authOptions);
 
     if (!session || !session.user) {
-      return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
+      return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
     }
 
     const userId = session.user.id;
 
     // Get query parameters
     const { searchParams } = new URL(request.url);
-    const status = searchParams.get('status'); // COMPLETED, UPCOMING, CANCELLED
-    const serviceType = searchParams.get('serviceType');
-    const artistId = searchParams.get('artistId');
-    const startDate = searchParams.get('startDate');
-    const endDate = searchParams.get('endDate');
+    const status = searchParams.get("status"); // COMPLETED, UPCOMING, CANCELLED
+    const serviceType = searchParams.get("serviceType");
+    const artistId = searchParams.get("artistId");
+    const startDate = searchParams.get("startDate");
+    const endDate = searchParams.get("endDate");
 
     // Build where clause
     const where: any = { customerId: userId };
 
     if (status) {
-      if (status === 'UPCOMING') {
-        where.status = { in: ['PENDING', 'CONFIRMED'] };
+      if (status === "UPCOMING") {
+        where.status = { in: ["PENDING", "CONFIRMED"] };
         where.eventDate = { gte: new Date() };
-      } else if (status === 'COMPLETED') {
-        where.status = 'COMPLETED';
-      } else if (status === 'CANCELLED') {
-        where.status = 'CANCELLED';
+      } else if (status === "COMPLETED") {
+        where.status = "COMPLETED";
+      } else if (status === "CANCELLED") {
+        where.status = "CANCELLED";
       }
     }
 
@@ -66,40 +66,40 @@ export async function GET(request: NextRequest) {
         },
         review: true,
       },
-      orderBy: { eventDate: 'desc' },
+      orderBy: { eventDate: "desc" },
     });
 
     // Get analytics
     const analytics = await prisma.booking.aggregate({
-      where: { customerId: userId, status: 'COMPLETED' },
+      where: { customerId: userId, status: "COMPLETED" },
       _count: true,
     });
 
     const completionRate = await prisma.booking.groupBy({
-      by: ['status'],
+      by: ["status"],
       where: { customerId: userId },
       _count: true,
     });
 
     const totalBookings = completionRate.reduce((sum, g) => sum + g._count, 0);
     const completedBookings =
-      completionRate.find((g) => g.status === 'COMPLETED')?._count || 0;
+      completionRate.find((g) => g.status === "COMPLETED")?._count || 0;
 
     // Get favorite service
     const serviceStats = await prisma.booking.groupBy({
-      by: ['serviceType'],
-      where: { customerId: userId, status: 'COMPLETED' },
+      by: ["serviceType"],
+      where: { customerId: userId, status: "COMPLETED" },
       _count: true,
-      orderBy: { _count: { serviceType: 'desc' } },
+      orderBy: { _count: { serviceType: "desc" } },
       take: 1,
     });
 
     // Get preferred artists
     const artistStats = await prisma.booking.groupBy({
-      by: ['artistId'],
-      where: { customerId: userId, status: 'COMPLETED' },
+      by: ["artistId"],
+      where: { customerId: userId, status: "COMPLETED" },
       _count: true,
-      orderBy: { _count: { artistId: 'desc' } },
+      orderBy: { _count: { artistId: "desc" } },
       take: 3,
     });
 
@@ -130,16 +130,17 @@ export async function GET(request: NextRequest) {
       })),
       analytics: {
         totalBookings,
-        completionRate: totalBookings > 0 ? (completedBookings / totalBookings) * 100 : 0,
+        completionRate:
+          totalBookings > 0 ? (completedBookings / totalBookings) * 100 : 0,
         favoriteService: serviceStats[0]?.serviceType || null,
         preferredArtists,
       },
     });
   } catch (error) {
-    console.error('Error fetching bookings:', error);
+    console.error("Error fetching bookings:", error);
     return NextResponse.json(
-      { error: 'Internal server error' },
-      { status: 500 }
+      { error: "Internal server error" },
+      { status: 500 },
     );
   }
 }

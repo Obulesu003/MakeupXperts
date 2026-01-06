@@ -1,17 +1,37 @@
-import { NextRequest, NextResponse } from 'next/server';
-import { prisma } from '@/lib/prisma';
-import bcrypt from 'bcryptjs';
+import { NextRequest, NextResponse } from "next/server";
+import { prisma } from "@/lib/prisma";
+import bcrypt from "bcryptjs";
+import { rateLimit, getClientIp, rateLimitResponse } from "@/lib/rate-limit";
 
 export async function POST(request: NextRequest) {
+  // Rate Limiting
+  const ip = getClientIp(request);
+  const limit = await rateLimit(ip, "register");
+  if (!limit.allowed) {
+    return rateLimitResponse(limit.retryAfter);
+  }
+
   try {
     const body = await request.json();
-    const { email, password, fullName, phone, location, area, occasions, referralSource, role, emailVerified, phoneVerified } = body;
+    const {
+      email,
+      password,
+      fullName,
+      phone,
+      location,
+      area,
+      occasions,
+      referralSource,
+      role,
+      emailVerified,
+      phoneVerified,
+    } = body;
 
     // Validate input
     if (!email || !password || !fullName) {
       return NextResponse.json(
-        { error: 'Missing required fields' },
-        { status: 400 }
+        { error: "Missing required fields" },
+        { status: 400 },
       );
     }
 
@@ -19,28 +39,28 @@ export async function POST(request: NextRequest) {
     const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
     if (!emailRegex.test(email)) {
       return NextResponse.json(
-        { error: 'Invalid email format' },
-        { status: 400 }
+        { error: "Invalid email format" },
+        { status: 400 },
       );
     }
 
     // Validate password strength
     if (password.length < 8) {
       return NextResponse.json(
-        { error: 'Password must be at least 8 characters' },
-        { status: 400 }
+        { error: "Password must be at least 8 characters" },
+        { status: 400 },
       );
     }
 
     // Check if user exists
     const existing = await prisma.user.findUnique({
-      where: { email }
+      where: { email },
     });
 
     if (existing) {
       return NextResponse.json(
-        { error: 'Email already registered' },
-        { status: 400 }
+        { error: "Email already registered" },
+        { status: 400 },
       );
     }
 
@@ -54,24 +74,24 @@ export async function POST(request: NextRequest) {
         password: hashedPassword,
         phone,
         address: location, // Storing location as address for now
-        city: 'Bangalore',
+        city: "Bangalore",
         area: area || location, // If area not explicitly sent, use location
-        role: role || 'CUSTOMER',
-      }
+        role: "CUSTOMER", // Security Patch: Force CUSTOMER role to prevent privilege escalation
+      },
     });
 
     return NextResponse.json(
-      { 
-        message: 'User created successfully', 
-        userId: user.id 
+      {
+        message: "User created successfully",
+        userId: user.id,
       },
-      { status: 201 }
+      { status: 201 },
     );
   } catch (error) {
-    console.error('Registration error:', error);
+    console.error("Registration error:", error);
     return NextResponse.json(
-      { error: 'Internal server error' },
-      { status: 500 }
+      { error: "Internal server error" },
+      { status: 500 },
     );
   }
 }

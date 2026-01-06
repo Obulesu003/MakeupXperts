@@ -1,31 +1,31 @@
 .uploadContainer {
-  margin: 20px 0;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
 }
 
 .uploadLabel {
-  display: block;
-  font-size: 14px;
-  font-weight: 600;
-  color: #1f2937;
-  margin-bottom: 8px;
+  display: none; /* Handled by parent label */
 }
 
 .previewContainer {
-  margin: 15px 0;
+  margin-bottom: 12px;
   border-radius: 12px;
   overflow: hidden;
-  border: 2px solid #e5e7eb;
-  max-width: 300px;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  background: rgba(0, 0, 0, 0.3);
+  position: relative;
+  aspect-ratio: 16/9;
 }
 
 .preview {
   width: 100%;
-  height: auto;
-  display: block;
+  height: 100%;
+  object-fit: cover;
 }
 
 .uploadButton {
-  margin: 15px 0;
+  position: relative;
 }
 
 .fileInput {
@@ -33,23 +33,25 @@
 }
 
 .fileLabel {
-  display: inline-flex;
+  display: flex;
   align-items: center;
+  justify-content: center;
   gap: 8px;
-  padding: 12px 24px;
-  background: linear-gradient(135deg, #d4af37 0%, #f4e5b8 100%);
-  color: #1f2937;
-  border-radius: 8px;
-  font-weight: 600;
+  width: 100%;
+  padding: 12px;
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px dashed rgba(255, 255, 255, 0.2);
+  border-radius: 12px;
+  color: var(--color-gold);
+  font-size: 0.9rem;
+  font-weight: 500;
   cursor: pointer;
-  transition: all 0.3s ease;
-  border: none;
-  font-size: 14px;
+  transition: all 0.2s;
 }
 
 .fileLabel:hover {
-  transform: translateY(-2px);
-  box-shadow: 0 4px 12px rgba(212, 175, 55, 0.3);
+  background: rgba(255, 255, 255, 0.1);
+  border-color: var(--color-gold);
 }
 
 .fileLabel:active {
@@ -59,10 +61,10 @@
 .spinner {
   width: 16px;
   height: 16px;
-  border: 2px solid #1f2937;
-  border-top-color: transparent;
+  border: 2px solid rgba(255, 255, 255, 0.3);
+  border-top-color: var(--color-gold);
   border-radius: 50%;
-  animation: spin 0.8s linear infinite;
+  animation: spin 1s linear infinite;
 }
 
 @keyframes spin {
@@ -73,8 +75,6 @@
 
 .error {
   color: #ef4444;
-  font-size: 13px;
-  margin-top: 8px;
   font-weight: 500;
 }
 

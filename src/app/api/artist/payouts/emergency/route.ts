@@ -1,0 +1,215 @@
+import { NextRequest, NextResponse } from "next/server";
+import { getServerSession } from "next-auth";
+import { prisma } from "@/lib/prisma";
+import { authOptions } from "@/lib/auth";
+import { randomBytes } from "crypto";
+
+// POST - Artist requests emergency withdrawal
+export async function POST(request: NextRequest) {
+  const session = await getServerSession(authOptions);
+
+  if (!session || session.user.role !== "ARTIST") {
+    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  }
+
+  try {
+    const body = await request.json();
+    const { amount, reason } = body;
+
+    if (!amount || amount <= 0) {
+      return NextResponse.json(
+        { error: "Valid amount is required" },
+        { status: 400 }
+      );
+    }
+
+    if (!reason || reason.trim().length < 10) {
+      return NextResponse.json(
+        { error: "Please provide a reason for emergency withdrawal (min 10 characters)" },
+        { status: 400 }
+      );
+    }
+
+    // Get artist profile
+    const artist = await prisma.artist.findUnique({
+      where: { userId: session.user.id },
+      include: { bankDetails: true },
+    });
+
+    if (!artist) {
+      return NextResponse.json(
+        { error: "Artist profile not found" },
+        { status: 404 }
+      );
+    }
+
+    // Check wallet balance
+    if (artist.walletBalance < amount) {
+      return NextResponse.json(
+        { error: `Insufficient balance. Available: ₹${artist.walletBalance.toFixed(2)}` },
+        { status: 400 }
+      );
+    }
+
+    // Check if bank details are verified
+    if (!artist.bankDetails || !artist.bankDetails.isVerified) {
+      return NextResponse.json(
+        { error: "Please add and verify your bank details first" },
+        { status: 400 }
+      );
+    }
+
+    // Check for pending emergency requests
+    const pendingEmergency = await prisma.payout.findFirst({
+      where: {
+        artistId: artist.id,
+        isEmergency: true,
+        status: "PENDING",
+      },
+    });
+
+    if (pendingEmergency) {
+      return NextResponse.json(
+        { error: "You already have a pending emergency withdrawal request" },
+        { status: 400 }
+      );
+    }
+
+    // Generate approval token for email-based approval
+    const approvalToken = randomBytes(32).toString("hex");
+
+    // Create emergency payout request AND Deduct Wallet in Transaction
+    const payout = await prisma.$transaction(async (tx) => {
+       // double check balance inside tx
+       const currentArtist = await tx.artist.findUnique({ where: { id: artist.id } });
+       if (!currentArtist || currentArtist.walletBalance < amount) {
+          throw new Error("Insufficient balance");
+       }
+
+       // 1. Deduct from wallet
+       await tx.artist.update({
+         where: { id: artist.id },
+         data: { walletBalance: { decrement: amount } },
+       });
+
+       // 2. Create Payout
+       return await tx.payout.create({
+        data: {
+          artistId: artist.id,
+          amount,
+          status: "PENDING",
+          payoutType: "EMERGENCY",
+          isEmergency: true,
+          urgencyReason: reason.trim(),
+          approvalToken,
+          requestedAt: new Date(),
+        },
+      });
+    });
+
+    // Get admin emails for notification
+    const admins = await prisma.user.findMany({
+      where: { role: "ADMIN" },
+      select: { email: true, name: true },
+    });
+
+    // Send email notification to admins with bank details
+    const approveLink = `${process.env.NEXTAUTH_URL || 'http://localhost:3000'}/api/admin/payouts/approve?token=${approvalToken}&action=approve`;
+    const rejectLink = `${process.env.NEXTAUTH_URL || 'http://localhost:3000'}/api/admin/payouts/approve?token=${approvalToken}&action=reject`;
+    
+    // Import sendEmergencyPayoutEmail dynamically to avoid circular deps
+    const { sendEmergencyPayoutEmail } = await import("@/lib/emailNotifications");
+    
+    await sendEmergencyPayoutEmail(
+      admins.map(a => a.email),
+      artist.fullName,
+      artist.phone,
+      amount,
+      reason.trim(),
+      {
+        accountHolderName: artist.bankDetails!.accountHolderName,
+        accountNumber: artist.bankDetails!.accountNumber,
+        bankName: artist.bankDetails!.bankName,
+        ifscCode: artist.bankDetails!.ifscCode,
+        upiId: artist.bankDetails!.upiId,
+      },
+      approveLink,
+      rejectLink
+    );
+
+    console.log(`[EMERGENCY PAYOUT] Artist ${artist.fullName} requested ₹${amount}. Token: ${approvalToken}`);
+
+    return NextResponse.json({
+      success: true,
+      message: "Emergency withdrawal request submitted. Admin will review within 10 minutes.",
+      payout: {
+        id: payout.id,
+        amount: payout.amount,
+        status: payout.status,
+        requestedAt: payout.requestedAt,
+      },
+    });
+  } catch (error) {
+    console.error("Error creating emergency payout:", error);
+    return NextResponse.json(
+      { error: "Failed to create withdrawal request" },
+      { status: 500 }
+    );
+  }
+}
+
+// GET - Get artist's payout history
+export async function GET(request: NextRequest) {
+  const session = await getServerSession(authOptions);
+
+  if (!session || session.user.role !== "ARTIST") {
+    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  }
+
+  try {
+    const artist = await prisma.artist.findUnique({
+      where: { userId: session.user.id },
+    });
+
+    if (!artist) {
+      return NextResponse.json(
+        { error: "Artist profile not found" },
+        { status: 404 }
+      );
+    }
+
+    const { searchParams } = new URL(request.url);
+    const type = searchParams.get("type"); // WEEKLY, EMERGENCY, or null for all
+
+    const where: any = { artistId: artist.id };
+    if (type) where.payoutType = type;
+
+    const payouts = await prisma.payout.findMany({
+      where,
+      orderBy: { requestedAt: "desc" },
+      take: 50,
+    });
+
+    // Get pending emergency count
+    const pendingEmergency = await prisma.payout.count({
+      where: {
+        artistId: artist.id,
+        isEmergency: true,
+        status: "PENDING",
+      },
+    });
+
+    return NextResponse.json({
+      success: true,
+      payouts,
+      walletBalance: artist.walletBalance,
+      hasPendingEmergency: pendingEmergency > 0,
+    });
+  } catch (error) {
+    console.error("Error fetching payouts:", error);
+    return NextResponse.json(
+      { error: "Failed to fetch payouts" },
+      { status: 500 }
+    );
+  }
+}

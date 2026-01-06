@@ -1,7 +1,7 @@
-import { NextRequest, NextResponse } from 'next/server';
-import { getServerSession } from 'next-auth';
-import { authOptions } from '@/lib/auth';
-import { getUserRedemptions } from '@/lib/marketplace';
+import { NextRequest, NextResponse } from "next/server";
+import { getServerSession } from "next-auth";
+import { authOptions } from "@/lib/auth";
+import { getUserRedemptions } from "@/lib/marketplace";
 
 // GET /api/customer/marketplace/redemptions
 export async function GET(request: NextRequest) {
@@ -9,10 +9,7 @@ export async function GET(request: NextRequest) {
     const session = await getServerSession(authOptions);
 
     if (!session || !session.user) {
-      return NextResponse.json(
-        { error: 'Unauthorized' },
-        { status: 401 }
-      );
+      return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
     }
 
     const userId = session.user.id;
@@ -21,8 +18,8 @@ export async function GET(request: NextRequest) {
 
     if (!result.success) {
       return NextResponse.json(
-        { error: result.error || 'Failed to fetch redemptions' },
-        { status: 500 }
+        { error: result.error || "Failed to fetch redemptions" },
+        { status: 500 },
       );
     }
 
@@ -32,10 +29,10 @@ export async function GET(request: NextRequest) {
       stats: result.stats,
     });
   } catch (error) {
-    console.error('Error in redemptions API:', error);
+    console.error("Error in redemptions API:", error);
     return NextResponse.json(
-      { error: 'Internal server error' },
-      { status: 500 }
+      { error: "Internal server error" },
+      { status: 500 },
     );
   }
 }

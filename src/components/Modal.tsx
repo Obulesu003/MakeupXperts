@@ -1,6 +1,6 @@
-import React from 'react';
-import styles from './Modal.module.css';
-import { Icons } from './Icons';
+import React from "react";
+import styles from "./Modal.module.css";
+import { Icons } from "./Icons";
 
 interface ModalProps {
   isOpen: boolean;
@@ -27,7 +27,7 @@ export default function Modal({
   description,
   children,
   primaryAction,
-  secondaryAction
+  secondaryAction,
 }: ModalProps) {
   if (!isOpen) return null;
 
@@ -40,7 +40,7 @@ export default function Modal({
             <Icons.Close size={20} />
           </button>
         </div>
-        
+
         <div className={styles.content}>
           {description && <p className={styles.description}>{description}</p>}
           {children}
@@ -48,8 +48,8 @@ export default function Modal({
 
         <div className={styles.footer}>
           {secondaryAction && (
-            <button 
-              className={styles.secondaryBtn} 
+            <button
+              className={styles.secondaryBtn}
               onClick={secondaryAction.onClick}
             >
               {secondaryAction.label}
@@ -57,11 +57,11 @@ export default function Modal({
           )}
           {primaryAction && (
             <button
-              className={`${styles.primaryBtn} ${primaryAction.danger ? styles.danger : ''}`}
+              className={`${styles.primaryBtn} ${primaryAction.danger ? styles.danger : ""}`}
               onClick={primaryAction.onClick}
               disabled={primaryAction.loading}
             >
-              {primaryAction.loading ? 'Processing...' : primaryAction.label}
+              {primaryAction.loading ? "Processing..." : primaryAction.label}
             </button>
           )}
         </div>

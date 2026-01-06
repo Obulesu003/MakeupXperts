@@ -7,8 +7,14 @@
 }
 
 @keyframes fadeIn {
-  from { opacity: 0; transform: translateY(10px); }
-  to { opacity: 1; transform: translateY(0); }
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
 }
 
 .header {
@@ -30,7 +36,8 @@
   font-size: 0.95rem;
 }
 
-.loading, .error {
+.loading,
+.error {
   padding: 4rem;
   text-align: center;
   color: #94a3b8;
@@ -47,7 +54,12 @@
 }
 
 .statCard {
-  background: rgba(255, 255, 255, 0.05); /* Slightly lighter for better contrast */
+  background: rgba(
+    255,
+    255,
+    255,
+    0.05
+  ); /* Slightly lighter for better contrast */
   backdrop-filter: blur(12px);
   border: 1px solid rgba(255, 255, 255, 0.1);
   border-radius: 16px;
@@ -58,17 +70,21 @@
   transition: all 0.3s ease;
   position: relative;
   overflow: hidden;
-  box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+  box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
 }
 
 .statCard::before {
-  content: '';
+  content: "";
   position: absolute;
   top: 0;
   left: 0;
   width: 100%;
   height: 100%;
-  background: linear-gradient(135deg, rgba(255,255,255,0.08) 0%, transparent 100%);
+  background: linear-gradient(
+    135deg,
+    rgba(255, 255, 255, 0.08) 0%,
+    transparent 100%
+  );
   opacity: 0;
   transition: opacity 0.3s;
 }
@@ -94,7 +110,7 @@
   justify-content: center;
   color: var(--color-gold, #d4af37);
   border: 1px solid rgba(212, 175, 55, 0.2);
-  box-shadow: inset 0 2px 4px rgba(0,0,0,0.2);
+  box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.2);
 }
 
 .statContent {
@@ -131,11 +147,11 @@
   justify-content: flex-start;
   position: relative;
   overflow: hidden;
-  box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
 }
 
 .earningsContent {
-    flex: 1;
+  flex: 1;
 }
 
 .earningsHeader {
@@ -175,36 +191,38 @@
 
 /* Chart Section in Earnings */
 .chartContainer {
-    width: 100%;
-    height: 150px;
-    display: flex;
-    align-items: flex-end;
-    gap: 1rem;
-    padding-top: 2rem;
-    border-top: 1px solid rgba(255,255,255,0.1);
+  width: 100%;
+  height: 150px;
+  display: flex;
+  align-items: flex-end;
+  gap: 1rem;
+  padding-top: 2rem;
+  border-top: 1px solid rgba(255, 255, 255, 0.1);
 }
 
 .chartBar {
-    flex: 1;
-    background: rgba(212, 175, 55, 0.2);
-    border-radius: 4px;
-    transition: height 1s ease-out, background 0.3s;
-    position: relative;
-    min-height: 4px;
+  flex: 1;
+  background: rgba(212, 175, 55, 0.2);
+  border-radius: 4px;
+  transition:
+    height 1s ease-out,
+    background 0.3s;
+  position: relative;
+  min-height: 4px;
 }
 
 .chartBar:hover {
-    background: rgba(212, 175, 55, 0.5);
+  background: rgba(212, 175, 55, 0.5);
 }
 
 .chartLabel {
-    position: absolute;
-    bottom: -25px;
-    left: 50%;
-    transform: translateX(-50%);
-    font-size: 0.75rem;
-    color: rgba(255,255,255,0.5);
-    white-space: nowrap;
+  position: absolute;
+  bottom: -25px;
+  left: 50%;
+  transform: translateX(-50%);
+  font-size: 0.75rem;
+  color: rgba(255, 255, 255, 0.5);
+  white-space: nowrap;
 }
 
 .featuredBadge {
@@ -216,15 +234,19 @@
   font-weight: 700;
   letter-spacing: 0.05em;
   border: 1px solid rgba(212, 175, 55, 0.4);
-  box-shadow: 0 2px 10px rgba(0,0,0,0.2);
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.2);
   display: flex;
-    align-items: center;
-    gap: 0.3rem;
+  align-items: center;
+  gap: 0.3rem;
 }
 
 /* Conversion Card (Secondary) */
 .conversionCard {
-  background: linear-gradient(to right, rgba(124, 58, 237, 0.1), rgba(0,0,0,0.2));
+  background: linear-gradient(
+    to right,
+    rgba(124, 58, 237, 0.1),
+    rgba(0, 0, 0, 0.2)
+  );
   border: 1px solid rgba(139, 92, 246, 0.2);
   border-radius: 16px;
   padding: 1.5rem;
@@ -255,7 +277,7 @@
   display: flex;
   gap: 1rem;
   margin-bottom: 0.5rem;
-  border-bottom: 1px solid rgba(255,255,255,0.1);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
   padding-bottom: 1rem;
 }
 
@@ -278,7 +300,8 @@
 }
 
 /* Grids */
-.financialsGrid, .insightsGrid {
+.financialsGrid,
+.insightsGrid {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
   gap: 1.5rem;
@@ -326,18 +349,22 @@
 }
 
 /* Insight Cards */
-.insightCard, .chartCard, .funnelCard {
+.insightCard,
+.chartCard,
+.funnelCard {
   background: rgba(255, 255, 255, 0.03);
   border: 1px solid rgba(255, 255, 255, 0.08);
   border-radius: 16px;
   padding: 1.5rem;
 }
 
-.insightCard h3, .chartCard h3, .funnelCard h3 {
+.insightCard h3,
+.chartCard h3,
+.funnelCard h3 {
   font-size: 1.1rem;
   color: #fff;
   margin-bottom: 1.5rem;
-  border-bottom: 1px solid rgba(255,255,255,0.05);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.05);
   padding-bottom: 0.5rem;
 }
 
@@ -345,7 +372,7 @@
   display: flex;
   justify-content: space-between;
   padding: 0.75rem 0;
-  border-bottom: 1px solid rgba(255,255,255,0.03);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.03);
   color: #cbd5e1;
 }
 
@@ -383,7 +410,7 @@
 .funnelBar {
   flex: 1;
   height: 8px;
-  background: rgba(255,255,255,0.05);
+  background: rgba(255, 255, 255, 0.05);
   border-radius: 4px;
   overflow: hidden;
 }
@@ -424,7 +451,7 @@
 
 .miniMetric p {
   font-size: 0.8rem;
-  color: rgba(255,255,255,0.4);
+  color: rgba(255, 255, 255, 0.4);
 }
 
 /* Controls Header */
@@ -437,97 +464,98 @@
 }
 
 .dateFilter {
-    position: relative;
-    min-width: 150px;
+  position: relative;
+  min-width: 150px;
 }
 
 .dateSelect {
-    appearance: none;
-    background: rgba(255, 255, 255, 0.05);
-    border: 1px solid rgba(255, 255, 255, 0.1);
-    color: #fff;
-    padding: 0.5rem 1rem;
-    border-radius: 8px;
-    font-size: 0.9rem;
-    cursor: pointer;
-    width: 100%;
-    outline: none;
-    transition: all 0.2s;
-    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%2394a3b8' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");
-    background-repeat: no-repeat;
-    background-position: right 0.75rem center;
-    padding-right: 2.5rem;
+  appearance: none;
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  color: #fff;
+  padding: 0.5rem 1rem;
+  border-radius: 8px;
+  font-size: 0.9rem;
+  cursor: pointer;
+  width: 100%;
+  outline: none;
+  transition: all 0.2s;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%2394a3b8' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 0.75rem center;
+  padding-right: 2.5rem;
 }
 
-.dateSelect:hover, .dateSelect:focus {
-    border-color: var(--color-gold, #d4af37);
-    background-color: rgba(255, 255, 255, 0.08);
+.dateSelect:hover,
+.dateSelect:focus {
+  border-color: var(--color-gold, #d4af37);
+  background-color: rgba(255, 255, 255, 0.08);
 }
 
 /* Transactions Table */
 .transactionsCard {
-    grid-column: 1 / -1;
-    background: rgba(255, 255, 255, 0.03);
-    border: 1px solid rgba(255, 255, 255, 0.08);
-    border-radius: 16px;
-    padding: 1.5rem;
-    overflow: hidden;
+  grid-column: 1 / -1;
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 16px;
+  padding: 1.5rem;
+  overflow: hidden;
 }
 
 .transactionsCard h3 {
-    font-size: 1.1rem;
-    color: #fff;
-    margin-bottom: 1.5rem;
+  font-size: 1.1rem;
+  color: #fff;
+  margin-bottom: 1.5rem;
 }
 
 .tableWrapper {
-    overflow-x: auto;
+  overflow-x: auto;
 }
 
 .table {
-    width: 100%;
-    border-collapse: collapse;
-    font-size: 0.9rem;
-    color: #cbd5e1;
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.9rem;
+  color: #cbd5e1;
 }
 
 .table th {
-    text-align: left;
-    padding: 1rem;
-    color: #94a3b8;
-    font-weight: 600;
-    border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+  text-align: left;
+  padding: 1rem;
+  color: #94a3b8;
+  font-weight: 600;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
 }
 
 .table td {
-    padding: 1rem;
-    border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+  padding: 1rem;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.05);
 }
 
 .table tr:last-child td {
-    border-bottom: none;
+  border-bottom: none;
 }
 
 .amount {
-    font-family: inherit;
-    font-weight: 600;
-    color: #fff;
+  font-family: inherit;
+  font-weight: 600;
+  color: #fff;
 }
 
 .statusBadge {
-    display: inline-block;
-    padding: 0.25rem 0.75rem;
-    border-radius: 99px;
-    font-size: 0.75rem;
-    font-weight: 600;
-    text-transform: uppercase;
-    letter-spacing: 0.05em;
+  display: inline-block;
+  padding: 0.25rem 0.75rem;
+  border-radius: 99px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
 }
 
 .noData {
-    color: #64748b;
-    text-align: center;
-    padding: 2rem;
-    font-style: italic;
-    width: 100%;
+  color: #64748b;
+  text-align: center;
+  padding: 2rem;
+  font-style: italic;
+  width: 100%;
 }

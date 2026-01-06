@@ -1,7 +1,7 @@
-import { NextRequest, NextResponse } from 'next/server';
-import { getServerSession } from 'next-auth';
-import { authOptions } from '@/lib/auth';
-import prisma from '@/lib/prisma';
+import { NextRequest, NextResponse } from "next/server";
+import { getServerSession } from "next-auth";
+import { authOptions } from "@/lib/auth";
+import prisma from "@/lib/prisma";
 
 // GET /api/admin/flash-sales
 export async function GET(request: NextRequest) {
@@ -9,10 +9,7 @@ export async function GET(request: NextRequest) {
     const session = await getServerSession(authOptions);
 
     if (!session || !session.user) {
-      return NextResponse.json(
-        { error: 'Unauthorized' },
-        { status: 401 }
-      );
+      return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
     }
 
     // Check if user is admin
@@ -21,23 +18,15 @@ export async function GET(request: NextRequest) {
       select: { role: true },
     });
 
-    if (user?.role !== 'ADMIN') {
+    if (user?.role !== "ADMIN") {
       return NextResponse.json(
-        { error: 'Forbidden - Admin access required' },
-        { status: 403 }
+        { error: "Forbidden - Admin access required" },
+        { status: 403 },
       );
     }
 
     const flashSales = await prisma.flashSale.findMany({
-      orderBy: [
-        { isActive: 'desc' },
-        { startTime: 'desc' },
-      ],
-      include: {
-        _count: {
-          select: { bookings: true },
-        },
-      },
+      orderBy: [{ isActive: "desc" }, { startTime: "desc" }],
     });
 
     return NextResponse.json({
@@ -45,10 +34,10 @@ export async function GET(request: NextRequest) {
       flashSales,
     });
   } catch (error) {
-    console.error('Error fetching flash sales:', error);
+    console.error("Error fetching flash sales:", error);
     return NextResponse.json(
-      { error: 'Internal server error' },
-      { status: 500 }
+      { error: "Internal server error" },
+      { status: 500 },
     );
   }
 }
@@ -59,10 +48,7 @@ export async function POST(request: NextRequest) {
     const session = await getServerSession(authOptions);
 
     if (!session || !session.user) {
-      return NextResponse.json(
-        { error: 'Unauthorized' },
-        { status: 401 }
-      );
+      return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
     }
 
     // Check if user is admin
@@ -71,10 +57,10 @@ export async function POST(request: NextRequest) {
       select: { role: true },
     });
 
-    if (user?.role !== 'ADMIN') {
+    if (user?.role !== "ADMIN") {
       return NextResponse.json(
-        { error: 'Forbidden - Admin access required' },
-        { status: 403 }
+        { error: "Forbidden - Admin access required" },
+        { status: 403 },
       );
     }
 
@@ -97,8 +83,8 @@ export async function POST(request: NextRequest) {
 
     if (!name || !startTime || !endTime) {
       return NextResponse.json(
-        { error: 'Name, start time, and end time are required' },
-        { status: 400 }
+        { error: "Name, start time, and end time are required" },
+        { status: 400 },
       );
     }
 
@@ -106,18 +92,24 @@ export async function POST(request: NextRequest) {
       data: {
         name,
         description: description || null,
-        discountType: discountType || 'PERCENTAGE',
+        discountType: discountType || "PERCENTAGE",
         discountValue: discountValue || 10,
         maxDiscount: maxDiscount || null,
-        minTier: minTier || 'BRONZE',
-        allowedTiers: allowedTiers || ['BRONZE', 'SILVER', 'GOLD', 'PLATINUM', 'VIP'],
+        minTier: minTier || "BRONZE",
+        allowedTiers: allowedTiers || [
+          "BRONZE",
+          "SILVER",
+          "GOLD",
+          "PLATINUM",
+          "VIP",
+        ],
         totalSlots: totalSlots || 50,
         usedSlots: 0,
-        maxPerCustomer: maxPerCustomer || 1,
+        // maxPerCustomer: maxPerCustomer || 1,
         startTime: new Date(startTime),
         endTime: new Date(endTime),
-        targetServices: targetServices || [],
-        targetArtists: targetArtists || [],
+        serviceTypes: JSON.stringify(targetServices || []),
+        artistIds: JSON.stringify(targetArtists || []),
         isActive: true,
       },
     });
@@ -125,13 +117,13 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({
       success: true,
       flashSale,
-      message: 'Flash sale created successfully',
+      message: "Flash sale created successfully",
     });
   } catch (error) {
-    console.error('Error creating flash sale:', error);
+    console.error("Error creating flash sale:", error);
     return NextResponse.json(
-      { error: 'Internal server error' },
-      { status: 500 }
+      { error: "Internal server error" },
+      { status: 500 },
     );
   }
 }

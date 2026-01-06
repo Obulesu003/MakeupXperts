@@ -1,46 +1,232 @@
 # Page snapshot
 
 ```yaml
-- generic [active]:
-  - generic:
-    - dialog "Unhandled Runtime Error" [ref=e3]:
-      - generic [ref=e4]:
-        - generic [ref=e5]:
-          - generic [ref=e6]:
-            - navigation [ref=e7]:
-              - button "previous" [disabled] [ref=e8]:
-                - img "previous" [ref=e9]
-              - button "next" [disabled] [ref=e11]:
-                - img "next" [ref=e12]
-              - generic [ref=e14]: 1 of 1 error
-              - generic [ref=e15]:
-                - text: Next.js (15.1.3) is outdated
-                - link "(learn more)" [ref=e17] [cursor=pointer]:
-                  - /url: https://nextjs.org/docs/messages/version-staleness
-            - button "Close" [ref=e18] [cursor=pointer]:
-              - img [ref=e20]
-          - generic [ref=e23]:
-            - heading "Unhandled Runtime Error" [level=1] [ref=e24]
-            - generic [ref=e25]:
-              - button "Copy error stack" [ref=e26] [cursor=pointer]:
-                - img [ref=e27]
-              - link "Learn more about enabling Node.js inspector for server code with Chrome DevTools" [ref=e30] [cursor=pointer]:
-                - /url: https://nextjs.org/docs/app/building-your-application/configuring/debugging#server-side-code
-                - img [ref=e31]
-          - paragraph [ref=e34]: "Error: [next-auth]: `useSession` must be wrapped in a <SessionProvider />"
+- generic [active] [ref=e1]:
+  - generic [ref=e3]:
+    - generic [ref=e4]:
+      - img [ref=e5]
+      - text: BANGALORE, INDIA
+    - generic [ref=e7]: Elevate Your Beauty. Expertly.
+  - banner [ref=e8]:
+    - generic [ref=e9]:
+      - link "Makeup Xpert Makeup Xpert" [ref=e10] [cursor=pointer]:
+        - /url: /
+        - img "Makeup Xpert" [ref=e11]
+        - generic [ref=e12]: Makeup Xpert
+      - generic [ref=e13]:
+        - generic [ref=e14]:
+          - img [ref=e15]
+          - combobox [ref=e17] [cursor=pointer]:
+            - option "All Locations" [selected]
+            - option "BTM Layout"
+            - option "Banashankari"
+            - option "Bellandur"
+            - option "Electronic City"
+            - option "HSR Layout"
+            - option "Hebbal"
+            - option "Indiranagar"
+            - option "JP Nagar"
+            - option "Jayanagar"
+            - option "Koramangala"
+            - option "Malleswaram"
+            - option "Marathahalli"
+            - option "Rajajinagar"
+            - option "Whitefield"
+            - option "Yelahanka"
+        - button "Search" [ref=e18] [cursor=pointer]:
+          - img [ref=e19]
+          - text: Search
+      - generic [ref=e21]:
+        - link "Find Artists" [ref=e22] [cursor=pointer]:
+          - /url: /artists
+          - img [ref=e23]
+          - text: Find Artists
+        - link "Login" [ref=e25] [cursor=pointer]:
+          - /url: /login
+  - main [ref=e26]:
+    - generic [ref=e27]:
+      - generic [ref=e31]:
+        - generic [ref=e32]:
+          - generic [ref=e33]: "1"
+          - generic [ref=e34]: Package
         - generic [ref=e35]:
-          - heading "Source" [level=2] [ref=e36]
-          - generic [ref=e37]:
-            - link "src\\app\\book\\page.tsx (30:39) @ useSession" [ref=e39] [cursor=pointer]:
-              - generic [ref=e40]: src\app\book\page.tsx (30:39) @ useSession
-              - img [ref=e41]
-            - generic [ref=e45]: "28 | const searchParams = useSearchParams(); 29 | const router = useRouter(); > 30 | const { data: session } = useSession(); | ^ 31 | const serviceParam = searchParams.get('service'); 32 | const artistParam = searchParams.get('artistId'); 33 |"
-          - button "Show ignored frames" [ref=e46] [cursor=pointer]
-    - status [ref=e47]:
-      - generic [ref=e48]:
-        - img [ref=e50]
-        - generic [ref=e52]:
-          - text: Static route
-          - button "Hide static indicator" [ref=e53] [cursor=pointer]:
-            - img [ref=e54]
+          - generic [ref=e36]: "2"
+          - generic [ref=e37]: Date & Time
+        - generic [ref=e38]:
+          - generic [ref=e39]: "3"
+          - generic [ref=e40]: Location
+        - generic [ref=e41]:
+          - generic [ref=e42]: "4"
+          - generic [ref=e43]: Confirm
+      - generic [ref=e44]:
+        - heading "Select Your Package" [level=1] [ref=e45]
+        - paragraph [ref=e46]: Choose the service that best fits your needs
+        - generic [ref=e47]:
+          - generic [ref=e48] [cursor=pointer]:
+            - generic [ref=e49]:
+              - heading "Bridal Makeup" [level=3] [ref=e50]
+              - generic [ref=e51]: 3-4 hours
+            - generic [ref=e52]: ₹15,000
+            - list [ref=e53]:
+              - listitem [ref=e54]:
+                - img [ref=e55]
+                - text: HD/Airbrush Makeup
+              - listitem [ref=e57]:
+                - img [ref=e58]
+                - text: Hairstyling
+              - listitem [ref=e60]:
+                - img [ref=e61]
+                - text: Draping Assistance
+              - listitem [ref=e63]:
+                - img [ref=e64]
+                - text: Touch-up Kit
+          - generic [ref=e66] [cursor=pointer]:
+            - generic [ref=e67]:
+              - heading "Party Makeup" [level=3] [ref=e68]
+              - generic [ref=e69]: 1-2 hours
+            - generic [ref=e70]: ₹3,500
+            - list [ref=e71]:
+              - listitem [ref=e72]:
+                - img [ref=e73]
+                - text: Party Makeup
+              - listitem [ref=e75]:
+                - img [ref=e76]
+                - text: Basic Hairstyling
+          - generic [ref=e78] [cursor=pointer]:
+            - generic [ref=e79]:
+              - heading "HD Makeup" [level=3] [ref=e80]
+              - generic [ref=e81]: 1.5-2 hours
+            - generic [ref=e82]: ₹4,500
+            - list [ref=e83]:
+              - listitem [ref=e84]:
+                - img [ref=e85]
+                - text: HD Makeup
+              - listitem [ref=e87]:
+                - img [ref=e88]
+                - text: Hairstyling
+          - generic [ref=e90] [cursor=pointer]:
+            - generic [ref=e91]:
+              - heading "Airbrush Makeup" [level=3] [ref=e92]
+              - generic [ref=e93]: 2 hours
+            - generic [ref=e94]: ₹5,500
+            - list [ref=e95]:
+              - listitem [ref=e96]:
+                - img [ref=e97]
+                - text: Airbrush Makeup
+              - listitem [ref=e99]:
+                - img [ref=e100]
+                - text: Professional Hairstyling
+          - generic [ref=e102] [cursor=pointer]:
+            - generic [ref=e103]:
+              - heading "Hair Styling" [level=3] [ref=e104]
+              - generic [ref=e105]: 1 hour
+            - generic [ref=e106]: ₹2,000
+            - list [ref=e107]:
+              - listitem [ref=e108]:
+                - img [ref=e109]
+                - text: Any Hairstyle
+              - listitem [ref=e111]:
+                - img [ref=e112]
+                - text: Hair Accessories
+          - generic [ref=e114] [cursor=pointer]:
+            - generic [ref=e115]:
+              - heading "Mehndi" [level=3] [ref=e116]
+              - generic [ref=e117]: 2-3 hours
+            - generic [ref=e118]: ₹3,000
+            - list [ref=e119]:
+              - listitem [ref=e120]:
+                - img [ref=e121]
+                - text: Bridal Mehndi (Both Hands)
+              - listitem [ref=e123]:
+                - img [ref=e124]
+                - text: Feet Design
+        - button "Continue" [disabled] [ref=e127]:
+          - text: Continue
+          - img [ref=e128]
+      - link "← Back to Home" [ref=e131] [cursor=pointer]:
+        - /url: /
+  - contentinfo [ref=e132]:
+    - generic [ref=e134]:
+      - heading "READY TO SHINE?" [level=2] [ref=e135]:
+        - generic [ref=e136]: READY TO
+        - generic [ref=e137]: SHINE?
+      - paragraph [ref=e138]: Whether you're a bride-to-be or a makeup artist looking to grow your career
+      - generic [ref=e139]:
+        - link "Find an Artist" [ref=e140] [cursor=pointer]:
+          - /url: /artists
+        - link "Join as Artist — It's Free" [ref=e141] [cursor=pointer]:
+          - /url: /register/artist
+    - generic [ref=e144]:
+      - generic [ref=e145]:
+        - generic [ref=e146]:
+          - generic [ref=e147]: MAKEUP
+          - generic [ref=e148]: XPERT
+        - paragraph [ref=e149]: Bangalore's premier platform for discovering exceptional makeup artists.
+        - generic [ref=e150]:
+          - link "Instagram" [ref=e151] [cursor=pointer]:
+            - /url: https://instagram.com
+            - img [ref=e152]
+          - link "Facebook" [ref=e154] [cursor=pointer]:
+            - /url: https://facebook.com
+            - img [ref=e155]
+          - link "YouTube" [ref=e157] [cursor=pointer]:
+            - /url: https://youtube.com
+            - img [ref=e158]
+      - generic [ref=e160]:
+        - heading "Quick Links" [level=4] [ref=e161]
+        - link "Find Artists" [ref=e162] [cursor=pointer]:
+          - /url: /artists
+        - link "About Us" [ref=e163] [cursor=pointer]:
+          - /url: /about
+        - link "Contact" [ref=e164] [cursor=pointer]:
+          - /url: /contact
+        - link "Gallery" [ref=e165] [cursor=pointer]:
+          - /url: /gallery
+      - generic [ref=e166]:
+        - heading "For Artists" [level=4] [ref=e167]
+        - link "Register Free" [ref=e168] [cursor=pointer]:
+          - /url: /register/artist
+        - link "Artist Login" [ref=e169] [cursor=pointer]:
+          - /url: /login
+        - link "How It Works" [ref=e170] [cursor=pointer]:
+          - /url: /about
+      - generic [ref=e171]:
+        - heading "Services" [level=4] [ref=e172]
+        - link "Bridal Makeup" [ref=e173] [cursor=pointer]:
+          - /url: /artists?service=Bridal+Makeup
+        - link "Party Makeup" [ref=e174] [cursor=pointer]:
+          - /url: /artists?service=Party+Makeup
+        - link "HD Makeup" [ref=e175] [cursor=pointer]:
+          - /url: /artists?service=HD+Makeup
+        - link "Hair Styling" [ref=e176] [cursor=pointer]:
+          - /url: /artists?service=Hair+Styling
+        - link "Mehndi" [ref=e177] [cursor=pointer]:
+          - /url: /artists?service=Mehndi
+      - generic [ref=e178]:
+        - heading "Popular Areas" [level=4] [ref=e179]
+        - link "Koramangala" [ref=e180] [cursor=pointer]:
+          - /url: /artists?location=Koramangala
+        - link "Indiranagar" [ref=e181] [cursor=pointer]:
+          - /url: /artists?location=Indiranagar
+        - link "Whitefield" [ref=e182] [cursor=pointer]:
+          - /url: /artists?location=Whitefield
+        - link "HSR Layout" [ref=e183] [cursor=pointer]:
+          - /url: /artists?location=HSR+Layout
+        - link "JP Nagar" [ref=e184] [cursor=pointer]:
+          - /url: /artists?location=JP+Nagar
+    - generic [ref=e186]:
+      - paragraph [ref=e187]: © 2026 Makeup Xpert. All rights reserved.
+      - generic [ref=e188]:
+        - link "Contact Us" [ref=e189] [cursor=pointer]:
+          - /url: /contact
+        - link "About" [ref=e190] [cursor=pointer]:
+          - /url: /about
+  - status [ref=e191]:
+    - generic [ref=e192]:
+      - img [ref=e194]
+      - generic [ref=e196]:
+        - text: Static route
+        - button "Hide static indicator" [ref=e197] [cursor=pointer]:
+          - img [ref=e198]
+  - alert [ref=e201]
 ```

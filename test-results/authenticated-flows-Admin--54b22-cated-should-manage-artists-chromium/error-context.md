@@ -5,203 +5,162 @@
   - generic [ref=e3]:
     - generic [ref=e4]:
       - img [ref=e5]
-      - text: Bangalore, India
-    - generic [ref=e7]:
-      - generic [ref=e8]: Elevate Your Beauty. Expertly.
-      - link "Login" [ref=e9] [cursor=pointer]:
-        - /url: /login
-  - banner [ref=e10]:
-    - generic [ref=e11]:
-      - link "makeup xpert.in" [ref=e12] [cursor=pointer]:
+      - text: BANGALORE, INDIA
+    - generic [ref=e7]: Elevate Your Beauty. Expertly.
+  - banner [ref=e8]:
+    - generic [ref=e9]:
+      - link "Makeup Xpert Makeup Xpert" [ref=e10] [cursor=pointer]:
         - /url: /
-        - img "makeup xpert.in" [ref=e13]
-      - generic [ref=e14]:
-        - generic [ref=e15]:
-          - img [ref=e16]
-          - combobox [ref=e18] [cursor=pointer]:
-            - option "Search by Location" [selected]
-            - option "Adugodi"
-            - option "Airport Road"
-            - option "Arekere"
+        - img "Makeup Xpert" [ref=e11]
+        - generic [ref=e12]: Makeup Xpert
+      - generic [ref=e13]:
+        - generic [ref=e14]:
+          - img [ref=e15]
+          - combobox [ref=e17] [cursor=pointer]:
+            - option "All Locations" [selected]
             - option "BTM Layout"
             - option "Banashankari"
-            - option "Banashankari 6th Stage"
-            - option "Banaswadi"
-            - option "Basavanagudi"
-            - option "Begur"
             - option "Bellandur"
-            - option "Bommanahalli"
-            - option "Brigade Road"
-            - option "Brookfield"
-            - option "CV Raman Nagar"
-            - option "Carmelaram"
-            - option "Commercial Street"
-            - option "Cubbon Park"
-            - option "Dasarahalli"
-            - option "Devanahalli"
-            - option "Domlur"
-            - option "EPIP Zone"
             - option "Electronic City"
-            - option "HAL Airport"
-            - option "HBR Layout"
             - option "HSR Layout"
             - option "Hebbal"
-            - option "Hennur"
-            - option "Hoodi"
-            - option "Hulimavu"
-            - option "ITPL"
             - option "Indiranagar"
             - option "JP Nagar"
-            - option "Jakkur"
-            - option "Jalahalli"
             - option "Jayanagar"
-            - option "KR Puram"
-            - option "Kadugodi"
-            - option "Kalyan Nagar"
-            - option "Kammanahalli"
-            - option "Kengeri"
             - option "Koramangala"
-            - option "Kundalahalli"
-            - option "MG Road"
-            - option "Madiwala"
-            - option "Mahadevapura"
             - option "Malleswaram"
-            - option "Manyata Tech Park"
             - option "Marathahalli"
-            - option "Mathikere"
-            - option "Mysore Road"
-            - option "Nagarbhavi"
-            - option "Nagawara"
-            - option "Nayandahalli"
-            - option "Old Airport Road"
-            - option "Peenya"
-            - option "RT Nagar"
             - option "Rajajinagar"
-            - option "Rajarajeshwari Nagar"
-            - option "Ramamurthy Nagar"
-            - option "Richmond Town"
-            - option "Sadashivanagar"
-            - option "Sahakarnagar"
-            - option "Sanjaynagar"
-            - option "Sarjapur Road"
-            - option "Shivajinagar"
-            - option "Silk Board"
-            - option "Sunkadakatte"
-            - option "Thanisandra"
-            - option "Ulsoor"
-            - option "Uttarahalli"
-            - option "Varthur"
-            - option "Vidyaranyapura"
-            - option "Vijayanagar"
             - option "Whitefield"
-            - option "Wilson Garden"
             - option "Yelahanka"
-            - option "Yeshwanthpur"
-        - button "Search Artists" [ref=e19] [cursor=pointer]
-      - generic [ref=e20]:
-        - link "Find Artists" [ref=e21] [cursor=pointer]:
+        - button "Search" [ref=e18] [cursor=pointer]:
+          - img [ref=e19]
+          - text: Search
+      - generic [ref=e21]:
+        - link "Find Artists" [ref=e22] [cursor=pointer]:
           - /url: /artists
-        - button "Toggle menu" [ref=e22] [cursor=pointer]
-  - main [ref=e25]:
-    - generic [ref=e26]:
-      - generic [ref=e27]:
-        - generic [ref=e28]:
-          - heading "Artist Management" [level=1] [ref=e29]
-          - paragraph [ref=e30]: View, approve, suspend, and manage all artists
-        - link "← Back to Admin" [ref=e31] [cursor=pointer]:
-          - /url: /admin
-      - generic [ref=e32]:
-        - generic [ref=e33]:
-          - textbox "Search by name, city, phone..." [ref=e34]
-          - button "Search" [ref=e35] [cursor=pointer]
-        - generic [ref=e36]:
-          - button "All" [ref=e37] [cursor=pointer]
-          - button "Pending" [ref=e38] [cursor=pointer]
-          - button "Approved" [ref=e39] [cursor=pointer]
-          - button "Suspended" [ref=e40] [cursor=pointer]
-      - generic [ref=e41]: No artists found.
-  - contentinfo [ref=e42]:
-    - generic [ref=e44]:
-      - heading "READY TO SHINE?" [level=2] [ref=e45]:
-        - generic [ref=e46]: READY TO
-        - generic [ref=e47]: SHINE?
-      - paragraph [ref=e48]: Whether you're a bride-to-be or a makeup artist looking to grow your career
-      - generic [ref=e49]:
-        - link "Find an Artist" [ref=e50] [cursor=pointer]:
-          - /url: /artists
-        - link "Join as Artist — It's Free" [ref=e51] [cursor=pointer]:
-          - /url: /register
-    - generic [ref=e54]:
-      - generic [ref=e55]:
-        - generic [ref=e56]:
-          - generic [ref=e57]: MAKEUP
-          - generic [ref=e58]: K XPERTS
-        - paragraph [ref=e59]: Bangalore's premier platform for discovering exceptional makeup artists.
-        - generic [ref=e60]:
-          - link "Instagram" [ref=e61] [cursor=pointer]:
-            - /url: https://instagram.com
-            - img [ref=e62]
-          - link "Facebook" [ref=e64] [cursor=pointer]:
-            - /url: https://facebook.com
-            - img [ref=e65]
-          - link "YouTube" [ref=e67] [cursor=pointer]:
-            - /url: https://youtube.com
-            - img [ref=e68]
-      - generic [ref=e70]:
-        - heading "Quick Links" [level=4] [ref=e71]
-        - link "Find Artists" [ref=e72] [cursor=pointer]:
-          - /url: /artists
-        - link "About Us" [ref=e73] [cursor=pointer]:
-          - /url: /about
-        - link "Contact" [ref=e74] [cursor=pointer]:
-          - /url: /contact
-        - link "Gallery" [ref=e75] [cursor=pointer]:
-          - /url: /gallery
-      - generic [ref=e76]:
-        - heading "For Artists" [level=4] [ref=e77]
-        - link "Register Free" [ref=e78] [cursor=pointer]:
-          - /url: /register
-        - link "Artist Login" [ref=e79] [cursor=pointer]:
+          - img [ref=e23]
+          - text: Find Artists
+        - link "Login" [ref=e25] [cursor=pointer]:
           - /url: /login
-        - link "How It Works" [ref=e80] [cursor=pointer]:
+  - main [ref=e26]:
+    - generic [ref=e28]:
+      - generic [ref=e29]:
+        - heading "Welcome Back" [level=1] [ref=e30]
+        - paragraph [ref=e31]: Sign in to your account
+      - button "Sign in with Google" [ref=e33] [cursor=pointer]:
+        - img [ref=e34]
+        - text: Sign in with Google
+      - generic [ref=e41]: or continue with email
+      - generic [ref=e43]:
+        - generic [ref=e44]:
+          - generic [ref=e45]: Email
+          - textbox "Enter your email" [ref=e46]
+        - generic [ref=e47]:
+          - generic [ref=e48]: Password
+          - textbox "Enter your password" [ref=e49]
+        - button "Sign In" [ref=e50] [cursor=pointer]
+      - generic [ref=e51]:
+        - heading "Demo Accounts" [level=3] [ref=e52]
+        - generic [ref=e53]:
+          - strong [ref=e54]: "Customer:"
+          - text: priya@example.com / password123
+        - generic [ref=e55]:
+          - strong [ref=e56]: "Artist:"
+          - text: meera@MakeupXpert.com / password123
+        - generic [ref=e57]:
+          - strong [ref=e58]: "Admin:"
+          - text: admin@MakeupXpert.com / password123
+      - generic [ref=e59]:
+        - paragraph [ref=e60]:
+          - text: Don't have an account?
+          - link "Create new account" [ref=e61] [cursor=pointer]:
+            - /url: /register
+        - paragraph [ref=e62]:
+          - link "← Back to Home" [ref=e63] [cursor=pointer]:
+            - /url: /
+  - contentinfo [ref=e64]:
+    - generic [ref=e66]:
+      - heading "READY TO SHINE?" [level=2] [ref=e67]:
+        - generic [ref=e68]: READY TO
+        - generic [ref=e69]: SHINE?
+      - paragraph [ref=e70]: Whether you're a bride-to-be or a makeup artist looking to grow your career
+      - generic [ref=e71]:
+        - link "Find an Artist" [ref=e72] [cursor=pointer]:
+          - /url: /artists
+        - link "Join as Artist — It's Free" [ref=e73] [cursor=pointer]:
+          - /url: /register/artist
+    - generic [ref=e76]:
+      - generic [ref=e77]:
+        - generic [ref=e78]:
+          - generic [ref=e79]: MAKEUP
+          - generic [ref=e80]: XPERT
+        - paragraph [ref=e81]: Bangalore's premier platform for discovering exceptional makeup artists.
+        - generic [ref=e82]:
+          - link "Instagram" [ref=e83] [cursor=pointer]:
+            - /url: https://instagram.com
+            - img [ref=e84]
+          - link "Facebook" [ref=e86] [cursor=pointer]:
+            - /url: https://facebook.com
+            - img [ref=e87]
+          - link "YouTube" [ref=e89] [cursor=pointer]:
+            - /url: https://youtube.com
+            - img [ref=e90]
+      - generic [ref=e92]:
+        - heading "Quick Links" [level=4] [ref=e93]
+        - link "Find Artists" [ref=e94] [cursor=pointer]:
+          - /url: /artists
+        - link "About Us" [ref=e95] [cursor=pointer]:
           - /url: /about
-      - generic [ref=e81]:
-        - heading "Services" [level=4] [ref=e82]
-        - link "Bridal Makeup" [ref=e83] [cursor=pointer]:
-          - /url: /artists?service=Bridal+Makeup
-        - link "Party Makeup" [ref=e84] [cursor=pointer]:
-          - /url: /artists?service=Party+Makeup
-        - link "HD Makeup" [ref=e85] [cursor=pointer]:
-          - /url: /artists?service=HD+Makeup
-        - link "Hair Styling" [ref=e86] [cursor=pointer]:
-          - /url: /artists?service=Hair+Styling
-        - link "Mehndi" [ref=e87] [cursor=pointer]:
-          - /url: /artists?service=Mehndi
-      - generic [ref=e88]:
-        - heading "Popular Areas" [level=4] [ref=e89]
-        - link "Koramangala" [ref=e90] [cursor=pointer]:
-          - /url: /artists?location=Koramangala
-        - link "Indiranagar" [ref=e91] [cursor=pointer]:
-          - /url: /artists?location=Indiranagar
-        - link "Whitefield" [ref=e92] [cursor=pointer]:
-          - /url: /artists?location=Whitefield
-        - link "HSR Layout" [ref=e93] [cursor=pointer]:
-          - /url: /artists?location=HSR+Layout
-        - link "JP Nagar" [ref=e94] [cursor=pointer]:
-          - /url: /artists?location=JP+Nagar
-    - generic [ref=e96]:
-      - paragraph [ref=e97]: © 2025 Makeup K Xperts. All rights reserved.
-      - generic [ref=e98]:
-        - link "Contact Us" [ref=e99] [cursor=pointer]:
+        - link "Contact" [ref=e96] [cursor=pointer]:
           - /url: /contact
-        - link "About" [ref=e100] [cursor=pointer]:
+        - link "Gallery" [ref=e97] [cursor=pointer]:
+          - /url: /gallery
+      - generic [ref=e98]:
+        - heading "For Artists" [level=4] [ref=e99]
+        - link "Register Free" [ref=e100] [cursor=pointer]:
+          - /url: /register/artist
+        - link "Artist Login" [ref=e101] [cursor=pointer]:
+          - /url: /login
+        - link "How It Works" [ref=e102] [cursor=pointer]:
           - /url: /about
-  - status [ref=e101]:
-    - generic [ref=e102]:
-      - img [ref=e104]
-      - generic [ref=e106]:
+      - generic [ref=e103]:
+        - heading "Services" [level=4] [ref=e104]
+        - link "Bridal Makeup" [ref=e105] [cursor=pointer]:
+          - /url: /artists?service=Bridal+Makeup
+        - link "Party Makeup" [ref=e106] [cursor=pointer]:
+          - /url: /artists?service=Party+Makeup
+        - link "HD Makeup" [ref=e107] [cursor=pointer]:
+          - /url: /artists?service=HD+Makeup
+        - link "Hair Styling" [ref=e108] [cursor=pointer]:
+          - /url: /artists?service=Hair+Styling
+        - link "Mehndi" [ref=e109] [cursor=pointer]:
+          - /url: /artists?service=Mehndi
+      - generic [ref=e110]:
+        - heading "Popular Areas" [level=4] [ref=e111]
+        - link "Koramangala" [ref=e112] [cursor=pointer]:
+          - /url: /artists?location=Koramangala
+        - link "Indiranagar" [ref=e113] [cursor=pointer]:
+          - /url: /artists?location=Indiranagar
+        - link "Whitefield" [ref=e114] [cursor=pointer]:
+          - /url: /artists?location=Whitefield
+        - link "HSR Layout" [ref=e115] [cursor=pointer]:
+          - /url: /artists?location=HSR+Layout
+        - link "JP Nagar" [ref=e116] [cursor=pointer]:
+          - /url: /artists?location=JP+Nagar
+    - generic [ref=e118]:
+      - paragraph [ref=e119]: © 2026 Makeup Xpert. All rights reserved.
+      - generic [ref=e120]:
+        - link "Contact Us" [ref=e121] [cursor=pointer]:
+          - /url: /contact
+        - link "About" [ref=e122] [cursor=pointer]:
+          - /url: /about
+  - status [ref=e123]:
+    - generic [ref=e124]:
+      - img [ref=e126]
+      - generic [ref=e128]:
         - text: Static route
-        - button "Hide static indicator" [ref=e107] [cursor=pointer]:
-          - img [ref=e108]
-  - alert [ref=e111]
+        - button "Hide static indicator" [ref=e129] [cursor=pointer]:
+          - img [ref=e130]
+  - alert [ref=e133]
 ```

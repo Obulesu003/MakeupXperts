@@ -1,8 +1,8 @@
-import { NextRequest, NextResponse } from 'next/server';
-import { getServerSession } from 'next-auth';
-import { authOptions } from '@/lib/auth';
-import { generateReferralCode, applyReferralCode } from '@/lib/promoCodes';
-import prisma from '@/lib/prisma';
+import { NextRequest, NextResponse } from "next/server";
+import { getServerSession } from "next-auth";
+import { authOptions } from "@/lib/auth";
+import { generateReferralCode, applyReferralCode } from "@/lib/promoCodes";
+import prisma from "@/lib/prisma";
 
 // GET /api/customer/referrals - Get referral code and stats
 export async function GET(request: NextRequest) {
@@ -10,10 +10,7 @@ export async function GET(request: NextRequest) {
     const session = await getServerSession(authOptions);
 
     if (!session || !session.user) {
-      return NextResponse.json(
-        { error: 'Unauthorized' },
-        { status: 401 }
-      );
+      return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
     }
 
     const userId = session.user.id;
@@ -39,7 +36,7 @@ export async function GET(request: NextRequest) {
         name: true,
         createdAt: true,
       },
-      orderBy: { createdAt: 'desc' },
+      orderBy: { createdAt: "desc" },
       take: 10,
     });
 
@@ -49,15 +46,15 @@ export async function GET(request: NextRequest) {
       referralCount: user?.referralCount || 0,
       totalPointsEarned: (user?.referralCount || 0) * 50, // Estimate
       referredUsers: referredUsers.map((u) => ({
-        name: u.name || 'Anonymous',
+        name: u.name || "Anonymous",
         joinedAt: u.createdAt.toISOString(),
       })),
     });
   } catch (error) {
-    console.error('Error fetching referrals:', error);
+    console.error("Error fetching referrals:", error);
     return NextResponse.json(
-      { error: 'Internal server error' },
-      { status: 500 }
+      { error: "Internal server error" },
+      { status: 500 },
     );
   }
 }
@@ -68,10 +65,7 @@ export async function POST(request: NextRequest) {
     const session = await getServerSession(authOptions);
 
     if (!session || !session.user) {
-      return NextResponse.json(
-        { error: 'Unauthorized' },
-        { status: 401 }
-      );
+      return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
     }
 
     const body = await request.json();
@@ -79,18 +73,18 @@ export async function POST(request: NextRequest) {
 
     if (!referralCode) {
       return NextResponse.json(
-        { error: 'Referral code is required' },
-        { status: 400 }
+        { error: "Referral code is required" },
+        { status: 400 },
       );
     }
 
-    const result = await applyReferralCode(session.user.id, referralCode.toUpperCase());
+    const result = await applyReferralCode(
+      session.user.id,
+      referralCode.toUpperCase(),
+    );
 
     if (!result.success) {
-      return NextResponse.json(
-        { error: result.message },
-        { status: 400 }
-      );
+      return NextResponse.json({ error: result.message }, { status: 400 });
     }
 
     return NextResponse.json({
@@ -99,10 +93,10 @@ export async function POST(request: NextRequest) {
       reward: result.reward,
     });
   } catch (error) {
-    console.error('Error applying referral code:', error);
+    console.error("Error applying referral code:", error);
     return NextResponse.json(
-      { error: 'Internal server error' },
-      { status: 500 }
+      { error: "Internal server error" },
+      { status: 500 },
     );
   }
 }

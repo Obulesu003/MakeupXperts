@@ -1,0 +1,28 @@
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: 24px;
+}
+
+.empty {
+  text-align: center;
+  padding: 60px 20px;
+  background: rgba(255, 255, 255, 0.03);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 12px;
+  color: rgba(255, 255, 255, 0.6);
+}
+
+.emptyIcon {
+  margin-bottom: 20px;
+  opacity: 0.4;
+}
+
+.empty h3 {
+  margin-bottom: 8px;
+  font-size: 1.25rem;
+  color: #fff;
+  font-weight: 600;
+}

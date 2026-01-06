@@ -1,11 +1,14 @@
-'use client';
+"use client";
 
 type LoadingSpinnerProps = {
-  size?: 'sm' | 'md' | 'lg';
-  color?: 'primary' | 'white' | 'gold';
+  size?: "sm" | "md" | "lg";
+  color?: "primary" | "white" | "gold";
 };
 
-export default function LoadingSpinner({ size = 'md', color = 'primary' }: LoadingSpinnerProps) {
+export default function LoadingSpinner({
+  size = "md",
+  color = "primary",
+}: LoadingSpinnerProps) {
   return (
     <div className={`spinner spinner-${size} spinner-${color}`}>
       <div className="spinner-circle" />

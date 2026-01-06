@@ -1,0 +1,308 @@
+/* =========================================
+   ARTIST PROFILE COMPLETION STYLES
+   (Cloned from Registration for Consistency)
+   ========================================= */
+
+.page,
+.container {
+  min-height: 100vh;
+  background: var(--color-black);
+  background-image:
+    radial-gradient(
+      circle at 10% 20%,
+      rgba(27, 107, 77, 0.2) 0%,
+      transparent 40%
+    ),
+    radial-gradient(
+      circle at 90% 80%,
+      rgba(201, 169, 98, 0.15) 0%,
+      transparent 40%
+    );
+  padding: 40px 20px;
+  position: relative;
+}
+
+/* Background Glow */
+.backgroundGlow {
+  position: fixed;
+  top: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 0;
+}
+
+.content {
+  max-width: 900px;
+  width: 100%;
+  margin: 0 auto;
+  position: relative;
+  z-index: 1;
+}
+
+.header {
+  text-align: center;
+  margin-bottom: var(--space-8);
+}
+
+.title {
+  font-family: var(--font-accent);
+  font-size: clamp(2rem, 5vw, 3.5rem);
+  color: var(--color-gold);
+  margin-bottom: var(--space-2);
+  background: var(--gradient-gold);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+/* Progress Bar */
+.progress {
+  display: flex;
+  justify-content: space-between;
+  margin-bottom: var(--space-10);
+  position: relative;
+  max-width: 600px;
+  margin: 0 auto 40px;
+}
+
+.progress::before {
+  content: "";
+  position: absolute;
+  top: 25px;
+  left: 40px;
+  right: 40px;
+  height: 2px;
+  background: rgba(255, 255, 255, 0.1);
+  z-index: 0;
+}
+
+.progressStep {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-2);
+  position: relative;
+  z-index: 1;
+}
+
+.progressNumber {
+  width: 50px;
+  height: 50px;
+  border-radius: 50%;
+  background: var(--color-black);
+  border: 2px solid rgba(255, 255, 255, 0.1);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 700;
+  font-size: 1.1rem;
+  transition: all 0.4s ease;
+  color: var(--color-white-muted);
+}
+
+.progressStep.active .progressNumber {
+  border-color: var(--color-gold);
+  background: var(--color-gold);
+  color: var(--color-black);
+  transform: scale(1.1);
+  box-shadow: 0 0 20px rgba(201, 169, 98, 0.3);
+}
+
+.progressStep.completed .progressNumber {
+  background: var(--color-primary, #1b6b4d);
+  border-color: var(--color-primary, #1b6b4d);
+  color: white;
+}
+
+.progressLabel {
+  font-size: 0.8rem;
+  color: var(--color-white-subtle);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  font-weight: 500;
+  margin-top: 8px;
+}
+
+.progressStep.active .progressLabel {
+  color: var(--color-gold);
+}
+
+/* Form Container */
+.form {
+  background: rgba(255, 255, 255, 0.03);
+  backdrop-filter: blur(20px);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  padding: 40px;
+  border-radius: 20px;
+  box-shadow: 0 20px 40px rgba(0, 0, 0, 0.2);
+}
+
+.stepContent {
+  animation: fadeUp 0.5s ease-out;
+}
+
+/* Form Controls */
+.formGroup {
+  margin-bottom: 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.formGroup label {
+  font-size: 0.9rem;
+  font-weight: 500;
+  color: var(--color-white-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+.formGroup input,
+.formGroup select,
+.formGroup textarea {
+  width: 100%;
+  padding: 14px 16px;
+  background: rgba(0, 0, 0, 0.2);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  color: var(--color-white);
+  font-size: 1rem;
+  border-radius: 8px;
+  transition: all 0.3s ease;
+}
+
+.formGroup input:focus,
+.formGroup select:focus,
+.formGroup textarea:focus {
+  outline: none;
+  border-color: var(--color-gold);
+  background: rgba(0, 0, 0, 0.4);
+  box-shadow: 0 0 0 4px rgba(201, 169, 98, 0.1);
+}
+
+.formGroup select option {
+  background: #000;
+  color: white;
+}
+
+/* Occasion Grid (Expertise) */
+.occasionGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+  gap: 12px;
+}
+
+.occasionCard {
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  padding: 12px;
+  border-radius: 8px;
+  color: var(--color-white-muted);
+  cursor: pointer;
+  transition: all 0.2s;
+  font-size: 0.9rem;
+}
+
+.occasionCard:hover {
+  background: rgba(255, 255, 255, 0.1);
+}
+
+.occasionCard.selected {
+  background: rgba(201, 169, 98, 0.2);
+  border-color: var(--color-gold);
+  color: var(--color-gold);
+}
+
+/* Buttons */
+.actionButtons {
+  display: flex;
+  gap: 16px;
+  margin-top: 30px;
+}
+
+.primaryBtn,
+.submitBtn {
+  background: linear-gradient(135deg, var(--color-gold), #b8943d);
+  color: black;
+  font-weight: bold;
+  padding: 14px 28px;
+  border-radius: 8px;
+  border: none;
+  cursor: pointer;
+  transition: all 0.3s;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  flex: 1;
+}
+
+.primaryBtn:hover,
+.submitBtn:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 20px rgba(201, 169, 98, 0.3);
+}
+
+.secondaryBtn {
+  background: transparent;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  color: white;
+  padding: 14px 28px;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: all 0.3s;
+}
+
+.secondaryBtn:hover {
+  border-color: white;
+  background: rgba(255, 255, 255, 0.05);
+}
+
+/* Phone Input Specifics */
+.phoneInput {
+  display: flex;
+  background: rgba(0, 0, 0, 0.2);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 8px;
+  overflow: hidden;
+}
+
+.phoneInput .countryCode {
+  padding: 14px 16px;
+  background: rgba(255, 255, 255, 0.05);
+  border-right: 1px solid rgba(255, 255, 255, 0.1);
+  color: var(--color-gold);
+}
+
+.phoneInput input {
+  border: none;
+  background: transparent;
+  flex: 1;
+}
+
+.phoneInput input:focus {
+  box-shadow: none;
+}
+
+/* Animations */
+@keyframes fadeUp {
+  from {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@media (max-width: 640px) {
+  .progressLabel {
+    display: none;
+  }
+  .form {
+    padding: 24px;
+  }
+  .title {
+    font-size: 2rem;
+  }
+}

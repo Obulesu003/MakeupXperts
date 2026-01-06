@@ -1,34 +1,101 @@
-import { NextResponse } from 'next/server';
+import { NextResponse } from "next/server";
 
 interface RateLimitStore {
   [key: string]: { count: number; lastReset: number };
 }
 
 const rateLimitStore: RateLimitStore = {};
-const WINDOW_MS = 60 * 1000; // 1 minute
-const MAX_REQUESTS = 10; // 10 requests per minute
 
-export function rateLimit(ip: string) {
-  const currentTime = Date.now();
-  
-  if (!rateLimitStore[ip]) {
-    rateLimitStore[ip] = { count: 1, lastReset: currentTime };
-    return true;
+// Default: 10 requests per minute
+const DEFAULT_WINDOW_MS = 60 * 1000;
+const DEFAULT_MAX_REQUESTS = 10;
+
+// Endpoint-specific limits
+const ENDPOINT_LIMITS: Record<
+  string,
+  { windowMs: number; maxRequests: number }
+> = {
+  otp: { windowMs: 60 * 1000, maxRequests: 3 }, // 3 OTPs per minute
+  login: { windowMs: 60 * 1000, maxRequests: 5 }, // 5 login attempts per minute
+  register: { windowMs: 60 * 1000, maxRequests: 3 }, // 3 registrations per minute
+  upload: { windowMs: 60 * 1000, maxRequests: 10 }, // 10 uploads per minute
+};
+
+// Helper to get client IP from request
+export function getClientIp(request: Request): string {
+  const forwarded = request.headers.get("x-forwarded-for");
+  const ip = forwarded ? forwarded.split(",")[0].trim() : "unknown";
+  return ip;
+}
+
+// Helper to create rate limit error response
+export function rateLimitResponse(retryAfter: number = 60) {
+  return NextResponse.json(
+    { error: "Too many requests. Please try again later." },
+    {
+      status: 429,
+      headers: { "Retry-After": retryAfter.toString() },
+    },
+  );
+}
+
+// Memory Store for fallback
+const memoryStore: RateLimitStore = {};
+
+export async function rateLimit(ip: string, endpoint?: string) {
+  const limits =
+    endpoint && ENDPOINT_LIMITS[endpoint]
+      ? ENDPOINT_LIMITS[endpoint]
+      : { windowMs: DEFAULT_WINDOW_MS, maxRequests: DEFAULT_MAX_REQUESTS };
+
+  const key = `rate_limit:${endpoint ? `${ip}:${endpoint}` : ip}`;
+
+  // Try Redis
+  try {
+    const { redis } = await import("@/lib/redis");
+    if (redis) {
+      const requests = await redis.incr(key);
+      if (requests === 1) {
+        await redis.expire(key, Math.ceil(limits.windowMs / 1000));
+      }
+
+      if (requests > limits.maxRequests) {
+        const ttl = await redis.ttl(key);
+        return { allowed: false, remaining: 0, retryAfter: ttl };
+      }
+
+      return { allowed: true, remaining: limits.maxRequests - requests };
+    }
+  } catch (error) {
+    console.warn("Redis Rate Limit Failed, falling back to memory:", error);
   }
 
-  const record = rateLimitStore[ip];
+  // Memory Fallback
+  const currentTime = Date.now();
+  // Strip prefix for memory key logic or keep it simple
+  const memKey = key;
 
-  if (currentTime - record.lastReset > WINDOW_MS) {
+  if (!memoryStore[memKey]) {
+    memoryStore[memKey] = { count: 1, lastReset: currentTime };
+    return { allowed: true, remaining: limits.maxRequests - 1 };
+  }
+
+  const record = memoryStore[memKey];
+
+  if (currentTime - record.lastReset > limits.windowMs) {
     // Reset window
     record.count = 1;
     record.lastReset = currentTime;
-    return true;
+    return { allowed: true, remaining: limits.maxRequests - 1 };
   }
 
-  if (record.count >= MAX_REQUESTS) {
-    return false;
+  if (record.count >= limits.maxRequests) {
+    const retryAfter = Math.ceil(
+      (limits.windowMs - (currentTime - record.lastReset)) / 1000,
+    );
+    return { allowed: false, remaining: 0, retryAfter };
   }
 
   record.count++;
-  return true;
+  return { allowed: true, remaining: limits.maxRequests - record.count };
 }

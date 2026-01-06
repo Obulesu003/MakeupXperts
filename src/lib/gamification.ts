@@ -1,7 +1,7 @@
 // Gamification System - Achievements & Leaderboards
 
-import { prisma } from '@/lib/prisma';
-import { awardLoyaltyPoints } from './analytics';
+import { prisma } from "@/lib/prisma";
+import { awardLoyaltyPoints } from "./analytics";
 
 // ============================================
 // PREDEFINED ACHIEVEMENTS
@@ -122,7 +122,7 @@ export async function initializeAchievements() {
     }
     return { success: true, count: ACHIEVEMENTS.length };
   } catch (error) {
-    console.error('Error initializing achievements:', error);
+    console.error("Error initializing achievements:", error);
     return { success: false, error };
   }
 }
@@ -143,7 +143,7 @@ export async function checkAchievements(userId: string) {
       },
     });
 
-    if (!user) return { success: false, error: 'User not found' };
+    if (!user) return { success: false, error: "User not found" };
 
     // Get referral count
     const referralCount = await prisma.user.count({
@@ -161,7 +161,7 @@ export async function checkAchievements(userId: string) {
     });
 
     const unlockedAchievementIds = new Set(
-      userAchievements.map((ua) => ua.achievementId)
+      userAchievements.map((ua) => ua.achievementId),
     );
 
     const newlyUnlocked = [];
@@ -174,16 +174,16 @@ export async function checkAchievements(userId: string) {
 
       // Get current value based on criteria type
       switch (achievement.criteriaType) {
-        case 'BOOKINGS':
+        case "BOOKINGS":
           currentValue = user.totalBookings;
           break;
-        case 'SPENDING':
+        case "SPENDING":
           currentValue = user.totalSpent;
           break;
-        case 'REVIEWS':
+        case "REVIEWS":
           currentValue = user.totalReviews;
           break;
-        case 'REFERRALS':
+        case "REFERRALS":
           currentValue = referralCount;
           break;
       }
@@ -205,19 +205,19 @@ export async function checkAchievements(userId: string) {
           userId,
           achievement.pointsReward,
           `Achievement unlocked: ${achievement.name}`,
-          'ACHIEVEMENT'
+          "ACHIEVEMENT",
         );
 
         // Award discount if applicable
         if (achievement.discountReward) {
-          const { generateDiscountCode } = await import('./loyalty');
+          const { generateDiscountCode } = await import("./loyalty");
           const discountCode = generateDiscountCode();
 
           await prisma.customerDiscount.create({
             data: {
               userId,
               code: discountCode,
-              discountType: 'PERCENTAGE',
+              discountType: "PERCENTAGE",
               discountValue: achievement.discountReward,
               reason: `Achievement: ${achievement.name}`,
               validFrom: new Date(),
@@ -237,7 +237,7 @@ export async function checkAchievements(userId: string) {
       totalUnlocked: userAchievements.length + newlyUnlocked.length,
     };
   } catch (error) {
-    console.error('Error checking achievements:', error);
+    console.error("Error checking achievements:", error);
     return { success: false, error };
   }
 }
@@ -251,7 +251,7 @@ export async function getUserAchievements(userId: string) {
     const userAchievements = await prisma.userAchievement.findMany({
       where: { userId },
       include: { achievement: true },
-      orderBy: { unlockedAt: 'desc' },
+      orderBy: { unlockedAt: "desc" },
     });
 
     const allAchievements = await prisma.achievement.findMany({
@@ -268,10 +268,13 @@ export async function getUserAchievements(userId: string) {
       locked,
       totalUnlocked: userAchievements.length,
       totalAchievements: allAchievements.length,
-      completionRate: allAchievements.length > 0 ? (userAchievements.length / allAchievements.length) * 100 : 0,
+      completionRate:
+        allAchievements.length > 0
+          ? (userAchievements.length / allAchievements.length) * 100
+          : 0,
     };
   } catch (error) {
-    console.error('Error getting user achievements:', error);
+    console.error("Error getting user achievements:", error);
     return { success: false, error };
   }
 }
@@ -281,45 +284,45 @@ export async function getUserAchievements(userId: string) {
 // ============================================
 
 export async function updateLeaderboard(
-  category: 'SPENDING' | 'BOOKINGS' | 'REVIEWS' | 'REFERRALS' | 'POINTS',
-  period: 'MONTHLY' | 'YEARLY' | 'ALL_TIME'
+  category: "SPENDING" | "BOOKINGS" | "REVIEWS" | "REFERRALS" | "POINTS",
+  period: "MONTHLY" | "YEARLY" | "ALL_TIME",
 ) {
   try {
     let users: any[] = [];
 
     // Get users based on category
     switch (category) {
-      case 'SPENDING':
+      case "SPENDING":
         users = await prisma.user.findMany({
-          where: { role: 'CUSTOMER' },
+          where: { role: "CUSTOMER" },
           select: { id: true, totalSpent: true },
-          orderBy: { totalSpent: 'desc' },
+          orderBy: { totalSpent: "desc" },
           take: 100,
         });
         break;
 
-      case 'BOOKINGS':
+      case "BOOKINGS":
         users = await prisma.user.findMany({
-          where: { role: 'CUSTOMER' },
+          where: { role: "CUSTOMER" },
           select: { id: true, totalBookings: true },
-          orderBy: { totalBookings: 'desc' },
+          orderBy: { totalBookings: "desc" },
           take: 100,
         });
         break;
 
-      case 'REVIEWS':
+      case "REVIEWS":
         users = await prisma.user.findMany({
-          where: { role: 'CUSTOMER' },
+          where: { role: "CUSTOMER" },
           select: { id: true, totalReviews: true },
-          orderBy: { totalReviews: 'desc' },
+          orderBy: { totalReviews: "desc" },
           take: 100,
         });
         break;
 
-      case 'REFERRALS':
+      case "REFERRALS":
         // Count referrals for each user
         const allUsers = await prisma.user.findMany({
-          where: { role: 'CUSTOMER' },
+          where: { role: "CUSTOMER" },
           select: { id: true, referralCode: true },
         });
 
@@ -329,7 +332,7 @@ export async function updateLeaderboard(
               where: { referredBy: user.referralCode },
             });
             return { id: user.id, referralCount: count };
-          })
+          }),
         );
 
         users = referralCounts
@@ -338,12 +341,12 @@ export async function updateLeaderboard(
           .slice(0, 100);
         break;
 
-      case 'POINTS':
+      case "POINTS":
         // Get total points for each user
         const pointsData = await prisma.loyaltyPoint.groupBy({
-          by: ['userId'],
+          by: ["userId"],
           _sum: { points: true },
-          orderBy: { _sum: { points: 'desc' } },
+          orderBy: { _sum: { points: "desc" } },
           take: 100,
         });
 
@@ -361,19 +364,19 @@ export async function updateLeaderboard(
 
       let score = 0;
       switch (category) {
-        case 'SPENDING':
+        case "SPENDING":
           score = user.totalSpent || 0;
           break;
-        case 'BOOKINGS':
+        case "BOOKINGS":
           score = user.totalBookings || 0;
           break;
-        case 'REVIEWS':
+        case "REVIEWS":
           score = user.totalReviews || 0;
           break;
-        case 'REFERRALS':
+        case "REFERRALS":
           score = user.referralCount || 0;
           break;
-        case 'POINTS':
+        case "POINTS":
           score = user.totalPoints || 0;
           break;
       }
@@ -399,7 +402,7 @@ export async function updateLeaderboard(
 
     return { success: true, updated: users.length };
   } catch (error) {
-    console.error('Error updating leaderboard:', error);
+    console.error("Error updating leaderboard:", error);
     return { success: false, error };
   }
 }
@@ -409,9 +412,9 @@ export async function updateLeaderboard(
 // ============================================
 
 export async function getLeaderboard(
-  category: 'SPENDING' | 'BOOKINGS' | 'REVIEWS' | 'REFERRALS' | 'POINTS',
-  period: 'MONTHLY' | 'YEARLY' | 'ALL_TIME',
-  limit: number = 10
+  category: "SPENDING" | "BOOKINGS" | "REVIEWS" | "REFERRALS" | "POINTS",
+  period: "MONTHLY" | "YEARLY" | "ALL_TIME",
+  limit: number = 10,
 ) {
   try {
     const leaderboard = await prisma.leaderboard.findMany({
@@ -425,7 +428,7 @@ export async function getLeaderboard(
           },
         },
       },
-      orderBy: { rank: 'asc' },
+      orderBy: { rank: "asc" },
       take: limit,
     });
 
@@ -441,7 +444,7 @@ export async function getLeaderboard(
       })),
     };
   } catch (error) {
-    console.error('Error getting leaderboard:', error);
+    console.error("Error getting leaderboard:", error);
     return { success: false, error };
   }
 }
@@ -452,8 +455,8 @@ export async function getLeaderboard(
 
 export async function getUserRank(
   userId: string,
-  category: 'SPENDING' | 'BOOKINGS' | 'REVIEWS' | 'REFERRALS' | 'POINTS',
-  period: 'MONTHLY' | 'YEARLY' | 'ALL_TIME'
+  category: "SPENDING" | "BOOKINGS" | "REVIEWS" | "REFERRALS" | "POINTS",
+  period: "MONTHLY" | "YEARLY" | "ALL_TIME",
 ) {
   try {
     const entry = await prisma.leaderboard.findUnique({
@@ -476,7 +479,7 @@ export async function getUserRank(
       score: entry.score,
     };
   } catch (error) {
-    console.error('Error getting user rank:', error);
+    console.error("Error getting user rank:", error);
     return { success: false, error };
   }
 }
@@ -487,18 +490,14 @@ export async function getUserRank(
 
 export async function updateAllLeaderboards() {
   try {
-    const categories: Array<'SPENDING' | 'BOOKINGS' | 'REVIEWS' | 'REFERRALS' | 'POINTS'> = [
-      'SPENDING',
-      'BOOKINGS',
-      'REVIEWS',
-      'REFERRALS',
-      'POINTS',
-    ];
+    const categories: Array<
+      "SPENDING" | "BOOKINGS" | "REVIEWS" | "REFERRALS" | "POINTS"
+    > = ["SPENDING", "BOOKINGS", "REVIEWS", "REFERRALS", "POINTS"];
 
-    const periods: Array<'MONTHLY' | 'YEARLY' | 'ALL_TIME'> = [
-      'MONTHLY',
-      'YEARLY',
-      'ALL_TIME',
+    const periods: Array<"MONTHLY" | "YEARLY" | "ALL_TIME"> = [
+      "MONTHLY",
+      "YEARLY",
+      "ALL_TIME",
     ];
 
     for (const category of categories) {
@@ -507,9 +506,9 @@ export async function updateAllLeaderboards() {
       }
     }
 
-    return { success: true, message: 'All leaderboards updated' };
+    return { success: true, message: "All leaderboards updated" };
   } catch (error) {
-    console.error('Error updating all leaderboards:', error);
+    console.error("Error updating all leaderboards:", error);
     return { success: false, error };
   }
 }

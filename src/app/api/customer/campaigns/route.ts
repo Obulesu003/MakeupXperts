@@ -1,7 +1,7 @@
-import { NextRequest, NextResponse } from 'next/server';
-import { getServerSession } from 'next-auth';
-import { authOptions } from '@/lib/auth';
-import { getActiveCampaigns } from '@/lib/campaigns';
+import { NextRequest, NextResponse } from "next/server";
+import { getServerSession } from "next-auth";
+import { authOptions } from "@/lib/auth";
+import { getActiveCampaigns } from "@/lib/campaigns";
 
 // GET /api/customer/campaigns
 export async function GET(request: NextRequest) {
@@ -9,10 +9,7 @@ export async function GET(request: NextRequest) {
     const session = await getServerSession(authOptions);
 
     if (!session || !session.user) {
-      return NextResponse.json(
-        { error: 'Unauthorized' },
-        { status: 401 }
-      );
+      return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
     }
 
     const userId = session.user.id;
@@ -21,8 +18,8 @@ export async function GET(request: NextRequest) {
 
     if (!result.success) {
       return NextResponse.json(
-        { error: result.error || 'Failed to fetch campaigns' },
-        { status: 500 }
+        { error: result.error || "Failed to fetch campaigns" },
+        { status: 500 },
       );
     }
 
@@ -31,10 +28,10 @@ export async function GET(request: NextRequest) {
       campaigns: result.campaigns,
     });
   } catch (error) {
-    console.error('Error in campaigns API:', error);
+    console.error("Error in campaigns API:", error);
     return NextResponse.json(
-      { error: 'Internal server error' },
-      { status: 500 }
+      { error: "Internal server error" },
+      { status: 500 },
     );
   }
 }

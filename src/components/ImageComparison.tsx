@@ -1,8 +1,8 @@
-'use client';
+"use client";
 
-import { useState, useRef, useEffect } from 'react';
-import Image from 'next/image';
-import styles from './ImageComparison.module.css';
+import { useState, useRef, useEffect } from "react";
+import Image from "next/image";
+import styles from "./ImageComparison.module.css";
 
 interface ImageComparisonProps {
   beforeImage: string;
@@ -14,8 +14,8 @@ interface ImageComparisonProps {
 export default function ImageComparison({
   beforeImage,
   afterImage,
-  beforeLabel = 'Before',
-  afterLabel = 'After'
+  beforeLabel = "Before",
+  afterLabel = "After",
 }: ImageComparisonProps) {
   const [sliderPosition, setSliderPosition] = useState(50);
   const [isDragging, setIsDragging] = useState(false);
@@ -23,11 +23,11 @@ export default function ImageComparison({
 
   const handleMove = (clientX: number) => {
     if (!containerRef.current) return;
-    
+
     const rect = containerRef.current.getBoundingClientRect();
     const x = clientX - rect.left;
     const percentage = (x / rect.width) * 100;
-    
+
     setSliderPosition(Math.min(Math.max(percentage, 0), 100));
   };
 
@@ -45,16 +45,16 @@ export default function ImageComparison({
   };
 
   useEffect(() => {
-    document.addEventListener('mousemove', handleMouseMove);
-    document.addEventListener('mouseup', handleMouseUp);
-    document.addEventListener('touchmove', handleTouchMove);
-    document.addEventListener('touchend', handleMouseUp);
+    document.addEventListener("mousemove", handleMouseMove);
+    document.addEventListener("mouseup", handleMouseUp);
+    document.addEventListener("touchmove", handleTouchMove);
+    document.addEventListener("touchend", handleMouseUp);
 
     return () => {
-      document.removeEventListener('mousemove', handleMouseMove);
-      document.removeEventListener('mouseup', handleMouseUp);
-      document.removeEventListener('touchmove', handleTouchMove);
-      document.removeEventListener('touchend', handleMouseUp);
+      document.removeEventListener("mousemove", handleMouseMove);
+      document.removeEventListener("mouseup", handleMouseUp);
+      document.removeEventListener("touchmove", handleTouchMove);
+      document.removeEventListener("touchend", handleMouseUp);
     };
   }, [isDragging]);
 
@@ -67,28 +67,30 @@ export default function ImageComparison({
           alt={beforeLabel}
           fill
           priority
-          style={{ objectFit: 'cover' }}
+          style={{ objectFit: "cover" }}
         />
         <div className={styles.label}>{beforeLabel}</div>
       </div>
 
       {/* After Image (Clipped) */}
-      <div 
+      <div
         className={styles.imageWrapper}
-        style={{ clipPath: `polygon(${sliderPosition}% 0, 100% 0, 100% 100%, ${sliderPosition}% 100%)` }}
+        style={{
+          clipPath: `polygon(${sliderPosition}% 0, 100% 0, 100% 100%, ${sliderPosition}% 100%)`,
+        }}
       >
         <Image
           src={afterImage}
           alt={afterLabel}
           fill
           priority
-          style={{ objectFit: 'cover' }}
+          style={{ objectFit: "cover" }}
         />
         <div className={styles.label}>{afterLabel}</div>
       </div>
 
       {/* Slider */}
-      <div 
+      <div
         className={styles.slider}
         style={{ left: `${sliderPosition}%` }}
         onMouseDown={handleMouseDown}
@@ -97,8 +99,8 @@ export default function ImageComparison({
         <div className={styles.sliderLine} />
         <div className={styles.sliderHandle}>
           <svg viewBox="0 0 24 24" width="24" height="24" fill="currentColor">
-            <path d="M15.41 7.41L14 6l-6 6 6 6 1.41-1.41L10.83 12z"/>
-            <path d="M8.59 16.59L10 18l6-6-6-6-1.41 1.41L13.17 12z"/>
+            <path d="M15.41 7.41L14 6l-6 6 6 6 1.41-1.41L10.83 12z" />
+            <path d="M8.59 16.59L10 18l6-6-6-6-1.41 1.41L13.17 12z" />
           </svg>
         </div>
       </div>

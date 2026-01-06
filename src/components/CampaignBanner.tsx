@@ -1,7 +1,7 @@
-'use client';
+"use client";
 
-import { useState, useEffect } from 'react';
-import styles from './CampaignBanner.module.css';
+import { useState, useEffect } from "react";
+import styles from "./CampaignBanner.module.css";
 
 interface Campaign {
   id: string;
@@ -17,23 +17,23 @@ interface Campaign {
 }
 
 const CAMPAIGN_GRADIENTS: Record<string, string> = {
-  DIWALI: 'linear-gradient(135deg, #ff6a00, #ee0979)',
-  WEDDING_SEASON: 'linear-gradient(135deg, #f093fb, #f5576c)',
-  VALENTINE: 'linear-gradient(135deg, #ff416c, #ff4b2b)',
-  NEW_YEAR: 'linear-gradient(135deg, #667eea, #764ba2)',
-  HOLI: 'linear-gradient(135deg, #11998e, #38ef7d)',
-  CHRISTMAS: 'linear-gradient(135deg, #1a472a, #c41e3a)',
-  DEFAULT: 'linear-gradient(135deg, #e91e63, #9c27b0)',
+  DIWALI: "linear-gradient(135deg, #ff6a00, #ee0979)",
+  WEDDING_SEASON: "linear-gradient(135deg, #f093fb, #f5576c)",
+  VALENTINE: "linear-gradient(135deg, #ff416c, #ff4b2b)",
+  NEW_YEAR: "linear-gradient(135deg, #667eea, #764ba2)",
+  HOLI: "linear-gradient(135deg, #11998e, #38ef7d)",
+  CHRISTMAS: "linear-gradient(135deg, #1a472a, #c41e3a)",
+  DEFAULT: "linear-gradient(135deg, #e91e63, #9c27b0)",
 };
 
 const CAMPAIGN_ICONS: Record<string, string> = {
-  DIWALI: '🪔',
-  WEDDING_SEASON: '💒',
-  VALENTINE: '💝',
-  NEW_YEAR: '🎆',
-  HOLI: '🎨',
-  CHRISTMAS: '🎄',
-  DEFAULT: '🎉',
+  DIWALI: "🪔",
+  WEDDING_SEASON: "💒",
+  VALENTINE: "💝",
+  NEW_YEAR: "🎆",
+  HOLI: "🎨",
+  CHRISTMAS: "🎄",
+  DEFAULT: "🎉",
 };
 
 export default function CampaignBanner() {
@@ -57,20 +57,20 @@ export default function CampaignBanner() {
 
   const fetchCampaigns = async () => {
     try {
-      const res = await fetch('/api/customer/campaigns');
+      const res = await fetch("/api/customer/campaigns");
       const data = await res.json();
       if (data.success && data.campaigns?.length > 0) {
         setCampaigns(data.campaigns);
       }
     } catch (error) {
-      console.error('Error fetching campaigns:', error);
+      console.error("Error fetching campaigns:", error);
     } finally {
       setLoading(false);
     }
   };
 
   const formatDiscount = (campaign: Campaign) => {
-    if (campaign.discountType === 'PERCENTAGE') {
+    if (campaign.discountType === "PERCENTAGE") {
       return `${campaign.discountValue}% OFF`;
     }
     return `₹${campaign.discountValue} OFF`;
@@ -118,7 +118,7 @@ export default function CampaignBanner() {
         <div className={styles.info}>
           <h3 className={styles.title}>{campaign.name}</h3>
           <p className={styles.description}>{campaign.description}</p>
-          
+
           <div className={styles.details}>
             <span className={styles.discount}>{formatDiscount(campaign)}</span>
             {campaign.minBookingValue && (
@@ -132,9 +132,7 @@ export default function CampaignBanner() {
           </div>
         </div>
 
-        <button className={styles.ctaButton}>
-          Book Now →
-        </button>
+        <button className={styles.ctaButton}>Book Now →</button>
       </div>
 
       {campaigns.length > 1 && (
@@ -142,7 +140,7 @@ export default function CampaignBanner() {
           {campaigns.map((_, index) => (
             <button
               key={index}
-              className={`${styles.indicator} ${index === currentIndex ? styles.active : ''}`}
+              className={`${styles.indicator} ${index === currentIndex ? styles.active : ""}`}
               onClick={() => setCurrentIndex(index)}
             />
           ))}

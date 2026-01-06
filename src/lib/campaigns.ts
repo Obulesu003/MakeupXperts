@@ -1,6 +1,6 @@
 // Seasonal Campaigns Automation System
 
-import { prisma } from '@/lib/prisma';
+import { prisma } from "@/lib/prisma";
 
 // ============================================
 // PREDEFINED SEASONAL CAMPAIGNS
@@ -20,7 +20,8 @@ export const SEASONAL_CAMPAIGNS = [
     // Dates will be set dynamically based on current year
     autoActivate: true,
     emailTemplate: "diwali_special",
-    smsTemplate: "Celebrate Diwali with 20% OFF on party & bridal makeup! Book now.",
+    smsTemplate:
+      "Celebrate Diwali with 20% OFF on party & bridal makeup! Book now.",
   },
   {
     name: "Wedding Season Bonanza",
@@ -98,7 +99,10 @@ export const SEASONAL_CAMPAIGNS = [
 // CAMPAIGN DATE CALCULATOR
 // ============================================
 
-function getCampaignDates(occasion: string, year: number): { startDate: Date; endDate: Date } {
+function getCampaignDates(
+  occasion: string,
+  year: number,
+): { startDate: Date; endDate: Date } {
   const dates: Record<string, { start: string; end: string }> = {
     DIWALI: { start: "10-20", end: "11-05" }, // Oct 20 - Nov 5
     WEDDING_SEASON: { start: "11-01", end: "02-28" }, // Nov 1 - Feb 28
@@ -120,7 +124,7 @@ function getCampaignDates(occasion: string, year: number): { startDate: Date; en
   const [startMonth, startDay] = dateRange.start.split("-").map(Number);
   const [endMonth, endDay] = dateRange.end.split("-").map(Number);
 
-  let startYear = year;
+  const startYear = year;
   let endYear = year;
 
   // Handle year transition (e.g., Dec to Jan)
@@ -143,17 +147,24 @@ export async function initializeSeasonalCampaigns() {
     const currentYear = new Date().getFullYear();
 
     for (const campaign of SEASONAL_CAMPAIGNS) {
-      const { startDate, endDate } = getCampaignDates(campaign.occasion, currentYear);
+      const { startDate, endDate } = getCampaignDates(
+        campaign.occasion,
+        currentYear,
+      );
 
       await prisma.seasonalCampaign.upsert({
         where: { id: `${campaign.occasion}_${currentYear}` },
         update: {
           ...campaign,
+          targetTiers: JSON.stringify(campaign.targetTiers),
+          targetServices: JSON.stringify(campaign.targetServices),
           startDate,
           endDate,
         },
         create: {
           ...campaign,
+          targetTiers: JSON.stringify(campaign.targetTiers),
+          targetServices: JSON.stringify(campaign.targetServices),
           startDate,
           endDate,
           isActive: false, // Will be activated automatically
@@ -163,7 +174,7 @@ export async function initializeSeasonalCampaigns() {
 
     return { success: true, count: SEASONAL_CAMPAIGNS.length };
   } catch (error) {
-    console.error('Error initializing seasonal campaigns:', error);
+    console.error("Error initializing seasonal campaigns:", error);
     return { success: false, error };
   }
 }
@@ -200,7 +211,10 @@ export async function checkAndActivateCampaigns() {
     // Get newly activated campaigns for notifications
     const newlyActivated = await prisma.seasonalCampaign.findMany({
       where: {
-        startDate: { gte: today, lt: new Date(today.getTime() + 24 * 60 * 60 * 1000) },
+        startDate: {
+          gte: today,
+          lt: new Date(today.getTime() + 24 * 60 * 60 * 1000),
+        },
         isActive: true,
       },
     });
@@ -217,7 +231,7 @@ export async function checkAndActivateCampaigns() {
       notified: newlyActivated.length,
     };
   } catch (error) {
-    console.error('Error checking and activating campaigns:', error);
+    console.error("Error checking and activating campaigns:", error);
     return { success: false, error };
   }
 }
@@ -236,7 +250,7 @@ export async function getActiveCampaigns(userId?: string) {
         startDate: { lte: now },
         endDate: { gte: now },
       },
-      orderBy: { startDate: 'asc' },
+      orderBy: { startDate: "asc" },
     });
 
     // If userId provided, check tier eligibility
@@ -247,8 +261,9 @@ export async function getActiveCampaigns(userId?: string) {
       });
 
       const eligibleCampaigns = campaigns.filter((campaign) => {
-        if (campaign.targetTiers.length === 0) return true;
-        return user && campaign.targetTiers.includes(user.customerTier);
+        const tiers = JSON.parse(campaign.targetTiers || "[]");
+        if (tiers.length === 0) return true;
+        return user && tiers.includes(user.customerTier);
       });
 
       return { success: true, campaigns: eligibleCampaigns };
@@ -256,7 +271,7 @@ export async function getActiveCampaigns(userId?: string) {
 
     return { success: true, campaigns };
   } catch (error) {
-    console.error('Error getting active campaigns:', error);
+    console.error("Error getting active campaigns:", error);
     return { success: false, error };
   }
 }
@@ -269,7 +284,7 @@ export async function applyCampaignDiscount(
   userId: string,
   campaignId: string,
   bookingId: string,
-  bookingAmount: number
+  bookingAmount: number,
 ) {
   try {
     const campaign = await prisma.seasonalCampaign.findUnique({
@@ -277,7 +292,7 @@ export async function applyCampaignDiscount(
     });
 
     if (!campaign || !campaign.isActive) {
-      return { success: false, error: 'Campaign not available' };
+      return { success: false, error: "Campaign not available" };
     }
 
     // Check if booking meets minimum value
@@ -289,23 +304,24 @@ export async function applyCampaignDiscount(
     }
 
     // Check tier eligibility
-    if (campaign.targetTiers.length > 0) {
+    const tiers = JSON.parse(campaign.targetTiers || "[]");
+    if (tiers.length > 0) {
       const user = await prisma.user.findUnique({
         where: { id: userId },
         select: { customerTier: true },
       });
 
-      if (!user || !campaign.targetTiers.includes(user.customerTier)) {
+      if (!user || !tiers.includes(user.customerTier)) {
         return {
           success: false,
-          error: `This campaign is only for ${campaign.targetTiers.join(", ")} tiers`,
+          error: `This campaign is only for ${tiers.join(", ")} tiers`,
         };
       }
     }
 
     // Calculate discount
     let discountAmount = 0;
-    if (campaign.discountType === 'PERCENTAGE') {
+    if (campaign.discountType === "PERCENTAGE") {
       discountAmount = (bookingAmount * campaign.discountValue) / 100;
     } else {
       discountAmount = campaign.discountValue;
@@ -327,8 +343,8 @@ export async function applyCampaignDiscount(
       finalAmount: bookingAmount - discountAmount,
     };
   } catch (error) {
-    console.error('Error applying campaign discount:', error);
-    return { success: false, error: 'Error applying discount' };
+    console.error("Error applying campaign discount:", error);
+    return { success: false, error: "Error applying discount" };
   }
 }
 
@@ -343,17 +359,18 @@ export async function notifyCampaignCustomers(campaignId: string) {
     });
 
     if (!campaign) {
-      return { success: false, error: 'Campaign not found' };
+      return { success: false, error: "Campaign not found" };
     }
 
     // Get eligible customers
     const whereClause: any = {
-      role: 'CUSTOMER',
-      customerStatus: 'ACTIVE',
+      role: "CUSTOMER",
+      customerStatus: "ACTIVE",
     };
 
-    if (campaign.targetTiers.length > 0) {
-      whereClause.customerTier = { in: campaign.targetTiers };
+    const tiers = JSON.parse(campaign.targetTiers || "[]");
+    if (tiers.length > 0) {
+      whereClause.customerTier = { in: tiers };
     }
 
     const eligibleCustomers = await prisma.user.findMany({
@@ -366,10 +383,34 @@ export async function notifyCampaignCustomers(campaignId: string) {
       },
     });
 
-    // TODO: Send email/SMS notifications
+    // Send email/SMS notifications
     console.log(
-      `Would notify ${eligibleCustomers.length} customers about campaign: ${campaign.name}`
+      `Notifying ${eligibleCustomers.length} customers about campaign: ${campaign.name}`,
     );
+
+    // Batch send emails
+    const { sendCampaignEmail } = await import("@/lib/emailNotifications");
+
+    // Process in chunks of 20 to avoid rate limits/timeouts if strictly needed,
+    // but for now Promise.allSettled is better than serial loop
+    const results = await Promise.allSettled(
+      eligibleCustomers.map((customer) =>
+        sendCampaignEmail(
+          customer.email,
+          customer.name || "Valued Customer",
+          campaign.name,
+          campaign.discountType === "PERCENTAGE"
+            ? `${campaign.discountValue}% OFF`
+            : `₹${campaign.discountValue} OFF`,
+          new Date(campaign.endDate).toLocaleDateString(),
+        ),
+      ),
+    );
+
+    const sent = results.filter(
+      (r) => r.status === "fulfilled" && r.value?.success,
+    ).length;
+    console.log(`[CAMPAIGN] Sent ${sent} emails for ${campaign.name}`);
 
     return {
       success: true,
@@ -377,7 +418,7 @@ export async function notifyCampaignCustomers(campaignId: string) {
       customers: eligibleCustomers,
     };
   } catch (error) {
-    console.error('Error notifying campaign customers:', error);
+    console.error("Error notifying campaign customers:", error);
     return { success: false, error };
   }
 }
@@ -405,13 +446,13 @@ export async function getCampaignStats(campaignId: string) {
     });
 
     if (!campaign) {
-      return { success: false, error: 'Campaign not found' };
+      return { success: false, error: "Campaign not found" };
     }
 
     const totalUsage = campaign.campaignUsage.length;
     const totalDiscount = campaign.campaignUsage.reduce(
       (sum, usage) => sum + usage.discountApplied,
-      0
+      0,
     );
 
     const tierBreakdown = campaign.campaignUsage.reduce((acc: any, usage) => {
@@ -431,7 +472,7 @@ export async function getCampaignStats(campaignId: string) {
       },
     };
   } catch (error) {
-    console.error('Error getting campaign stats:', error);
+    console.error("Error getting campaign stats:", error);
     return { success: false, error };
   }
 }
@@ -464,8 +505,8 @@ export async function createCustomCampaign(data: {
         discountType: data.discountType,
         discountValue: data.discountValue,
         minBookingValue: data.minBookingValue,
-        targetTiers: data.targetTiers || [],
-        targetServices: data.targetServices || [],
+        targetTiers: JSON.stringify(data.targetTiers || []),
+        targetServices: JSON.stringify(data.targetServices || []),
         startDate: data.startDate,
         endDate: data.endDate,
         autoActivate: data.autoActivate ?? true,
@@ -475,7 +516,7 @@ export async function createCustomCampaign(data: {
 
     return { success: true, campaign };
   } catch (error) {
-    console.error('Error creating custom campaign:', error);
+    console.error("Error creating custom campaign:", error);
     return { success: false, error };
   }
 }

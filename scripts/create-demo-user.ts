@@ -56,7 +56,7 @@ async function main() {
         status: 'APPROVED',
         bridalPackage: 15000,
         partyPackage: 5000,
-        brandsUsed: ['MAC', 'Huda Beauty'], 
+        brandsUsed: JSON.stringify(['MAC', 'Huda Beauty']), 
         socialLinks: JSON.stringify({ instagram: 'demoartist' })
       }
     });

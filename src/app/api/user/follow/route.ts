@@ -1,22 +1,21 @@
-
-import { NextResponse } from 'next/server';
-import { getServerSession } from 'next-auth';
-import prisma from '@/lib/prisma';
-import authOptions from '@/lib/auth';
+import { NextResponse } from "next/server";
+import { getServerSession } from "next-auth";
+import prisma from "@/lib/prisma";
+import authOptions from "@/lib/auth";
 
 // POST: Toggle follow status
 export async function POST(req: Request) {
   try {
     const session = await getServerSession(authOptions);
     if (!session?.user?.id) {
-      return new NextResponse('Unauthorized', { status: 401 });
+      return new NextResponse("Unauthorized", { status: 401 });
     }
 
     const body = await req.json();
     const { artistId } = body;
 
     if (!artistId) {
-      return new NextResponse('Artist ID required', { status: 400 });
+      return new NextResponse("Artist ID required", { status: 400 });
     }
 
     // Check if valid artist
@@ -25,7 +24,7 @@ export async function POST(req: Request) {
     });
 
     if (!artist) {
-      return new NextResponse('Artist not found', { status: 404 });
+      return new NextResponse("Artist not found", { status: 404 });
     }
 
     // Check existing follow
@@ -52,15 +51,15 @@ export async function POST(req: Request) {
           followingId: artistId,
         },
       });
-      
+
       // Create notification for the artist? Optional.
       // Maybe simpler to just return status for now.
-      
+
       return NextResponse.json({ following: true });
     }
   } catch (error) {
-    console.error('Follow API Error:', error);
-    return new NextResponse('Internal Error', { status: 500 });
+    console.error("Follow API Error:", error);
+    return new NextResponse("Internal Error", { status: 500 });
   }
 }
 
@@ -69,14 +68,14 @@ export async function GET(req: Request) {
   try {
     const session = await getServerSession(authOptions);
     if (!session?.user?.id) {
-      return new NextResponse('Unauthorized', { status: 401 });
+      return new NextResponse("Unauthorized", { status: 401 });
     }
 
     const { searchParams } = new URL(req.url);
-    const artistId = searchParams.get('artistId');
+    const artistId = searchParams.get("artistId");
 
     if (!artistId) {
-      return new NextResponse('Artist ID required', { status: 400 });
+      return new NextResponse("Artist ID required", { status: 400 });
     }
 
     const follow = await prisma.follow.findUnique({
@@ -90,7 +89,7 @@ export async function GET(req: Request) {
 
     return NextResponse.json({ following: !!follow });
   } catch (error) {
-    console.error('Follow Status API Error:', error);
-    return new NextResponse('Internal Error', { status: 500 });
+    console.error("Follow Status API Error:", error);
+    return new NextResponse("Internal Error", { status: 500 });
   }
 }

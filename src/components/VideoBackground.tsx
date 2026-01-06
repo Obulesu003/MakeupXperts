@@ -1,8 +1,8 @@
-'use client';
+"use client";
 
-import { useState, useEffect } from 'react';
-import Image from 'next/image';
-import styles from './VideoBackground.module.css';
+import { useState, useEffect } from "react";
+import Image from "next/image";
+import styles from "./VideoBackground.module.css";
 
 interface VideoBackgroundProps {
   videoSrc?: string;
@@ -10,7 +10,11 @@ interface VideoBackgroundProps {
   alt: string;
 }
 
-export default function VideoBackground({ videoSrc, imageSrc, alt }: VideoBackgroundProps) {
+export default function VideoBackground({
+  videoSrc,
+  imageSrc,
+  alt,
+}: VideoBackgroundProps) {
   const [useVideo, setUseVideo] = useState(false);
   const [isLoaded, setIsLoaded] = useState(false);
 
@@ -18,8 +22,8 @@ export default function VideoBackground({ videoSrc, imageSrc, alt }: VideoBackgr
     // Only use video on desktop and with good connection
     const isDesktop = window.innerWidth > 1024;
     const connection = (navigator as any).connection;
-    const isGoodConnection = !connection || connection.effectiveType === '4g';
-    
+    const isGoodConnection = !connection || connection.effectiveType === "4g";
+
     setUseVideo(isDesktop && isGoodConnection && !!videoSrc);
   }, [videoSrc]);
 
@@ -41,7 +45,7 @@ export default function VideoBackground({ videoSrc, imageSrc, alt }: VideoBackgr
             alt={alt}
             fill
             priority
-            style={{ objectFit: 'cover' }}
+            style={{ objectFit: "cover" }}
           />
         </video>
       ) : (
@@ -50,15 +54,13 @@ export default function VideoBackground({ videoSrc, imageSrc, alt }: VideoBackgr
           alt={alt}
           fill
           priority
-          style={{ objectFit: 'cover' }}
+          style={{ objectFit: "cover" }}
           onLoad={() => setIsLoaded(true)}
         />
       )}
-      
+
       {/* Loading placeholder */}
-      {!isLoaded && (
-        <div className={styles.placeholder} />
-      )}
+      {!isLoaded && <div className={styles.placeholder} />}
     </div>
   );
 }

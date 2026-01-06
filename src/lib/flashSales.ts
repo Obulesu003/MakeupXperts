@@ -1,6 +1,6 @@
 // Flash Sales System
 
-import { prisma } from '@/lib/prisma';
+import { prisma } from "@/lib/prisma";
 
 // ============================================
 // CREATE FLASH SALE
@@ -9,7 +9,7 @@ import { prisma } from '@/lib/prisma';
 export async function createFlashSale(data: {
   name: string;
   description?: string;
-  discountType: 'PERCENTAGE' | 'FIXED_AMOUNT';
+  discountType: "PERCENTAGE" | "FIXED_AMOUNT";
   discountValue: number;
   maxDiscount?: number;
   minTier?: string;
@@ -29,10 +29,10 @@ export async function createFlashSale(data: {
         discountType: data.discountType,
         discountValue: data.discountValue,
         maxDiscount: data.maxDiscount,
-        minTier: data.minTier || 'BRONZE',
-        allowedTiers: data.allowedTiers,
-        serviceTypes: data.serviceTypes || [],
-        artistIds: data.artistIds || [],
+        minTier: data.minTier || "BRONZE",
+        allowedTiers: JSON.stringify(data.allowedTiers),
+        serviceTypes: JSON.stringify(data.serviceTypes || []),
+        artistIds: JSON.stringify(data.artistIds || []),
         totalSlots: data.totalSlots,
         slotsPerCustomer: data.slotsPerCustomer || 1,
         startTime: data.startTime,
@@ -43,7 +43,7 @@ export async function createFlashSale(data: {
 
     return { success: true, flashSale };
   } catch (error) {
-    console.error('Error creating flash sale:', error);
+    console.error("Error creating flash sale:", error);
     return { success: false, error };
   }
 }
@@ -54,7 +54,7 @@ export async function createFlashSale(data: {
 
 export async function checkFlashSaleEligibility(
   userId: string,
-  flashSaleId: string
+  flashSaleId: string,
 ) {
   try {
     const user = await prisma.user.findUnique({
@@ -63,7 +63,7 @@ export async function checkFlashSaleEligibility(
     });
 
     if (!user) {
-      return { eligible: false, reason: 'User not found' };
+      return { eligible: false, reason: "User not found" };
     }
 
     const flashSale = await prisma.flashSale.findUnique({
@@ -76,11 +76,11 @@ export async function checkFlashSaleEligibility(
     });
 
     if (!flashSale) {
-      return { eligible: false, reason: 'Flash sale not found' };
+      return { eligible: false, reason: "Flash sale not found" };
     }
 
     if (!flashSale.isActive) {
-      return { eligible: false, reason: 'Flash sale is not active' };
+      return { eligible: false, reason: "Flash sale is not active" };
     }
 
     // Check timing
@@ -88,31 +88,35 @@ export async function checkFlashSaleEligibility(
     if (now < flashSale.startTime) {
       return {
         eligible: false,
-        reason: 'Flash sale has not started yet',
+        reason: "Flash sale has not started yet",
         startsIn: flashSale.startTime.getTime() - now.getTime(),
       };
     }
 
     if (now > flashSale.endTime) {
-      return { eligible: false, reason: 'Flash sale has ended' };
+      return { eligible: false, reason: "Flash sale has ended" };
     }
 
     // Check tier eligibility
-    if (!flashSale.allowedTiers.includes(user.customerTier)) {
+    const allowedTiers = JSON.parse(flashSale.allowedTiers || "[]");
+    if (!allowedTiers.includes(user.customerTier)) {
       return {
         eligible: false,
-        reason: `This flash sale is only for ${flashSale.allowedTiers.join(', ')} tiers`,
+        reason: `This flash sale is only for ${allowedTiers.join(", ")} tiers`,
       };
     }
 
     // Check customer status
-    if (user.customerStatus === 'SUSPENDED' || user.customerStatus === 'BANNED') {
-      return { eligible: false, reason: 'Account is not eligible' };
+    if (
+      user.customerStatus === "SUSPENDED" ||
+      user.customerStatus === "BANNED"
+    ) {
+      return { eligible: false, reason: "Account is not eligible" };
     }
 
     // Check slots availability
     if (flashSale.usedSlots >= flashSale.totalSlots) {
-      return { eligible: false, reason: 'All slots are sold out' };
+      return { eligible: false, reason: "All slots are sold out" };
     }
 
     // Check per-customer limit
@@ -137,8 +141,8 @@ export async function checkFlashSaleEligibility(
       },
     };
   } catch (error) {
-    console.error('Error checking flash sale eligibility:', error);
-    return { eligible: false, reason: 'Error checking eligibility', error };
+    console.error("Error checking flash sale eligibility:", error);
+    return { eligible: false, reason: "Error checking eligibility", error };
   }
 }
 
@@ -163,12 +167,12 @@ export async function claimFlashSaleSlot(userId: string, flashSaleId: string) {
       });
 
       if (!flashSale) {
-        throw new Error('Flash sale not found');
+        throw new Error("Flash sale not found");
       }
 
       // Double-check slots
       if (flashSale.usedSlots >= flashSale.totalSlots) {
-        throw new Error('Sold out');
+        throw new Error("Sold out");
       }
 
       // Create booking record
@@ -192,13 +196,13 @@ export async function claimFlashSaleSlot(userId: string, flashSaleId: string) {
     return {
       success: true,
       booking: result,
-      message: 'Flash sale slot claimed successfully!',
+      message: "Flash sale slot claimed successfully!",
     };
   } catch (error: any) {
-    console.error('Error claiming flash sale slot:', error);
+    console.error("Error claiming flash sale slot:", error);
     return {
       success: false,
-      reason: error.message || 'Error claiming slot',
+      reason: error.message || "Error claiming slot",
     };
   }
 }
@@ -217,7 +221,7 @@ export async function getActiveFlashSales(userId?: string) {
         startTime: { lte: now },
         endTime: { gte: now },
       },
-      orderBy: { startTime: 'asc' },
+      orderBy: { startTime: "asc" },
     });
 
     // If userId provided, check eligibility for each
@@ -231,7 +235,7 @@ export async function getActiveFlashSales(userId?: string) {
             reason: eligibility.reason,
             slotsRemaining: sale.totalSlots - sale.usedSlots,
           };
-        })
+        }),
       );
 
       return { success: true, flashSales: salesWithEligibility };
@@ -245,7 +249,7 @@ export async function getActiveFlashSales(userId?: string) {
       })),
     };
   } catch (error) {
-    console.error('Error getting active flash sales:', error);
+    console.error("Error getting active flash sales:", error);
     return { success: false, error };
   }
 }
@@ -263,13 +267,13 @@ export async function getUpcomingFlashSales(limit: number = 5) {
         isActive: true,
         startTime: { gt: now },
       },
-      orderBy: { startTime: 'asc' },
+      orderBy: { startTime: "asc" },
       take: limit,
     });
 
     return { success: true, flashSales };
   } catch (error) {
-    console.error('Error getting upcoming flash sales:', error);
+    console.error("Error getting upcoming flash sales:", error);
     return { success: false, error };
   }
 }
@@ -285,15 +289,16 @@ export async function notifyFlashSaleCustomers(flashSaleId: string) {
     });
 
     if (!flashSale) {
-      return { success: false, error: 'Flash sale not found' };
+      return { success: false, error: "Flash sale not found" };
     }
 
     // Get eligible customers
+    const allowedTiers = JSON.parse(flashSale.allowedTiers || "[]");
     const eligibleCustomers = await prisma.user.findMany({
       where: {
-        role: 'CUSTOMER',
-        customerTier: { in: flashSale.allowedTiers },
-        customerStatus: 'ACTIVE',
+        role: "CUSTOMER",
+        customerTier: { in: allowedTiers },
+        customerStatus: "ACTIVE",
       },
       select: {
         id: true,
@@ -305,7 +310,9 @@ export async function notifyFlashSaleCustomers(flashSaleId: string) {
 
     // TODO: Send email/SMS notifications
     // For now, just return the count
-    console.log(`Would notify ${eligibleCustomers.length} customers about flash sale: ${flashSale.name}`);
+    console.log(
+      `Would notify ${eligibleCustomers.length} customers about flash sale: ${flashSale.name}`,
+    );
 
     return {
       success: true,
@@ -313,7 +320,7 @@ export async function notifyFlashSaleCustomers(flashSaleId: string) {
       customers: eligibleCustomers,
     };
   } catch (error) {
-    console.error('Error notifying flash sale customers:', error);
+    console.error("Error notifying flash sale customers:", error);
     return { success: false, error };
   }
 }
@@ -339,7 +346,7 @@ export async function deactivateExpiredFlashSales() {
       deactivated: result.count,
     };
   } catch (error) {
-    console.error('Error deactivating expired flash sales:', error);
+    console.error("Error deactivating expired flash sales:", error);
     return { success: false, error };
   }
 }
@@ -367,19 +374,22 @@ export async function getFlashSaleStats(flashSaleId: string) {
     });
 
     if (!flashSale) {
-      return { success: false, error: 'Flash sale not found' };
+      return { success: false, error: "Flash sale not found" };
     }
 
     const totalRevenue = flashSale.flashSaleBookings.reduce(
       (sum, booking) => sum + booking.discountApplied,
-      0
+      0,
     );
 
-    const tierBreakdown = flashSale.flashSaleBookings.reduce((acc: any, booking) => {
-      const tier = booking.user.customerTier;
-      acc[tier] = (acc[tier] || 0) + 1;
-      return acc;
-    }, {});
+    const tierBreakdown = flashSale.flashSaleBookings.reduce(
+      (acc: any, booking) => {
+        const tier = booking.user.customerTier;
+        acc[tier] = (acc[tier] || 0) + 1;
+        return acc;
+      },
+      {},
+    );
 
     return {
       success: true,
@@ -394,7 +404,7 @@ export async function getFlashSaleStats(flashSaleId: string) {
       },
     };
   } catch (error) {
-    console.error('Error getting flash sale stats:', error);
+    console.error("Error getting flash sale stats:", error);
     return { success: false, error };
   }
 }

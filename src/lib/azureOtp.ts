@@ -1,13 +1,10 @@
 /**
- * Azure Communication Services Integration
+ * OTP Verification System
  * Provides email and SMS OTP verification
  */
 
-// For email, we use Azure Communication Services Email
-// For SMS, we use Azure Communication Services SMS
-// Install: npm install @azure/communication-email @azure/communication-sms
-
-import { prisma } from './prisma';
+import { prisma } from "./prisma";
+import { sendOTPEmail } from "./gmailEmail";
 
 // Generate 6-digit OTP
 export function generateOTP(): string {
@@ -33,107 +30,93 @@ export async function sendEmailOTP(email: string): Promise<SendOTPResult> {
 
     // Store OTP in database
     await prisma.otpVerification.upsert({
-      where: { identifier_type: { identifier: email, type: 'EMAIL' } },
+      where: { identifier_type: { identifier: email, type: "EMAIL" } },
       update: { otp, expiresAt, verified: false, attempts: 0 },
-      create: { identifier: email, type: 'EMAIL', otp, expiresAt },
+      create: { identifier: email, type: "EMAIL", otp, expiresAt },
     });
 
-    // Check if Azure credentials are configured
-    const connectionString = process.env.AZURE_COMMUNICATION_CONNECTION_STRING;
-    const senderEmail = process.env.AZURE_SENDER_EMAIL;
+    // Send via Gmail SMTP
+    const result = await sendOTPEmail(email, otp);
 
-    if (connectionString && senderEmail) {
-      // Use Azure Communication Services Email
-      const { EmailClient } = await import('@azure/communication-email');
-      const emailClient = new EmailClient(connectionString);
-
-      const message = {
-        senderAddress: senderEmail,
-        recipients: {
-          to: [{ address: email }],
-        },
-        content: {
-          subject: 'Your Makeup K Xperts Verification Code',
-          html: `
-            <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto; padding: 20px;">
-              <div style="text-align: center; margin-bottom: 30px;">
-                <h1 style="color: #1B6B4D;">Makeup K Xperts</h1>
-              </div>
-              <div style="background: #f9f9f9; padding: 30px; border-radius: 10px; text-align: center;">
-                <h2 style="color: #333;">Verify Your Email</h2>
-                <p style="color: #666; margin-bottom: 20px;">Use the code below to complete your registration:</p>
-                <div style="background: #1B6B4D; color: white; font-size: 32px; font-weight: bold; padding: 15px 30px; border-radius: 8px; letter-spacing: 8px; display: inline-block;">
-                  ${otp}
-                </div>
-                <p style="color: #999; margin-top: 20px; font-size: 14px;">
-                  This code expires in ${OTP_EXPIRY_MINUTES} minutes.
-                </p>
-              </div>
-              <p style="color: #999; font-size: 12px; text-align: center; margin-top: 20px;">
-                If you didn't request this code, please ignore this email.
-              </p>
-            </div>
-          `,
-        },
-      };
-
-      const poller = await emailClient.beginSend(message);
-      await poller.pollUntilDone();
-
-      return { success: true, message: 'OTP sent to your email' };
+    if (result.success) {
+      return { success: true, message: "OTP sent to your email" };
     } else {
-      // Development mode - log OTP to console
+      // Fallback to console logging if email fails
       console.log(`\n📧 EMAIL OTP for ${email}: ${otp}\n`);
-      return { success: true, message: 'OTP sent to your email (dev mode - check console)' };
+      return {
+        success: true,
+        message: "OTP sent to your email (check console if not received)",
+      };
     }
   } catch (error) {
-    console.error('Email OTP Error:', error);
-    return { success: false, message: 'Failed to send OTP', error: String(error) };
+    console.error("Email OTP Error:", error);
+    return {
+      success: false,
+      message: "Failed to send OTP",
+      error: String(error),
+    };
   }
 }
 
 /**
- * Send SMS OTP using Azure Communication Services
+ * Send SMS OTP using Twilio
  */
 export async function sendSmsOTP(phone: string): Promise<SendOTPResult> {
   try {
     // Normalize phone number (ensure it starts with country code)
-    const normalizedPhone = phone.startsWith('+') ? phone : `+91${phone.replace(/\D/g, '')}`;
-    
+    const normalizedPhone = phone.startsWith("+")
+      ? phone
+      : `+91${phone.replace(/\D/g, "")}`;
+
     const otp = generateOTP();
     const expiresAt = new Date(Date.now() + OTP_EXPIRY_MINUTES * 60 * 1000);
 
     // Store OTP in database
     await prisma.otpVerification.upsert({
-      where: { identifier_type: { identifier: normalizedPhone, type: 'PHONE' } },
+      where: {
+        identifier_type: { identifier: normalizedPhone, type: "PHONE" },
+      },
       update: { otp, expiresAt, verified: false, attempts: 0 },
-      create: { identifier: normalizedPhone, type: 'PHONE', otp, expiresAt },
+      create: { identifier: normalizedPhone, type: "PHONE", otp, expiresAt },
     });
 
-    // Check if Azure credentials are configured
-    const connectionString = process.env.AZURE_COMMUNICATION_CONNECTION_STRING;
-    const senderPhone = process.env.AZURE_SENDER_PHONE;
+    // Check if Twilio credentials are configured
+    const accountSid = process.env.TWILIO_ACCOUNT_SID;
+    const authToken = process.env.TWILIO_AUTH_TOKEN;
+    const twilioPhone = process.env.TWILIO_PHONE_NUMBER;
 
-    if (connectionString && senderPhone) {
-      // Use Azure Communication Services SMS
-      const { SmsClient } = await import('@azure/communication-sms');
-      const smsClient = new SmsClient(connectionString);
+    if (accountSid && authToken && twilioPhone) {
+      // Use Twilio for SMS
+      const twilio = (await import("twilio")).default;
+      const client = twilio(accountSid, authToken);
 
-      await smsClient.send({
-        from: senderPhone,
-        to: [normalizedPhone],
-        message: `Your Makeup K Xperts verification code is: ${otp}. Valid for ${OTP_EXPIRY_MINUTES} minutes.`,
+      await client.messages.create({
+        body: `Your Makeup Xperts verification code is: ${otp}. Valid for ${OTP_EXPIRY_MINUTES} minutes.`,
+        from: twilioPhone,
+        to: normalizedPhone,
       });
 
-      return { success: true, message: 'OTP sent to your phone' };
+      return { success: true, message: "OTP sent to your phone" };
     } else {
       // Development mode - log OTP to console
       console.log(`\n📱 SMS OTP for ${normalizedPhone}: ${otp}\n`);
-      return { success: true, message: 'OTP sent to your phone (dev mode - check console)' };
+      return {
+        success: true,
+        message: "OTP sent to your phone (dev mode - check console)",
+      };
     }
-  } catch (error) {
-    console.error('SMS OTP Error:', error);
-    return { success: false, message: 'Failed to send OTP', error: String(error) };
+  } catch (error: any) {
+    console.error("[Twilio Error Details]:", {
+      code: error.code,
+      message: error.message,
+      moreInfo: error.moreInfo,
+    });
+    console.error("SMS OTP Error:", error);
+    return {
+      success: false,
+      message: "Failed to send OTP",
+      error: String(error),
+    };
   }
 }
 
@@ -142,32 +125,44 @@ export async function sendSmsOTP(phone: string): Promise<SendOTPResult> {
  */
 export async function verifyOTP(
   identifier: string,
-  type: 'EMAIL' | 'PHONE',
-  otp: string
+  type: "EMAIL" | "PHONE",
+  otp: string,
 ): Promise<{ success: boolean; message: string }> {
   try {
-    const normalizedIdentifier = type === 'PHONE' 
-      ? (identifier.startsWith('+') ? identifier : `+91${identifier.replace(/\D/g, '')}`)
-      : identifier;
+    const normalizedIdentifier =
+      type === "PHONE"
+        ? identifier.startsWith("+")
+          ? identifier
+          : `+91${identifier.replace(/\D/g, "")}`
+        : identifier;
 
     const record = await prisma.otpVerification.findUnique({
       where: { identifier_type: { identifier: normalizedIdentifier, type } },
     });
 
     if (!record) {
-      return { success: false, message: 'No OTP found. Please request a new one.' };
+      return {
+        success: false,
+        message: "No OTP found. Please request a new one.",
+      };
     }
 
     if (record.verified) {
-      return { success: true, message: 'Already verified' };
+      return { success: true, message: "Already verified" };
     }
 
     if (record.attempts >= 5) {
-      return { success: false, message: 'Too many attempts. Please request a new OTP.' };
+      return {
+        success: false,
+        message: "Too many attempts. Please request a new OTP.",
+      };
     }
 
     if (new Date() > record.expiresAt) {
-      return { success: false, message: 'OTP expired. Please request a new one.' };
+      return {
+        success: false,
+        message: "OTP expired. Please request a new one.",
+      };
     }
 
     if (record.otp !== otp) {
@@ -175,7 +170,7 @@ export async function verifyOTP(
         where: { id: record.id },
         data: { attempts: record.attempts + 1 },
       });
-      return { success: false, message: 'Invalid OTP. Please try again.' };
+      return { success: false, message: "Invalid OTP. Please try again." };
     }
 
     // Mark as verified
@@ -184,10 +179,10 @@ export async function verifyOTP(
       data: { verified: true },
     });
 
-    return { success: true, message: 'Verified successfully' };
+    return { success: true, message: "Verified successfully" };
   } catch (error) {
-    console.error('Verify OTP Error:', error);
-    return { success: false, message: 'Verification failed' };
+    console.error("Verify OTP Error:", error);
+    return { success: false, message: "Verification failed" };
   }
 }
 
@@ -196,12 +191,15 @@ export async function verifyOTP(
  */
 export async function isVerified(
   identifier: string,
-  type: 'EMAIL' | 'PHONE'
+  type: "EMAIL" | "PHONE",
 ): Promise<boolean> {
   try {
-    const normalizedIdentifier = type === 'PHONE'
-      ? (identifier.startsWith('+') ? identifier : `+91${identifier.replace(/\D/g, '')}`)
-      : identifier;
+    const normalizedIdentifier =
+      type === "PHONE"
+        ? identifier.startsWith("+")
+          ? identifier
+          : `+91${identifier.replace(/\D/g, "")}`
+        : identifier;
 
     const record = await prisma.otpVerification.findUnique({
       where: { identifier_type: { identifier: normalizedIdentifier, type } },

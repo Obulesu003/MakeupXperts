@@ -1,0 +1,3293 @@
+﻿node.exe : 
+At line:1 char:1
++ & "C:\Program Files
+\nodejs/node.exe" 
+"C:\Program 
+Files\nodejs/node_mo 
+...
++ ~~~~~~~~~~~~~~~~~~~
+~~~~~~~~~~~~~~~~~~~~~
+~~~~~~~~~~~~~~~~~~~~~
+~~~~~~~~
+    + CategoryInfo   
+           : NotSpe  
+  cified: (:String   
+ ) [], RemoteExce    
+ption
+    + FullyQualified 
+   ErrorId : Native  
+  CommandError
+ 
+./src/app/(main)/admi
+n/analytics/page.tsx
+62:17  Warning: 
+'session' is 
+assigned a value but 
+never used.  @typescr
+ipt-eslint/no-unused-
+vars
+76:6  Warning: React 
+Hook useEffect has a 
+missing dependency: 
+'fetchAnalytics'. 
+Either include it or 
+remove the 
+dependency array.  re
+act-hooks/exhaustive-
+deps
+
+./src/app/(main)/admi
+n/artists/page.tsx
+53:6  Warning: React 
+Hook useEffect has a 
+missing dependency: 
+'fetchArtists'. 
+Either include it or 
+remove the 
+dependency array.  re
+act-hooks/exhaustive-
+deps
+77:19  Warning: 
+Unexpected any. 
+Specify a different 
+type.  @typescript-es
+lint/no-explicit-any
+
+./src/app/(main)/admi
+n/artists/[id]/page.t
+sx
+5:8  Warning: 'Link' 
+is defined but never 
+used.  @typescript-es
+lint/no-unused-vars
+20:36  Warning: 
+Unexpected any. 
+Specify a different 
+type.  @typescript-es
+lint/no-explicit-any
+29:6  Warning: React 
+Hook useEffect has a 
+missing dependency: 
+'fetchAnalytics'. 
+Either include it or 
+remove the 
+dependency array.  re
+act-hooks/exhaustive-
+deps
+64:14  Warning: 'e' 
+is defined but never 
+used.  @typescript-es
+lint/no-unused-vars
+137:41  Warning: 
+Unexpected any. 
+Specify a different 
+type.  @typescript-es
+lint/no-explicit-any
+152:24  Warning: 
+Unexpected any. 
+Specify a different 
+type.  @typescript-es
+lint/no-explicit-any
+208:26  Warning: 
+Unexpected any. 
+Specify a different 
+type.  @typescript-es
+lint/no-explicit-any
+289:52  Warning: 
+Unexpected any. 
+Specify a different 
+type.  @typescript-es
+lint/no-explicit-any
+
+./src/app/(main)/admi
+n/campaigns/page.tsx
+44:17  Warning: 
+'session' is 
+assigned a value but 
+never used.  @typescr
+ipt-eslint/no-unused-
+vars
+
+./src/app/(main)/admi
+n/customers/page.tsx
+27:20  Warning: 
+'setToastMsg' is 
+assigned a value but 
+never used.  @typescr
+ipt-eslint/no-unused-
+vars
+31:6  Warning: React 
+Hook useEffect has a 
+missing dependency: 
+'fetchCustomers'. 
+Either include it or 
+remove the 
+dependency array.  re
+act-hooks/exhaustive-
+deps
+36:11  Warning: 
+'url' is never 
+reassigned. Use 
+'const' instead.  
+prefer-const
+50:23  Warning: 
+Unexpected any. 
+Specify a different 
+type.  @typescript-es
+lint/no-explicit-any
+56:21  Warning: 
+Unexpected any. 
+Specify a different 
+type.  @typescript-es
+lint/no-explicit-any
+
+./src/app/(main)/admi
+n/customers/[id]/page
+.tsx
+15:36  Warning: 
+Unexpected any. 
+Specify a different 
+type.  @typescript-es
+lint/no-explicit-any
+23:6  Warning: React 
+Hook useEffect has a 
+missing dependency: 
+'fetchData'. Either 
+include it or remove 
+the dependency 
+array.  react-hooks/e
+xhaustive-deps
+53:14  Warning: 'e' 
+is defined but never 
+used.  @typescript-es
+lint/no-unused-vars
+136:43  Warning: 
+Unexpected any. 
+Specify a different 
+type.  @typescript-es
+lint/no-explicit-any
+163:24  Warning: 
+Unexpected any. 
+Specify a different 
+type.  @typescript-es
+lint/no-explicit-any
+220:52  Warning: 
+Unexpected any. 
+Specify a different 
+type.  @typescript-es
+lint/no-explicit-any
+
+./src/app/(main)/admi
+n/flash-sales/page.ts
+x
+32:17  Warning: 
+'session' is 
+assigned a value but 
+never used.  @typescr
+ipt-eslint/no-unused-
+vars
+
+./src/app/(main)/admi
+n/page.tsx
+19:46  Warning: 
+Unexpected any. 
+Specify a different 
+type.  @typescript-es
+lint/no-explicit-any
+20:56  Warning: 
+Unexpected any. 
+Specify a different 
+type.  @typescript-es
+lint/no-explicit-any
+21:50  Warning: 
+Unexpected any. 
+Specify a different 
+type.  @typescript-es
+lint/no-explicit-any
+26:56  Warning: 
+Unexpected any. 
+Specify a different 
+type.  @typescript-es
+lint/no-explicit-any
+90:6  Warning: React 
+Hook useEffect has a 
+missing dependency: '
+fetchDashboardData'. 
+Either include it or 
+remove the 
+dependency array.  re
+act-hooks/exhaustive-
+deps
+137:14  Warning: 
+'error' is defined 
+but never used.  @typ
+escript-eslint/no-unu
+sed-vars
+154:14  Warning: 
+'error' is defined 
+but never used.  @typ
+escript-eslint/no-unu
+sed-vars
+343:80  Warning: 
+Unexpected any. 
+Specify a different 
+type.  @typescript-es
+lint/no-explicit-any
+356:34  Warning: 
+Unexpected any. 
+Specify a different 
+type.  @typescript-es
+lint/no-explicit-any
+
+./src/app/(main)/admi
+n/payouts/page.tsx
+56:54  Warning: 
+Unexpected any. 
+Specify a different 
+type.  @typescript-es
+lint/no-explicit-any
+60:6  Warning: React 
+Hook useEffect has a 
+missing dependency: 
+'fetchPayouts'. 
+Either include it or 
+remove the 
+dependency array.  re
+act-hooks/exhaustive-
+deps
+86:19  Warning: 
+Unexpected any. 
+Specify a different 
+type.  @typescript-es
+lint/no-explicit-any
+
+./src/app/(main)/admi
+n/promos/page.tsx
+83:14  Warning: 'e' 
+is defined but never 
+used.  @typescript-es
+lint/no-unused-vars
+
+./src/app/(main)/admi
+n/promos/[id]/page.ts
+x
+12:9  Warning: 
+'router' is assigned 
+a value but never 
+used.  @typescript-es
+lint/no-unused-vars
+13:38  Warning: 
+Unexpected any. 
+Specify a different 
+type.  @typescript-es
+lint/no-explicit-any
+20:6  Warning: React 
+Hook useEffect has a 
+missing dependency: 
+'fetchPromoDetails'. 
+Either include it or 
+remove the 
+dependency array.  re
+act-hooks/exhaustive-
+deps
+40:64  Warning: 
+Unexpected any. 
+Specify a different 
+type.  @typescript-es
+lint/no-explicit-any
+41:65  Warning: 
+Unexpected any. 
+Specify a different 
+type.  @typescript-es
+lint/no-explicit-any
+116:51  Warning: 
+Unexpected any. 
+Specify a different 
+type.  @typescript-es
+lint/no-explicit-any
+
+./src/app/(main)/admi
+n/reputation/page.tsx
+56:17  Warning: 
+'session' is 
+assigned a value but 
+never used.  @typescr
+ipt-eslint/no-unused-
+vars
+73:6  Warning: React 
+Hook useEffect has a 
+missing dependency: '
+fetchDashboardData'. 
+Either include it or 
+remove the 
+dependency array.  re
+act-hooks/exhaustive-
+deps
+
+./src/app/(main)/admi
+n/revenue/page.tsx
+7:24  Warning: 
+'BarChart' is 
+defined but never 
+used.  @typescript-es
+lint/no-unused-vars
+7:34  Warning: 'Bar' 
+is defined but never 
+used.  @typescript-es
+lint/no-unused-vars
+14:36  Warning: 
+Unexpected any. 
+Specify a different 
+type.  @typescript-es
+lint/no-explicit-any
+20:6  Warning: React 
+Hook useEffect has a 
+missing dependency: 
+'fetchData'. Either 
+include it or remove 
+the dependency 
+array.  react-hooks/e
+xhaustive-deps
+113:37  Warning: 
+Unexpected any. 
+Specify a different 
+type.  @typescript-es
+lint/no-explicit-any
+135:42  Warning: 
+Unexpected any. 
+Specify a different 
+type.  @typescript-es
+lint/no-explicit-any
+141:38  Warning: 
+Unexpected any. 
+Specify a different 
+type.  @typescript-es
+lint/no-explicit-any
+164:45  Warning: 
+Unexpected any. 
+Specify a different 
+type.  @typescript-es
+lint/no-explicit-any
+
+./src/app/(main)/admi
+n/settings/page.tsx
+26:6  Warning: React 
+Hook useEffect has a 
+missing dependency: 
+'router'. Either 
+include it or remove 
+the dependency 
+array.  react-hooks/e
+xhaustive-deps
+34:14  Warning: 
+'error' is defined 
+but never used.  @typ
+escript-eslint/no-unu
+sed-vars
+54:14  Warning: 
+'error' is defined 
+but never used.  @typ
+escript-eslint/no-unu
+sed-vars
+
+./src/app/(main)/arti
+st/availability/page.
+tsx
+16:6  Warning: React 
+Hook useEffect has a 
+missing dependency: 
+'router'. Either 
+include it or remove 
+the dependency 
+array.  react-hooks/e
+xhaustive-deps
+18:9  Warning: 'handl
+eUpdateAvailability' 
+is assigned a value 
+but never used.  @typ
+escript-eslint/no-unu
+sed-vars
+32:14  Warning: 
+'error' is defined 
+but never used.  @typ
+escript-eslint/no-unu
+sed-vars
+
+./src/app/(main)/arti
+st/customers/page.tsx
+54:17  Warning: 
+'session' is 
+assigned a value but 
+never used.  @typescr
+ipt-eslint/no-unused-
+vars
+
+./src/app/(main)/arti
+st/earnings/page.tsx
+12:36  Warning: 
+Unexpected any. 
+Specify a different 
+type.  @typescript-es
+lint/no-explicit-any
+27:6  Warning: React 
+Hook useEffect has a 
+missing dependency: 
+'router'. Either 
+include it or remove 
+the dependency 
+array.  react-hooks/e
+xhaustive-deps
+36:14  Warning: 
+'error' is defined 
+but never used.  @typ
+escript-eslint/no-unu
+sed-vars
+93:14  Warning: 
+'error' is defined 
+but never used.  @typ
+escript-eslint/no-unu
+sed-vars
+138:43  Warning: 
+Unexpected any. 
+Specify a different 
+type.  @typescript-es
+lint/no-explicit-any
+
+./src/app/(main)/arti
+st/profile/edit/page.
+tsx
+37:6  Warning: React 
+Hook useEffect has 
+missing 
+dependencies: 
+'fetchProfile' and 
+'router'. Either 
+include them or 
+remove the 
+dependency array.  re
+act-hooks/exhaustive-
+deps
+86:14  Warning: 
+'error' is defined 
+but never used.  @typ
+escript-eslint/no-unu
+sed-vars
+
+./src/app/(main)/arti
+st/settings/page.tsx
+10:9  Warning: 
+'router' is assigned 
+a value but never 
+used.  @typescript-es
+lint/no-unused-vars
+74:14  Warning: 'e' 
+is defined but never 
+used.  @typescript-es
+lint/no-unused-vars
+
+./src/app/(main)/arti
+sts/[id]/ArtistProfil
+eClient.tsx
+22:40  Warning: 
+Unexpected any. 
+Specify a different 
+type.  @typescript-es
+lint/no-explicit-any
+29:6  Warning: React 
+Hook useEffect has a 
+missing dependency: 
+'fetchArtist'. 
+Either include it or 
+remove the 
+dependency array.  re
+act-hooks/exhaustive-
+deps
+41:20  Warning: 'e' 
+is defined but never 
+used.  @typescript-es
+lint/no-unused-vars
+49:20  Warning: 'e' 
+is defined but never 
+used.  @typescript-es
+lint/no-unused-vars
+269:50  Warning: 
+Unexpected any. 
+Specify a different 
+type.  @typescript-es
+lint/no-explicit-any
+323:58  Warning: 
+Unexpected any. 
+Specify a different 
+type.  @typescript-es
+lint/no-explicit-any
+
+./src/app/(main)/book
+/page.tsx
+44:10  Warning: 
+'isSubmitting' is 
+assigned a value but 
+never used.  @typescr
+ipt-eslint/no-unused-
+vars
+107:9  Warning: 
+'handleNext' is 
+assigned a value but 
+never used.  @typescr
+ipt-eslint/no-unused-
+vars
+217:44  Warning: 
+Unexpected any. 
+Specify a different 
+type.  @typescript-es
+lint/no-explicit-any
+231:19  Warning: 
+'verifyData' is 
+assigned a value but 
+never used.  @typescr
+ipt-eslint/no-unused-
+vars
+261:21  Warning: 
+Unexpected any. 
+Specify a different 
+type.  @typescript-es
+lint/no-explicit-any
+268:9  Warning: 'hand
+leLocationChange' is 
+assigned a value but 
+never used.  @typescr
+ipt-eslint/no-unused-
+vars
+
+./src/app/(main)/chat
+/page.tsx
+16:7  Error: Error: 
+Calling setState 
+synchronously within 
+an effect can 
+trigger cascading 
+renders
+
+Effects are intended 
+to synchronize state 
+between React and 
+external systems 
+such as manually 
+updating the DOM, 
+state management 
+libraries, or other 
+platform APIs. In 
+general, the body of 
+an effect should do 
+one or both of the 
+following:
+* Update external 
+systems with the 
+latest state from 
+React.
+* Subscribe for 
+updates from some 
+external system, 
+calling setState in 
+a callback function 
+when external state 
+changes.
+
+Calling setState 
+synchronously within 
+an effect body 
+causes cascading 
+renders that can 
+hurt performance, 
+and is not 
+recommended. (https:/
+/react.dev/learn/you-
+might-not-need-an-eff
+ect).
+
+E:\Code and Use 
+cases\makeup k xperts
+\app\src\app\(main)\c
+hat\page.tsx:16:7
+  14 |     const id 
+= searchParams.get('i
+d');
+  15 |     if (id && 
+id !== selectedConver
+sationId) {
+> 16 |       setSelec
+tedConversationId(id)
+;
+     |       ^^^^^^^^
+^^^^^^^^^^^^^^^^^ 
+Avoid calling 
+setState() directly 
+within an effect
+  17 |     }
+  18 |   }, 
+[searchParams, select
+edConversationId]);
+  19 |  react-hooks/s
+et-state-in-effect
+
+./src/app/(main)/comp
+lete-profile/artist/p
+age.tsx
+86:43  Warning: 
+Unexpected any. 
+Specify a different 
+type.  @typescript-es
+lint/no-explicit-any
+87:29  Warning: 
+Unexpected any. 
+Specify a different 
+type.  @typescript-es
+lint/no-explicit-any
+114:14  Warning: 
+'err' is defined but 
+never used.  @typescr
+ipt-eslint/no-unused-
+vars
+143:14  Warning: 
+'err' is defined but 
+never used.  @typescr
+ipt-eslint/no-unused-
+vars
+151:49  Warning: 
+Unexpected any. 
+Specify a different 
+type.  @typescript-es
+lint/no-explicit-any
+164:9  Warning: 
+'addCustomExpertise' 
+is assigned a value 
+but never used.  @typ
+escript-eslint/no-unu
+sed-vars
+174:9  Warning: 'remo
+veCustomExpertise' 
+is assigned a value 
+but never used.  @typ
+escript-eslint/no-unu
+sed-vars
+272:14  Warning: 
+'err' is defined but 
+never used.  @typescr
+ipt-eslint/no-unused-
+vars
+
+./src/app/(main)/comp
+lete-profile/customer
+/page.tsx
+74:14  Warning: 
+'err' is defined but 
+never used.  @typescr
+ipt-eslint/no-unused-
+vars
+110:14  Warning: 
+'err' is defined but 
+never used.  @typescr
+ipt-eslint/no-unused-
+vars
+153:14  Warning: 
+'err' is defined but 
+never used.  @typescr
+ipt-eslint/no-unused-
+vars
+300:33  Error: `'` 
+can be escaped with 
+`&apos;`, `&lsquo;`, 
+`&#39;`, `&rsquo;`.  
+react/no-unescaped-en
+tities
+
+./src/app/(main)/comp
+lete-profile/page.tsx
+19:43  Warning: 
+Unexpected any. 
+Specify a different 
+type.  @typescript-es
+lint/no-explicit-any
+130:51  Error: `'` 
+can be escaped with 
+`&apos;`, `&lsquo;`, 
+`&#39;`, `&rsquo;`.  
+react/no-unescaped-en
+tities
+
+./src/app/(main)/cust
+omer/achievements/pag
+e.tsx
+39:17  Warning: 
+'session' is 
+assigned a value but 
+never used.  @typescr
+ipt-eslint/no-unused-
+vars
+
+./src/app/(main)/cust
+omer/bookings/[id]/in
+voice/page.tsx
+6:8  Warning: 
+'Image' is defined 
+but never used.  @typ
+escript-eslint/no-unu
+sed-vars
+25:17  Warning: 
+'session' is 
+assigned a value but 
+never used.  @typescr
+ipt-eslint/no-unused-
+vars
+31:6  Warning: React 
+Hook useEffect has a 
+missing dependency: 
+'fetchInvoice'. 
+Either include it or 
+remove the 
+dependency array.  re
+act-hooks/exhaustive-
+deps
+
+./src/app/(main)/cust
+omer/campaigns/page.t
+sx
+43:17  Warning: 
+'session' is 
+assigned a value but 
+never used.  @typescr
+ipt-eslint/no-unused-
+vars
+
+./src/app/(main)/cust
+omer/dashboard/page.t
+sx
+12:51  Warning: 
+Unexpected any. 
+Specify a different 
+type.  @typescript-es
+lint/no-explicit-any
+18:19  Warning: 
+Unexpected any. 
+Specify a different 
+type.  @typescript-es
+lint/no-explicit-any
+19:15  Warning: 
+Unexpected any. 
+Specify a different 
+type.  @typescript-es
+lint/no-explicit-any
+20:22  Warning: 
+Unexpected any. 
+Specify a different 
+type.  @typescript-es
+lint/no-explicit-any
+26:13  Warning: 
+Unexpected any. 
+Specify a different 
+type.  @typescript-es
+lint/no-explicit-any
+30:17  Warning: 
+'session' is 
+assigned a value but 
+never used.  @typescr
+ipt-eslint/no-unused-
+vars
+118:57  Warning: 
+Unexpected any. 
+Specify a different 
+type.  @typescript-es
+lint/no-explicit-any
+164:5  Warning: 
+'desc' is never 
+reassigned. Use 
+'const' instead.  
+prefer-const
+189:19  Error: `'` 
+can be escaped with 
+`&apos;`, `&lsquo;`, 
+`&#39;`, `&rsquo;`.  
+react/no-unescaped-en
+tities
+466:61  Warning: 
+Unexpected any. 
+Specify a different 
+type.  @typescript-es
+lint/no-explicit-any
+
+./src/app/(main)/cust
+omer/flash-sales/page
+.tsx
+28:17  Warning: 
+'session' is 
+assigned a value but 
+never used.  @typescr
+ipt-eslint/no-unused-
+vars
+
+./src/app/(main)/cust
+omer/leaderboard/page
+.tsx
+58:17  Warning: 
+'session' is 
+assigned a value but 
+never used.  @typescr
+ipt-eslint/no-unused-
+vars
+73:6  Warning: React 
+Hook useEffect has a 
+missing dependency: 
+'fetchLeaderboard'. 
+Either include it or 
+remove the 
+dependency array.  re
+act-hooks/exhaustive-
+deps
+191:23  Warning: 
+Using `<img>` could 
+result in slower LCP 
+and higher 
+bandwidth. Consider 
+using `<Image />` 
+from `next/image` or 
+a custom image 
+loader to 
+automatically 
+optimize images. 
+This may incur 
+additional usage or 
+cost from your 
+provider. See: https:
+//nextjs.org/docs/mes
+sages/no-img-element 
+ @next/next/no-img-el
+ement
+
+./src/app/(main)/cust
+omer/marketplace/page
+.tsx
+52:17  Warning: 
+'session' is 
+assigned a value but 
+never used.  @typescr
+ipt-eslint/no-unused-
+vars
+
+./src/app/(main)/cust
+omer/profile/page.tsx
+26:17  Warning: 
+'session' is 
+assigned a value but 
+never used.  @typescr
+ipt-eslint/no-unused-
+vars
+29:44  Warning: 
+Unexpected any. 
+Specify a different 
+type.  @typescript-es
+lint/no-explicit-any
+
+./src/app/(main)/cust
+omer/referrals/page.t
+sx
+19:17  Warning: 
+'session' is 
+assigned a value but 
+never used.  @typescr
+ipt-eslint/no-unused-
+vars
+
+./src/app/(main)/dash
+board/page.tsx
+10:8  Warning: 
+'ArtistSettings' is 
+defined but never 
+used.  @typescript-es
+lint/no-unused-vars
+15:8  Warning: 
+'PortfolioManager' 
+is defined but never 
+used.  @typescript-es
+lint/no-unused-vars
+16:8  Warning: 
+'PortfolioGallery' 
+is defined but never 
+used.  @typescript-es
+lint/no-unused-vars
+33:44  Warning: 
+Unexpected any. 
+Specify a different 
+type.  @typescript-es
+lint/no-explicit-any
+36:44  Warning: 
+Unexpected any. 
+Specify a different 
+type.  @typescript-es
+lint/no-explicit-any
+43:10  Warning: 
+'portfolioItems' is 
+assigned a value but 
+never used.  @typescr
+ipt-eslint/no-unused-
+vars
+43:56  Warning: 
+Unexpected any. 
+Specify a different 
+type.  @typescript-es
+lint/no-explicit-any
+44:10  Warning: 
+'artistId' is 
+assigned a value but 
+never used.  @typescr
+ipt-eslint/no-unused-
+vars
+57:27  Warning: 
+Unexpected any. 
+Specify a different 
+type.  @typescript-es
+lint/no-explicit-any
+62:25  Warning: 
+Unexpected any. 
+Specify a different 
+type.  @typescript-es
+lint/no-explicit-any
+113:6  Warning: 
+React Hook useEffect 
+has a missing 
+dependency: 
+'fetchBookings'. 
+Either include it or 
+remove the 
+dependency array.  re
+act-hooks/exhaustive-
+deps
+138:6  Warning: 
+React Hook useEffect 
+has a missing 
+dependency: 
+'fetchBookings'. 
+Either include it or 
+remove the 
+dependency array.  re
+act-hooks/exhaustive-
+deps
+163:14  Warning: 
+'error' is defined 
+but never used.  @typ
+escript-eslint/no-unu
+sed-vars
+
+./src/app/(main)/gall
+ery/page.tsx
+95:58  Error: `'` 
+can be escaped with 
+`&apos;`, `&lsquo;`, 
+`&#39;`, `&rsquo;`.  
+react/no-unescaped-en
+tities
+
+./src/app/(main)/logi
+n/page.tsx
+111:17  Error: `'` 
+can be escaped with 
+`&apos;`, `&lsquo;`, 
+`&#39;`, `&rsquo;`.  
+react/no-unescaped-en
+tities
+
+./src/app/(main)/not-
+found.tsx
+10:25  Error: `'` 
+can be escaped with 
+`&apos;`, `&lsquo;`, 
+`&#39;`, `&rsquo;`.  
+react/no-unescaped-en
+tities
+10:45  Error: `'` 
+can be escaped with 
+`&apos;`, `&lsquo;`, 
+`&#39;`, `&rsquo;`.  
+react/no-unescaped-en
+tities
+10:95  Error: `'` 
+can be escaped with 
+`&apos;`, `&lsquo;`, 
+`&#39;`, `&rsquo;`.  
+react/no-unescaped-en
+tities
+
+./src/app/(main)/regi
+ster/artist/page.tsx
+21:7  Warning: 
+'validatePhone' is 
+assigned a value but 
+never used.  @typescr
+ipt-eslint/no-unused-
+vars
+83:10  Warning: 
+'otpMessage' is 
+assigned a value but 
+never used.  @typescr
+ipt-eslint/no-unused-
+vars
+111:45  Warning: 
+Unexpected any. 
+Specify a different 
+type.  @typescript-es
+lint/no-explicit-any
+147:14  Warning: 
+'err' is defined but 
+never used.  @typescr
+ipt-eslint/no-unused-
+vars
+175:14  Warning: 
+'err' is defined but 
+never used.  @typescr
+ipt-eslint/no-unused-
+vars
+182:57  Warning: 
+Unexpected any. 
+Specify a different 
+type.  @typescript-es
+lint/no-explicit-any
+289:19  Warning: 
+Unexpected any. 
+Specify a different 
+type.  @typescript-es
+lint/no-explicit-any
+
+./src/app/(main)/regi
+ster/customer/page.ts
+x
+66:45  Warning: 
+Unexpected any. 
+Specify a different 
+type.  @typescript-es
+lint/no-explicit-any
+197:9  Warning: 
+'handleStep3Submit' 
+is assigned a value 
+but never used.  @typ
+escript-eslint/no-unu
+sed-vars
+
+./src/app/(main)/regi
+ster/page.tsx
+22:27  Error: `'` 
+can be escaped with 
+`&apos;`, `&lsquo;`, 
+`&#39;`, `&rsquo;`.  
+react/no-unescaped-en
+tities
+22:52  Error: `'` 
+can be escaped with 
+`&apos;`, `&lsquo;`, 
+`&#39;`, `&rsquo;`.  
+react/no-unescaped-en
+tities
+
+./src/app/(main)/regi
+ster/success/page.tsx
+27:23  Error: `'` 
+can be escaped with 
+`&apos;`, `&lsquo;`, 
+`&#39;`, `&rsquo;`.  
+react/no-unescaped-en
+tities
+
+./src/app/(main)/term
+s/page.tsx
+8:36  Error: `"` can 
+be escaped with 
+`&quot;`, `&ldquo;`, 
+`&#34;`, `&rdquo;`.  
+react/no-unescaped-en
+tities
+8:44  Error: `"` can 
+be escaped with 
+`&quot;`, `&ldquo;`, 
+`&#34;`, `&rdquo;`.  
+react/no-unescaped-en
+tities
+8:47  Error: `"` can 
+be escaped with 
+`&quot;`, `&ldquo;`, 
+`&#34;`, `&rdquo;`.  
+react/no-unescaped-en
+tities
+8:50  Error: `"` can 
+be escaped with 
+`&quot;`, `&ldquo;`, 
+`&#34;`, `&rdquo;`.  
+react/no-unescaped-en
+tities
+8:53  Error: `"` can 
+be escaped with 
+`&quot;`, `&ldquo;`, 
+`&#34;`, `&rdquo;`.  
+react/no-unescaped-en
+tities
+8:57  Error: `"` can 
+be escaped with 
+`&quot;`, `&ldquo;`, 
+`&#34;`, `&rdquo;`.  
+react/no-unescaped-en
+tities
+8:60  Error: `"` can 
+be escaped with 
+`&quot;`, `&ldquo;`, 
+`&#34;`, `&rdquo;`.  
+react/no-unescaped-en
+tities
+8:63  Error: `"` can 
+be escaped with 
+`&quot;`, `&ldquo;`, 
+`&#34;`, `&rdquo;`.  
+react/no-unescaped-en
+tities
+8:91  Error: `"` can 
+be escaped with 
+`&quot;`, `&ldquo;`, 
+`&#34;`, `&rdquo;`.  
+react/no-unescaped-en
+tities
+8:97  Error: `"` can 
+be escaped with 
+`&quot;`, `&ldquo;`, 
+`&#34;`, `&rdquo;`.  
+react/no-unescaped-en
+tities
+
+./src/app/api/admin/a
+rtists/route.ts
+19:18  Warning: 
+Unexpected any. 
+Specify a different 
+type.  @typescript-es
+lint/no-explicit-any
+71:23  Warning: 
+Unexpected any. 
+Specify a different 
+type.  @typescript-es
+lint/no-explicit-any
+
+./src/app/api/admin/a
+rtists/[id]/analytics
+/route.ts
+58:11  Warning: 
+'pendingRevenue' is 
+assigned a value but 
+never used.  @typescr
+ipt-eslint/no-unused-
+vars
+112:24  Warning: 
+Unexpected any. 
+Specify a different 
+type.  @typescript-es
+lint/no-explicit-any
+114:7  Error: Use 
+"@ts-expect-error" 
+instead of 
+"@ts-ignore", as 
+"@ts-ignore" will do 
+nothing if the 
+following line is 
+error-free.  @typescr
+ipt-eslint/ban-ts-com
+ment
+119:7  Error: Use 
+"@ts-expect-error" 
+instead of 
+"@ts-ignore", as 
+"@ts-ignore" will do 
+nothing if the 
+following line is 
+error-free.  @typescr
+ipt-eslint/ban-ts-com
+ment
+121:21  Warning: 
+Unexpected any. 
+Specify a different 
+type.  @typescript-es
+lint/no-explicit-any
+122:23  Warning: 
+Unexpected any. 
+Specify a different 
+type.  @typescript-es
+lint/no-explicit-any
+122:31  Warning: 
+Unexpected any. 
+Specify a different 
+type.  @typescript-es
+lint/no-explicit-any
+124:14  Warning: 'e' 
+is defined but never 
+used.  @typescript-es
+lint/no-unused-vars
+155:9  Error: Use 
+"@ts-expect-error" 
+instead of 
+"@ts-ignore", as 
+"@ts-ignore" will do 
+nothing if the 
+following line is 
+error-free.  @typescr
+ipt-eslint/ban-ts-com
+ment
+156:15  Warning: 
+'bankDetails' is 
+assigned a value but 
+never used.  @typescr
+ipt-eslint/no-unused-
+vars
+162:13  Warning: 'e' 
+is defined but never 
+used.  @typescript-es
+lint/no-unused-vars
+169:9  Error: Use 
+"@ts-expect-error" 
+instead of 
+"@ts-ignore", as 
+"@ts-ignore" will do 
+nothing if the 
+following line is 
+error-free.  @typescr
+ipt-eslint/ban-ts-com
+ment
+173:13  Warning: 'e' 
+is defined but never 
+used.  @typescript-es
+lint/no-unused-vars
+
+./src/app/api/admin/a
+rtists/[id]/payouts/r
+oute.ts
+29:5  Error: Use 
+"@ts-expect-error" 
+instead of 
+"@ts-ignore", as 
+"@ts-ignore" will do 
+nothing if the 
+following line is 
+error-free.  @typescr
+ipt-eslint/ban-ts-com
+ment
+
+./src/app/api/admin/c
+ampaigns/route.ts
+7:27  Warning: 
+'request' is defined 
+but never used.  @typ
+escript-eslint/no-unu
+sed-vars
+
+./src/app/api/admin/c
+ustomers/route.ts
+16:11  Warning: 
+'status' is assigned 
+a value but never 
+used.  @typescript-es
+lint/no-unused-vars
+18:18  Warning: 
+Unexpected any. 
+Specify a different 
+type.  @typescript-es
+lint/no-explicit-any
+
+./src/app/api/admin/c
+ustomers/[id]/actions
+/route.ts
+23:7  Error: Use 
+"@ts-expect-error" 
+instead of 
+"@ts-ignore", as 
+"@ts-ignore" will do 
+nothing if the 
+following line is 
+error-free.  @typescr
+ipt-eslint/ban-ts-com
+ment
+
+./src/app/api/admin/c
+ustomers/[id]/analyti
+cs/route.ts
+27:9  Error: Use 
+"@ts-expect-error" 
+instead of 
+"@ts-ignore", as 
+"@ts-ignore" will do 
+nothing if the 
+following line is 
+error-free.  @typescr
+ipt-eslint/ban-ts-com
+ment
+74:34  Warning: 
+Unexpected any. 
+Specify a different 
+type.  @typescript-es
+lint/no-explicit-any
+
+./src/app/api/admin/f
+lash-sales/route.ts
+7:27  Warning: 
+'request' is defined 
+but never used.  @typ
+escript-eslint/no-unu
+sed-vars
+87:7  Warning: 
+'maxPerCustomer' is 
+assigned a value but 
+never used.  @typescr
+ipt-eslint/no-unused-
+vars
+
+./src/app/api/admin/p
+ayouts/import/route.t
+s
+37:20  Warning: 
+Unexpected any. 
+Specify a different 
+type.  @typescript-es
+lint/no-explicit-any
+38:22  Warning: 
+Unexpected any. 
+Specify a different 
+type.  @typescript-es
+lint/no-explicit-any
+77:20  Warning: 
+Unexpected any. 
+Specify a different 
+type.  @typescript-es
+lint/no-explicit-any
+
+./src/app/api/admin/p
+ayouts/route.ts
+21:18  Warning: 
+Unexpected any. 
+Specify a different 
+type.  @typescript-es
+lint/no-explicit-any
+93:23  Warning: 
+Unexpected any. 
+Specify a different 
+type.  @typescript-es
+lint/no-explicit-any
+165:22  Warning: 
+Unexpected any. 
+Specify a different 
+type.  @typescript-es
+lint/no-explicit-any
+
+./src/app/api/admin/p
+romos/route.ts
+7:27  Warning: 'req' 
+is defined but never 
+used.  @typescript-es
+lint/no-unused-vars
+18:12  Warning: 
+'error' is defined 
+but never used.  @typ
+escript-eslint/no-unu
+sed-vars
+53:19  Warning: 
+Unexpected any. 
+Specify a different 
+type.  @typescript-es
+lint/no-explicit-any
+77:12  Warning: 
+'error' is defined 
+but never used.  @typ
+escript-eslint/no-unu
+sed-vars
+99:12  Warning: 
+'error' is defined 
+but never used.  @typ
+escript-eslint/no-unu
+sed-vars
+
+./src/app/api/admin/p
+romos/[id]/route.ts
+22:13  Error: Use 
+"@ts-expect-error" 
+instead of 
+"@ts-ignore", as 
+"@ts-ignore" will do 
+nothing if the 
+following line is 
+error-free.  @typescr
+ipt-eslint/ban-ts-com
+ment
+28:13  Error: Use 
+"@ts-expect-error" 
+instead of 
+"@ts-ignore", as 
+"@ts-ignore" will do 
+nothing if the 
+following line is 
+error-free.  @typescr
+ipt-eslint/ban-ts-com
+ment
+
+./src/app/api/admin/r
+eputation/resolve/rou
+te.ts
+32:22  Warning: 
+'action' is assigned 
+a value but never 
+used.  @typescript-es
+lint/no-unused-vars
+
+./src/app/api/admin/r
+eputation/route.ts
+35:24  Warning: 
+Unexpected any. 
+Specify a different 
+type.  @typescript-es
+lint/no-explicit-any
+
+./src/app/api/admin/r
+eputation/status/rout
+e.ts
+5:38  Warning: 'sendA
+dminAlertEmail' is 
+defined but never 
+used.  @typescript-es
+lint/no-unused-vars
+
+./src/app/api/admin/s
+ettings/route.ts
+14:27  Warning: 
+'request' is defined 
+but never used.  @typ
+escript-eslint/no-unu
+sed-vars
+36:12  Warning: 
+'error' is defined 
+but never used.  @typ
+escript-eslint/no-unu
+sed-vars
+
+./src/app/api/artist/
+analytics/route.ts
+86:13  Warning: 'd' 
+is never reassigned. 
+Use 'const' instead. 
+ prefer-const
+237:12  Warning: 
+'error' is defined 
+but never used.  @typ
+escript-eslint/no-unu
+sed-vars
+
+./src/app/api/artist/
+availability/route.ts
+6:27  Warning: 'req' 
+is defined but never 
+used.  @typescript-es
+lint/no-unused-vars
+21:12  Warning: 
+'error' is defined 
+but never used.  @typ
+escript-eslint/no-unu
+sed-vars
+51:12  Warning: 
+'error' is defined 
+but never used.  @typ
+escript-eslint/no-unu
+sed-vars
+80:12  Warning: 
+'error' is defined 
+but never used.  @typ
+escript-eslint/no-unu
+sed-vars
+
+./src/app/api/artist/
+banking/route.ts
+7:27  Warning: 'req' 
+is defined but never 
+used.  @typescript-es
+lint/no-unused-vars
+22:5  Error: Use 
+"@ts-expect-error" 
+instead of 
+"@ts-ignore", as 
+"@ts-ignore" will do 
+nothing if the 
+following line is 
+error-free.  @typescr
+ipt-eslint/ban-ts-com
+ment
+59:5  Error: Use 
+"@ts-expect-error" 
+instead of 
+"@ts-ignore", as 
+"@ts-ignore" will do 
+nothing if the 
+following line is 
+error-free.  @typescr
+ipt-eslint/ban-ts-com
+ment
+
+./src/app/api/artist/
+bookings/route.ts
+35:24  Warning: 
+Unexpected any. 
+Specify a different 
+type.  @typescript-es
+lint/no-explicit-any
+
+./src/app/api/artist/
+complaints/route.ts
+91:27  Warning: 
+'request' is defined 
+but never used.  @typ
+escript-eslint/no-unu
+sed-vars
+
+./src/app/api/artist/
+complete-profile/rout
+e.ts
+146:19  Warning: 
+Unexpected any. 
+Specify a different 
+type.  @typescript-es
+lint/no-explicit-any
+
+./src/app/api/artist/
+dashboard/community/r
+oute.ts
+6:27  Warning: 'req' 
+is defined but never 
+used.  @typescript-es
+lint/no-unused-vars
+
+./src/app/api/artist/
+dashboard/rewards/rou
+te.ts
+6:27  Warning: 'req' 
+is defined but never 
+used.  @typescript-es
+lint/no-unused-vars
+
+./src/app/api/artist/
+payouts/route.ts
+7:27  Warning: 
+'request' is defined 
+but never used.  @typ
+escript-eslint/no-unu
+sed-vars
+76:11  Warning: 
+'availableBalance' 
+is assigned a value 
+but never used.  @typ
+escript-eslint/no-unu
+sed-vars
+
+./src/app/api/artist/
+profile/route.ts
+7:27  Warning: 'req' 
+is defined but never 
+used.  @typescript-es
+lint/no-unused-vars
+32:14  Warning: 'e' 
+is defined but never 
+used.  @typescript-es
+lint/no-unused-vars
+53:57  Warning: 
+'expertise' is 
+assigned a value but 
+never used.  @typescr
+ipt-eslint/no-unused-
+vars
+55:21  Warning: 
+'partyAirbrush' is 
+assigned a value but 
+never used.  @typescr
+ipt-eslint/no-unused-
+vars
+55:36  Warning: 
+'partyHD' is 
+assigned a value but 
+never used.  @typescr
+ipt-eslint/no-unused-
+vars
+56:20  Warning: 
+'bridalMehndi' is 
+assigned a value but 
+never used.  @typescr
+ipt-eslint/no-unused-
+vars
+
+./src/app/api/artists
+/manage/[id]/route.ts
+60:7  Warning: 
+'specialties' is 
+assigned a value but 
+never used.  @typescr
+ipt-eslint/no-unused-
+vars
+
+./src/app/api/artists
+/public/[id]/route.ts
+51:17  Warning: 'e' 
+is defined but never 
+used.  @typescript-es
+lint/no-unused-vars
+
+./src/app/api/artists
+/route.ts
+2:10  Warning: 
+'getServerSession' 
+is defined but never 
+used.  @typescript-es
+lint/no-unused-vars
+3:10  Warning: 
+'authOptions' is 
+defined but never 
+used.  @typescript-es
+lint/no-unused-vars
+21:18  Warning: 
+Unexpected any. 
+Specify a different 
+type.  @typescript-es
+lint/no-explicit-any
+
+./src/app/api/auth/de
+v-google/route.ts
+3:8  Warning: 
+'bcrypt' is defined 
+but never used.  @typ
+escript-eslint/no-unu
+sed-vars
+4:10  Warning: 
+'cookies' is defined 
+but never used.  @typ
+escript-eslint/no-unu
+sed-vars
+22:13  Warning: 
+'callbackUrl' is 
+assigned a value but 
+never used.  @typescr
+ipt-eslint/no-unused-
+vars
+43:14  Warning: 
+Unexpected any. 
+Specify a different 
+type.  @typescript-es
+lint/no-explicit-any
+
+./src/app/api/auth/re
+gister/route.ts
+8:63  Warning: 
+'occasions' is 
+assigned a value but 
+never used.  @typescr
+ipt-eslint/no-unused-
+vars
+8:74  Warning: 
+'referralSource' is 
+assigned a value but 
+never used.  @typescr
+ipt-eslint/no-unused-
+vars
+8:90  Warning: 
+'role' is assigned a 
+value but never 
+used.  @typescript-es
+lint/no-unused-vars
+8:96  Warning: 
+'emailVerified' is 
+assigned a value but 
+never used.  @typescr
+ipt-eslint/no-unused-
+vars
+8:111  Warning: 
+'phoneVerified' is 
+assigned a value but 
+never used.  @typescr
+ipt-eslint/no-unused-
+vars
+
+./src/app/api/availab
+ility/route.ts
+44:12  Warning: 
+'error' is defined 
+but never used.  @typ
+escript-eslint/no-unu
+sed-vars
+92:12  Warning: 
+'error' is defined 
+but never used.  @typ
+escript-eslint/no-unu
+sed-vars
+112:12  Warning: 
+'error' is defined 
+but never used.  @typ
+escript-eslint/no-unu
+sed-vars
+
+./src/app/api/booking
+s/route.ts
+47:47  Warning: 
+'eventTime' is 
+assigned a value but 
+never used.  @typescr
+ipt-eslint/no-unused-
+vars
+62:58  Warning: 
+Unexpected any. 
+Specify a different 
+type.  @typescript-es
+lint/no-explicit-any
+277:19  Warning: 
+Unexpected any. 
+Specify a different 
+type.  @typescript-es
+lint/no-explicit-any
+308:18  Warning: 
+Unexpected any. 
+Specify a different 
+type.  @typescript-es
+lint/no-explicit-any
+
+./src/app/api/booking
+s/[id]/route.ts
+259:11  Warning: 
+'isArtist' is 
+assigned a value but 
+never used.  @typescr
+ipt-eslint/no-unused-
+vars
+259:60  Warning: 
+Unexpected any. 
+Specify a different 
+type.  @typescript-es
+lint/no-explicit-any
+
+./src/app/api/chat/co
+nversations/route.ts
+7:27  Warning: 
+'request' is defined 
+but never used.  @typ
+escript-eslint/no-unu
+sed-vars
+78:9  Warning: 
+'targetArtistId' is 
+never reassigned. 
+Use 'const' instead. 
+ prefer-const
+
+./src/app/api/custome
+r/achievements/route.
+ts
+10:27  Warning: 
+'request' is defined 
+but never used.  @typ
+escript-eslint/no-unu
+sed-vars
+52:28  Warning: 
+'request' is defined 
+but never used.  @typ
+escript-eslint/no-unu
+sed-vars
+
+./src/app/api/custome
+r/campaigns/route.ts
+7:27  Warning: 
+'request' is defined 
+but never used.  @typ
+escript-eslint/no-unu
+sed-vars
+
+./src/app/api/custome
+r/dashboard/analytics
+/route.ts
+9:27  Warning: 
+'request' is defined 
+but never used.  @typ
+escript-eslint/no-unu
+sed-vars
+
+./src/app/api/custome
+r/dashboard/bookings/
+route.ts
+28:18  Warning: 
+Unexpected any. 
+Specify a different 
+type.  @typescript-es
+lint/no-explicit-any
+73:11  Warning: 
+'analytics' is 
+assigned a value but 
+never used.  @typescr
+ipt-eslint/no-unused-
+vars
+
+./src/app/api/custome
+r/dashboard/overview/
+route.ts
+8:10  Warning: 'calcu
+lateCustomerTier' is 
+defined but never 
+used.  @typescript-es
+lint/no-unused-vars
+11:27  Warning: 
+'request' is defined 
+but never used.  @typ
+escript-eslint/no-unu
+sed-vars
+121:63  Warning: 
+Unexpected any. 
+Specify a different 
+type.  @typescript-es
+lint/no-explicit-any
+
+./src/app/api/custome
+r/dashboard/referrals
+/route.ts
+10:27  Warning: 
+'request' is defined 
+but never used.  @typ
+escript-eslint/no-unu
+sed-vars
+
+./src/app/api/custome
+r/dashboard/reputatio
+n/route.ts
+10:27  Warning: 
+'request' is defined 
+but never used.  @typ
+escript-eslint/no-unu
+sed-vars
+
+./src/app/api/custome
+r/leaderboard/[catego
+ry]/route.ts
+46:33  Warning: 
+Unexpected any. 
+Specify a different 
+type.  @typescript-es
+lint/no-explicit-any
+47:31  Warning: 
+Unexpected any. 
+Specify a different 
+type.  @typescript-es
+lint/no-explicit-any
+62:33  Warning: 
+Unexpected any. 
+Specify a different 
+type.  @typescript-es
+lint/no-explicit-any
+63:31  Warning: 
+Unexpected any. 
+Specify a different 
+type.  @typescript-es
+lint/no-explicit-any
+
+./src/app/api/custome
+r/marketplace/redempt
+ions/route.ts
+7:27  Warning: 
+'request' is defined 
+but never used.  @typ
+escript-eslint/no-unu
+sed-vars
+
+./src/app/api/custome
+r/marketplace/route.t
+s
+7:3  Warning: 
+'getUserRedemptions' 
+is defined but never 
+used.  @typescript-es
+lint/no-unused-vars
+11:27  Warning: 
+'request' is defined 
+but never used.  @typ
+escript-eslint/no-unu
+sed-vars
+
+./src/app/api/custome
+r/profile/route.ts
+8:27  Warning: 
+'request' is defined 
+but never used.  @typ
+escript-eslint/no-unu
+sed-vars
+80:23  Warning: 
+Unexpected any. 
+Specify a different 
+type.  @typescript-es
+lint/no-explicit-any
+
+./src/app/api/custome
+r/promo-codes/validat
+e/route.ts
+5:8  Warning: 
+'prisma' is defined 
+but never used.  @typ
+escript-eslint/no-unu
+sed-vars
+
+./src/app/api/custome
+r/referrals/route.ts
+8:27  Warning: 
+'request' is defined 
+but never used.  @typ
+escript-eslint/no-unu
+sed-vars
+
+./src/app/api/debug/s
+eed-community/route.t
+s
+7:28  Warning: 'req' 
+is defined but never 
+used.  @typescript-es
+lint/no-unused-vars
+98:16  Warning: 'e' 
+is defined but never 
+used.  @typescript-es
+lint/no-unused-vars
+
+./src/app/api/debug/s
+eed-test-artist/route
+.ts
+43:19  Warning: 
+Unexpected any. 
+Specify a different 
+type.  @typescript-es
+lint/no-explicit-any
+
+./src/app/api/earning
+s/route.ts
+27:23  Warning: 
+Unexpected any. 
+Specify a different 
+type.  @typescript-es
+lint/no-explicit-any
+131:28  Warning: 
+'request' is defined 
+but never used.  @typ
+escript-eslint/no-unu
+sed-vars
+145:12  Warning: 
+'error' is defined 
+but never used.  @typ
+escript-eslint/no-unu
+sed-vars
+
+./src/app/api/payment
+s/create-order/route.
+ts
+70:30  Warning: A 
+`require()` style 
+import is forbidden. 
+ @typescript-eslint/n
+o-require-imports
+
+./src/app/api/payment
+s/refund/route.ts
+79:88  Warning: 
+Unexpected any. 
+Specify a different 
+type.  @typescript-es
+lint/no-explicit-any
+
+./src/app/api/user/co
+mplete-profile/route.
+ts
+15:32  Warning: 
+'occasions' is 
+assigned a value but 
+never used.  @typescr
+ipt-eslint/no-unused-
+vars
+15:43  Warning: 
+'referralSource' is 
+assigned a value but 
+never used.  @typescr
+ipt-eslint/no-unused-
+vars
+
+./src/app/api/user/no
+tifications/route.ts
+7:27  Warning: 'req' 
+is defined but never 
+used.  @typescript-es
+lint/no-unused-vars
+35:27  Warning: 
+'req' is defined but 
+never used.  @typescr
+ipt-eslint/no-unused-
+vars
+
+./src/app/api/webhook
+s/razorpay/route.ts
+4:40  Warning: 'sendB
+ookingCancellationEma
+il' is defined but 
+never used.  @typescr
+ipt-eslint/no-unused-
+vars
+21:18  Warning: 
+Unexpected any. 
+Specify a different 
+type.  @typescript-es
+lint/no-explicit-any
+
+./src/components/admi
+n/ApplicationDetailMo
+dal.tsx
+7:11  Warning: 
+Unexpected any. 
+Specify a different 
+type.  @typescript-es
+lint/no-explicit-any
+
+./src/components/admi
+n/BookingsChart.tsx
+15:9  Warning: 
+Unexpected any. 
+Specify a different 
+type.  @typescript-es
+lint/no-explicit-any
+
+./src/components/admi
+n/DataTable.tsx
+9:20  Warning: 
+Unexpected any. 
+Specify a different 
+type.  @typescript-es
+lint/no-explicit-any
+
+./src/components/admi
+n/RevenueChart.tsx
+4:3  Warning: 
+'LineChart' is 
+defined but never 
+used.  @typescript-es
+lint/no-unused-vars
+5:3  Warning: 'Line' 
+is defined but never 
+used.  @typescript-es
+lint/no-unused-vars
+71:32  Warning: 
+Unexpected any. 
+Specify a different 
+type.  @typescript-es
+lint/no-explicit-any
+
+./src/components/Arti
+stFeed.tsx
+44:6  Warning: React 
+Hook useEffect has a 
+missing dependency: 
+'fetchPosts'. Either 
+include it or remove 
+the dependency 
+array.  react-hooks/e
+xhaustive-deps
+
+./src/components/Avai
+labilityCalendar.tsx
+13:52  Warning: 
+Unexpected any. 
+Specify a different 
+type.  @typescript-es
+lint/no-explicit-any
+14:44  Warning: 
+Unexpected any. 
+Specify a different 
+type.  @typescript-es
+lint/no-explicit-any
+15:10  Warning: 
+'loading' is 
+assigned a value but 
+never used.  @typescr
+ipt-eslint/no-unused-
+vars
+31:6  Warning: React 
+Hook useEffect has a 
+missing dependency: 
+'fetchAvailability'. 
+Either include it or 
+remove the 
+dependency array.  re
+act-hooks/exhaustive-
+deps
+31:7  Warning: React 
+Hook useEffect has a 
+complex expression 
+in the dependency 
+array. Extract it to 
+a separate variable 
+so it can be 
+statically checked.  
+react-hooks/exhaustiv
+e-deps
+60:9  Warning: 
+'isDateBooked' is 
+assigned a value but 
+never used.  @typescr
+ipt-eslint/no-unused-
+vars
+60:25  Warning: 
+'dateStr' is defined 
+but never used.  @typ
+escript-eslint/no-unu
+sed-vars
+
+./src/components/Chat
+/ChatWindow.tsx
+49:7  Error: Error: 
+Calling setState 
+synchronously within 
+an effect can 
+trigger cascading 
+renders
+
+Effects are intended 
+to synchronize state 
+between React and 
+external systems 
+such as manually 
+updating the DOM, 
+state management 
+libraries, or other 
+platform APIs. In 
+general, the body of 
+an effect should do 
+one or both of the 
+following:
+* Update external 
+systems with the 
+latest state from 
+React.
+* Subscribe for 
+updates from some 
+external system, 
+calling setState in 
+a callback function 
+when external state 
+changes.
+
+Calling setState 
+synchronously within 
+an effect body 
+causes cascading 
+renders that can 
+hurt performance, 
+and is not 
+recommended. (https:/
+/react.dev/learn/you-
+might-not-need-an-eff
+ect).
+
+E:\Code and Use 
+cases\makeup k xperts
+\app\src\components\C
+hat\ChatWindow.tsx:49
+:7
+  47 |   
+useEffect(() => {
+  48 |     if 
+(conversationId) {
+> 49 |       
+fetchMessages();
+     |       
+^^^^^^^^^^^^^ Avoid 
+calling setState() 
+directly within an 
+effect
+  50 |       // Poll 
+for new messages 
+every 5 seconds 
+(simulating realtime)
+  51 |       const 
+interval = setInterva
+l(fetchMessages, 
+5000);
+  52 |       return 
+() => clearInterval(i
+nterval);  react-hook
+s/set-state-in-effect
+54:6  Warning: React 
+Hook useEffect has a 
+missing dependency: 
+'fetchMessages'. 
+Either include it or 
+remove the 
+dependency array.  re
+act-hooks/exhaustive-
+deps
+116:21  Warning: 
+Using `<img>` could 
+result in slower LCP 
+and higher 
+bandwidth. Consider 
+using `<Image />` 
+from `next/image` or 
+a custom image 
+loader to 
+automatically 
+optimize images. 
+This may incur 
+additional usage or 
+cost from your 
+provider. See: https:
+//nextjs.org/docs/mes
+sages/no-img-element 
+ @next/next/no-img-el
+ement
+
+./src/components/Chat
+/ConversationList.tsx
+84:17  Warning: 
+Using `<img>` could 
+result in slower LCP 
+and higher 
+bandwidth. Consider 
+using `<Image />` 
+from `next/image` or 
+a custom image 
+loader to 
+automatically 
+optimize images. 
+This may incur 
+additional usage or 
+cost from your 
+provider. See: https:
+//nextjs.org/docs/mes
+sages/no-img-element 
+ @next/next/no-img-el
+ement
+
+./src/components/dash
+board/ArtistAnalytics
+.tsx
+9:46  Warning: 
+Unexpected any. 
+Specify a different 
+type.  @typescript-es
+lint/no-explicit-any
+43:50  Warning: 
+Unexpected any. 
+Specify a different 
+type.  @typescript-es
+lint/no-explicit-any
+49:58  Warning: 
+Unexpected any. 
+Specify a different 
+type.  @typescript-es
+lint/no-explicit-any
+49:65  Warning: 
+Unexpected any. 
+Specify a different 
+type.  @typescript-es
+lint/no-explicit-any
+57:56  Warning: 
+Unexpected any. 
+Specify a different 
+type.  @typescript-es
+lint/no-explicit-any
+76:56  Warning: 
+Unexpected any. 
+Specify a different 
+type.  @typescript-es
+lint/no-explicit-any
+122:53  Warning: 
+Unexpected any. 
+Specify a different 
+type.  @typescript-es
+lint/no-explicit-any
+191:54  Warning: 
+Unexpected any. 
+Specify a different 
+type.  @typescript-es
+lint/no-explicit-any
+
+./src/components/dash
+board/ArtistEarnings.
+tsx
+8:36  Warning: 
+Unexpected any. 
+Specify a different 
+type.  @typescript-es
+lint/no-explicit-any
+48:5  Error: Error: 
+Calling setState 
+synchronously within 
+an effect can 
+trigger cascading 
+renders
+
+Effects are intended 
+to synchronize state 
+between React and 
+external systems 
+such as manually 
+updating the DOM, 
+state management 
+libraries, or other 
+platform APIs. In 
+general, the body of 
+an effect should do 
+one or both of the 
+following:
+* Update external 
+systems with the 
+latest state from 
+React.
+* Subscribe for 
+updates from some 
+external system, 
+calling setState in 
+a callback function 
+when external state 
+changes.
+
+Calling setState 
+synchronously within 
+an effect body 
+causes cascading 
+renders that can 
+hurt performance, 
+and is not 
+recommended. (https:/
+/react.dev/learn/you-
+might-not-need-an-eff
+ect).
+
+E:\Code and Use 
+cases\makeup k xperts
+\app\src\components\d
+ashboard\ArtistEarnin
+gs.tsx:48:5
+  46 |   
+useEffect(() => {
+  47 |     // 
+Simulate loading 
+delay for realism
+> 48 |     
+setLoading(true);
+     |     
+^^^^^^^^^^ Avoid 
+calling setState() 
+directly within an 
+effect
+  49 |     const 
+timer = 
+setTimeout(() => {
+  50 |       
+setData(mockData);
+  51 |       
+setLoading(false);  r
+eact-hooks/set-state-
+in-effect
+54:6  Warning: React 
+Hook useEffect has a 
+missing dependency: 
+'mockData'. Either 
+include it or remove 
+the dependency 
+array.  react-hooks/e
+xhaustive-deps
+74:44  Warning: 
+Unexpected any. 
+Specify a different 
+type.  @typescript-es
+lint/no-explicit-any
+84:25  Warning: 
+Unexpected any. 
+Specify a different 
+type.  @typescript-es
+lint/no-explicit-any
+98:20  Warning: 
+Unexpected any. 
+Specify a different 
+type.  @typescript-es
+lint/no-explicit-any
+235:54  Warning: 
+Unexpected any. 
+Specify a different 
+type.  @typescript-es
+lint/no-explicit-any
+272:60  Warning: 
+Unexpected any. 
+Specify a different 
+type.  @typescript-es
+lint/no-explicit-any
+
+./src/components/dash
+board/ArtistFollowers
+.tsx
+4:10  Warning: 
+'Icons' is defined 
+but never used.  @typ
+escript-eslint/no-unu
+sed-vars
+7:36  Warning: 
+Unexpected any. 
+Specify a different 
+type.  @typescript-es
+lint/no-explicit-any
+35:21  Warning: 
+Unexpected any. 
+Specify a different 
+type.  @typescript-es
+lint/no-explicit-any
+98:42  Warning: 
+Unexpected any. 
+Specify a different 
+type.  @typescript-es
+lint/no-explicit-any
+109:25  Warning: 
+Using `<img>` could 
+result in slower LCP 
+and higher 
+bandwidth. Consider 
+using `<Image />` 
+from `next/image` or 
+a custom image 
+loader to 
+automatically 
+optimize images. 
+This may incur 
+additional usage or 
+cost from your 
+provider. See: https:
+//nextjs.org/docs/mes
+sages/no-img-element 
+ @next/next/no-img-el
+ement
+137:38  Warning: 
+Unexpected any. 
+Specify a different 
+type.  @typescript-es
+lint/no-explicit-any
+149:132  Error: `"` 
+can be escaped with 
+`&quot;`, `&ldquo;`, 
+`&#34;`, `&rdquo;`.  
+react/no-unescaped-en
+tities
+149:146  Error: `"` 
+can be escaped with 
+`&quot;`, `&ldquo;`, 
+`&#34;`, `&rdquo;`.  
+react/no-unescaped-en
+tities
+
+./src/components/dash
+board/ArtistRewards.t
+sx
+9:36  Warning: 
+Unexpected any. 
+Specify a different 
+type.  @typescript-es
+lint/no-explicit-any
+34:21  Warning: 
+Unexpected any. 
+Specify a different 
+type.  @typescript-es
+lint/no-explicit-any
+110:143  Warning: 
+Unexpected any. 
+Specify a different 
+type.  @typescript-es
+lint/no-explicit-any
+151:133  Warning: 
+Unexpected any. 
+Specify a different 
+type.  @typescript-es
+lint/no-explicit-any
+
+./src/components/dash
+board/ArtistSettings.
+tsx
+18:44  Warning: 
+Unexpected any. 
+Specify a different 
+type.  @typescript-es
+lint/no-explicit-any
+51:26  Warning: 
+Unexpected any. 
+Specify a different 
+type.  @typescript-es
+lint/no-explicit-any
+64:26  Warning: 
+Unexpected any. 
+Specify a different 
+type.  @typescript-es
+lint/no-explicit-any
+70:26  Warning: 
+Unexpected any. 
+Specify a different 
+type.  @typescript-es
+lint/no-explicit-any
+74:24  Warning: 
+Unexpected any. 
+Specify a different 
+type.  @typescript-es
+lint/no-explicit-any
+81:30  Warning: 
+Unexpected any. 
+Specify a different 
+type.  @typescript-es
+lint/no-explicit-any
+84:30  Warning: 
+Unexpected any. 
+Specify a different 
+type.  @typescript-es
+lint/no-explicit-any
+105:14  Warning: 
+'error' is defined 
+but never used.  @typ
+escript-eslint/no-unu
+sed-vars
+355:64  Warning: 
+Unexpected any. 
+Specify a different 
+type.  @typescript-es
+lint/no-explicit-any
+399:95  Warning: 
+Unexpected any. 
+Specify a different 
+type.  @typescript-es
+lint/no-explicit-any
+412:65  Error: `"` 
+can be escaped with 
+`&quot;`, `&ldquo;`, 
+`&#34;`, `&rdquo;`.  
+react/no-unescaped-en
+tities
+412:79  Error: `"` 
+can be escaped with 
+`&quot;`, `&ldquo;`, 
+`&#34;`, `&rdquo;`.  
+react/no-unescaped-en
+tities
+
+./src/components/dash
+board/AvailabilityMan
+ager.tsx
+16:40  Warning: 
+Unexpected any. 
+Specify a different 
+type.  @typescript-es
+lint/no-explicit-any
+58:14  Warning: 
+'error' is defined 
+but never used.  @typ
+escript-eslint/no-unu
+sed-vars
+
+./src/components/dash
+board/ShareableProfil
+e.tsx
+11:40  Warning: 
+Unexpected any. 
+Specify a different 
+type.  @typescript-es
+lint/no-explicit-any
+40:14  Warning: 'e' 
+is defined but never 
+used.  @typescript-es
+lint/no-unused-vars
+53:20  Warning: 
+'err' is defined but 
+never used.  @typescr
+ipt-eslint/no-unused-
+vars
+94:23  Warning: 
+Using `<img>` could 
+result in slower LCP 
+and higher 
+bandwidth. Consider 
+using `<Image />` 
+from `next/image` or 
+a custom image 
+loader to 
+automatically 
+optimize images. 
+This may incur 
+additional usage or 
+cost from your 
+provider. See: https:
+//nextjs.org/docs/mes
+sages/no-img-element 
+ @next/next/no-img-el
+ement
+109:33  Warning: 
+Using `<img>` could 
+result in slower LCP 
+and higher 
+bandwidth. Consider 
+using `<Image />` 
+from `next/image` or 
+a custom image 
+loader to 
+automatically 
+optimize images. 
+This may incur 
+additional usage or 
+cost from your 
+provider. See: https:
+//nextjs.org/docs/mes
+sages/no-img-element 
+ @next/next/no-img-el
+ement
+
+./src/components/Erro
+rBoundary.tsx
+25:46  Warning: 
+Unexpected any. 
+Specify a different 
+type.  @typescript-es
+lint/no-explicit-any
+36:18  Error: `'` 
+can be escaped with 
+`&apos;`, `&lsquo;`, 
+`&#39;`, `&rsquo;`.  
+react/no-unescaped-en
+tities
+
+./src/components/Foll
+owButton.tsx
+24:6  Warning: React 
+Hook useEffect has a 
+missing dependency: 
+'checkFollowStatus'. 
+Either include it or 
+remove the 
+dependency array.  re
+act-hooks/exhaustive-
+deps
+
+./src/components/Foot
+er.tsx
+15:24  Error: `'` 
+can be escaped with 
+`&apos;`, `&lsquo;`, 
+`&#39;`, `&rsquo;`.  
+react/no-unescaped-en
+tities
+22:34  Error: `'` 
+can be escaped with 
+`&apos;`, `&lsquo;`, 
+`&#39;`, `&rsquo;`.  
+react/no-unescaped-en
+tities
+39:26  Error: `'` 
+can be escaped with 
+`&apos;`, `&lsquo;`, 
+`&#39;`, `&rsquo;`.  
+react/no-unescaped-en
+tities
+
+./src/components/Head
+er.tsx
+23:10  Warning: 
+'lastScrollY' is 
+assigned a value but 
+never used.  @typescr
+ipt-eslint/no-unused-
+vars
+224:42  Warning: 
+Unexpected any. 
+Specify a different 
+type.  @typescript-es
+lint/no-explicit-any
+224:87  Warning: 
+Unexpected any. 
+Specify a different 
+type.  @typescript-es
+lint/no-explicit-any
+
+./src/components/home
+/HomeClient.tsx
+35:20  Warning: 
+Unexpected any. 
+Specify a different 
+type.  @typescript-es
+lint/no-explicit-any
+61:37  Error: `'` 
+can be escaped with 
+`&apos;`, `&lsquo;`, 
+`&#39;`, `&rsquo;`.  
+react/no-unescaped-en
+tities
+283:29  Error: `'` 
+can be escaped with 
+`&apos;`, `&lsquo;`, 
+`&#39;`, `&rsquo;`.  
+react/no-unescaped-en
+tities
+305:32  Error: `'` 
+can be escaped with 
+`&apos;`, `&lsquo;`, 
+`&#39;`, `&rsquo;`.  
+react/no-unescaped-en
+tities
+
+./src/components/Imag
+eComparison.tsx
+59:6  Warning: React 
+Hook useEffect has 
+missing 
+dependencies: 
+'handleMouseMove' 
+and 
+'handleTouchMove'. 
+Either include them 
+or remove the 
+dependency array.  re
+act-hooks/exhaustive-
+deps
+
+./src/components/Imag
+eUpload.tsx
+94:19  Warning: 
+Unexpected any. 
+Specify a different 
+type.  @typescript-es
+lint/no-explicit-any
+112:14  Warning: 
+Using `<img>` could 
+result in slower LCP 
+and higher 
+bandwidth. Consider 
+using `<Image />` 
+from `next/image` or 
+a custom image 
+loader to 
+automatically 
+optimize images. 
+This may incur 
+additional usage or 
+cost from your 
+provider. See: https:
+//nextjs.org/docs/mes
+sages/no-img-element 
+ @next/next/no-img-el
+ement
+
+./src/components/Noti
+ficationBell.tsx
+7:8  Warning: 
+'styles' is defined 
+but never used.  @typ
+escript-eslint/no-unu
+sed-vars
+11:54  Warning: 
+Unexpected any. 
+Specify a different 
+type.  @typescript-es
+lint/no-explicit-any
+18:7  Error: Error: 
+Cannot access 
+variable before it 
+is declared
+
+`fetchNotifications` 
+is accessed before 
+it is declared, 
+which prevents the 
+earlier access from 
+updating when this 
+value changes over 
+time.
+
+E:\Code and Use 
+cases\makeup k xperts
+\app\src\components\N
+otificationBell.tsx:1
+8:7
+  16 |   
+useEffect(() => {
+  17 |     if 
+(session) {
+> 18 |       
+fetchNotifications();
+     |       
+^^^^^^^^^^^^^^^^^^ 
+`fetchNotifications` 
+accessed before it 
+is declared
+  19 |       // Poll 
+every minute 
+(optional, basic 
+real-time simulation)
+  20 |       const 
+interval = setInterva
+l(fetchNotifications,
+ 60000);
+  21 |       return 
+() => clearInterval(i
+nterval);
+
+E:\Code and Use 
+cases\makeup k xperts
+\app\src\components\N
+otificationBell.tsx:3
+7:3
+  35 |
+  36 |
+> 37 |   const 
+fetchNotifications = 
+async () => {
+     |   ^^^^^^^^^^^^
+^^^^^^^^^^^^^^^^^^^^^
+^^^^^^^
+> 38 |     try {
+     | ^^^^^^^^^
+> 39 |       const 
+res = await fetch('/a
+pi/user/notifications
+');
+     ΓÇª
+     | ^^^^^^^^^
+> 48 |     }
+     | ^^^^^^^^^
+> 49 |   };
+     | ^^^^^ 
+`fetchNotifications` 
+is declared here
+  50 |
+  51 |   const 
+markAsRead = async 
+() => {
+  52 |     if 
+(unreadCount > 0) {  
+react-hooks/immutabil
+ity
+
+./src/components/Port
+folioGallery.tsx
+5:8  Warning: 
+'Image' is defined 
+but never used.  @typ
+escript-eslint/no-unu
+sed-vars
+126:15  Warning: 
+Using `<img>` could 
+result in slower LCP 
+and higher 
+bandwidth. Consider 
+using `<Image />` 
+from `next/image` or 
+a custom image 
+loader to 
+automatically 
+optimize images. 
+This may incur 
+additional usage or 
+cost from your 
+provider. See: https:
+//nextjs.org/docs/mes
+sages/no-img-element 
+ @next/next/no-img-el
+ement
+232:15  Warning: 
+Using `<img>` could 
+result in slower LCP 
+and higher 
+bandwidth. Consider 
+using `<Image />` 
+from `next/image` or 
+a custom image 
+loader to 
+automatically 
+optimize images. 
+This may incur 
+additional usage or 
+cost from your 
+provider. See: https:
+//nextjs.org/docs/mes
+sages/no-img-element 
+ @next/next/no-img-el
+ement
+
+./src/components/Port
+folioManager.tsx
+16:17  Warning: 
+'session' is 
+assigned a value but 
+never used.  @typescr
+ipt-eslint/no-unused-
+vars
+
+./src/components/Revi
+ewForm.tsx
+38:14  Warning: 
+'err' is defined but 
+never used.  @typescr
+ipt-eslint/no-unused-
+vars
+
+./src/components/sear
+ch/ArtistCard.tsx
+24:11  Warning: 
+Using `<img>` could 
+result in slower LCP 
+and higher 
+bandwidth. Consider 
+using `<Image />` 
+from `next/image` or 
+a custom image 
+loader to 
+automatically 
+optimize images. 
+This may incur 
+additional usage or 
+cost from your 
+provider. See: https:
+//nextjs.org/docs/mes
+sages/no-img-element 
+ @next/next/no-img-el
+ement
+
+./src/components/sear
+ch/ArtistGrid.tsx
+7:12  Warning: 
+Unexpected any. 
+Specify a different 
+type.  @typescript-es
+lint/no-explicit-any
+
+./src/components/sear
+ch/SearchFilters.tsx
+3:27  Warning: 
+'useEffect' is 
+defined but never 
+used.  @typescript-es
+lint/no-unused-vars
+
+./src/components/Test
+imonialCarousel.tsx
+73:37  Error: `"` 
+can be escaped with 
+`&quot;`, `&ldquo;`, 
+`&#34;`, `&rdquo;`.  
+react/no-unescaped-en
+tities
+73:53  Error: `"` 
+can be escaped with 
+`&quot;`, `&ldquo;`, 
+`&#34;`, `&rdquo;`.  
+react/no-unescaped-en
+tities
+
+./src/components/Vide
+oBackground.tsx
+20:38  Warning: 
+Unexpected any. 
+Specify a different 
+type.  @typescript-es
+lint/no-explicit-any
+23:5  Error: Error: 
+Calling setState 
+synchronously within 
+an effect can 
+trigger cascading 
+renders
+
+Effects are intended 
+to synchronize state 
+between React and 
+external systems 
+such as manually 
+updating the DOM, 
+state management 
+libraries, or other 
+platform APIs. In 
+general, the body of 
+an effect should do 
+one or both of the 
+following:
+* Update external 
+systems with the 
+latest state from 
+React.
+* Subscribe for 
+updates from some 
+external system, 
+calling setState in 
+a callback function 
+when external state 
+changes.
+
+Calling setState 
+synchronously within 
+an effect body 
+causes cascading 
+renders that can 
+hurt performance, 
+and is not 
+recommended. (https:/
+/react.dev/learn/you-
+might-not-need-an-eff
+ect).
+
+E:\Code and Use 
+cases\makeup k xperts
+\app\src\components\V
+ideoBackground.tsx:23
+:5
+  21 |     const 
+isGoodConnection = 
+!connection || connec
+tion.effectiveType 
+=== '4g';
+  22 |     
+> 23 |     setUseVide
+o(isDesktop && 
+isGoodConnection && 
+!!videoSrc);
+     |     
+^^^^^^^^^^^ Avoid 
+calling setState() 
+directly within an 
+effect
+  24 |   }, 
+[videoSrc]);
+  25 |
+  26 |   return (  re
+act-hooks/set-state-i
+n-effect
+
+./src/lib/analytics.t
+s
+29:15  Warning: 
+Unexpected any. 
+Specify a different 
+type.  @typescript-es
+lint/no-explicit-any
+72:3  Warning: 
+'eventData' is 
+defined but never 
+used.  @typescript-es
+lint/no-unused-vars
+72:15  Warning: 
+Unexpected any. 
+Specify a different 
+type.  @typescript-es
+lint/no-explicit-any
+87:20  Warning: 
+Unexpected any. 
+Specify a different 
+type.  @typescript-es
+lint/no-explicit-any
+202:20  Warning: 
+Unexpected any. 
+Specify a different 
+type.  @typescript-es
+lint/no-explicit-any
+467:13  Warning: 
+Unexpected any. 
+Specify a different 
+type.  @typescript-es
+lint/no-explicit-any
+
+./src/lib/artistProte
+ction.ts
+268:3  Warning: 
+'bookingId' is 
+defined but never 
+used.  @typescript-es
+lint/no-unused-vars
+425:3  Warning: 
+'artistId' is 
+defined but never 
+used.  @typescript-es
+lint/no-unused-vars
+490:3  Warning: 
+'bookingId' is 
+defined but never 
+used.  @typescript-es
+lint/no-unused-vars
+
+./src/lib/auth.ts
+5:8  Warning: 
+'NextAuth' is 
+defined but never 
+used.  @typescript-es
+lint/no-unused-vars
+135:39  Warning: 
+'trigger' is defined 
+but never used.  @typ
+escript-eslint/no-unu
+sed-vars
+139:35  Warning: 
+Unexpected any. 
+Specify a different 
+type.  @typescript-es
+lint/no-explicit-any
+169:26  Warning: 
+Unexpected any. 
+Specify a different 
+type.  @typescript-es
+lint/no-explicit-any
+170:26  Warning: 
+Unexpected any. 
+Specify a different 
+type.  @typescript-es
+lint/no-explicit-any
+171:26  Warning: 
+Unexpected any. 
+Specify a different 
+type.  @typescript-es
+lint/no-explicit-any
+
+./src/lib/azureOtp.ts
+94:19  Warning: 
+Unexpected any. 
+Specify a different 
+type.  @typescript-es
+lint/no-explicit-any
+
+./src/lib/behaviorDet
+ection.ts
+254:17  Warning: '_' 
+is defined but never 
+used.  @typescript-es
+lint/no-unused-vars
+
+./src/lib/campaigns.t
+s
+123:7  Warning: 
+'startYear' is never 
+reassigned. Use 
+'const' instead.  
+prefer-const
+356:24  Warning: 
+Unexpected any. 
+Specify a different 
+type.  @typescript-es
+lint/no-explicit-any
+440:63  Warning: 
+Unexpected any. 
+Specify a different 
+type.  @typescript-es
+lint/no-explicit-any
+
+./src/lib/flashSales.
+ts
+198:19  Warning: 
+Unexpected any. 
+Specify a different 
+type.  @typescript-es
+lint/no-explicit-any
+380:68  Warning: 
+Unexpected any. 
+Specify a different 
+type.  @typescript-es
+lint/no-explicit-any
+
+./src/lib/gamificatio
+n.ts
+288:16  Warning: 
+Unexpected any. 
+Specify a different 
+type.  @typescript-es
+lint/no-explicit-any
+
+./src/lib/gmailEmail.
+ts
+90:19  Warning: 
+Unexpected any. 
+Specify a different 
+type.  @typescript-es
+lint/no-explicit-any
+1658:53  Warning: 
+Unexpected any. 
+Specify a different 
+type.  @typescript-es
+lint/no-explicit-any
+
+./src/lib/loyalty.ts
+13:3  Warning: 
+'analytics' is 
+defined but never 
+used.  @typescript-es
+lint/no-unused-vars
+252:44  Warning: 
+Unexpected any. 
+Specify a different 
+type.  @typescript-es
+lint/no-explicit-any
+
+./src/lib/marketplace
+.ts
+237:15  Warning: 
+'details' is 
+assigned a value but 
+never used.  @typescr
+ipt-eslint/no-unused-
+vars
+303:55  Warning: 
+'bookingId' is 
+defined but never 
+used.  @typescript-es
+lint/no-unused-vars
+
+./src/lib/payments.ts
+42:19  Warning: 
+Unexpected any. 
+Specify a different 
+type.  @typescript-es
+lint/no-explicit-any
+
+./src/lib/promoCodes.
+ts
+462:16  Warning: 'e' 
+is defined but never 
+used.  @typescript-es
+lint/no-unused-vars
+
+./src/lib/rate-limit.
+ts
+7:7  Warning: 
+'rateLimitStore' is 
+assigned a value but 
+never used.  @typescr
+ipt-eslint/no-unused-
+vars
+
+./src/lib/smsNotifica
+tions.ts
+54:90  Warning: 
+Unexpected any. 
+Specify a different 
+type.  @typescript-es
+lint/no-explicit-any
+75:19  Warning: 
+Unexpected any. 
+Specify a different 
+type.  @typescript-es
+lint/no-explicit-any
+159:78  Warning: 
+Unexpected any. 
+Specify a different 
+type.  @typescript-es
+lint/no-explicit-any
+178:78  Warning: 
+Unexpected any. 
+Specify a different 
+type.  @typescript-es
+lint/no-explicit-any
+
+./src/types/razorpay.
+d.ts
+32:43  Warning: 
+Unexpected any. 
+Specify a different 
+type.  @typescript-es
+lint/no-explicit-any
+
+info  - Need to 
+disable some ESLint 
+rules? Learn more 
+here: https://nextjs.
+org/docs/app/api-refe
+rence/config/eslint#d
+isabling-rules

@@ -6,24 +6,26 @@ export async function middleware(req: NextRequest) {
   const token = await getToken({ req });
   const isAuth = !!token;
   const { pathname } = req.nextUrl;
-  
+
   // Define paths
-  const isAuthPage = pathname.startsWith('/login') || pathname.startsWith('/register');
-  const isProtectedPath = pathname.startsWith('/customer') || 
-                         pathname.startsWith('/dashboard') || 
-                         pathname.startsWith('/admin');
+  const isAuthPage =
+    pathname.startsWith("/login") || pathname.startsWith("/register");
+  const isProtectedPath =
+    pathname.startsWith("/customer") ||
+    pathname.startsWith("/dashboard") ||
+    pathname.startsWith("/admin");
 
   // Case 1: Logged-in user tries to access guest pages (login/register)
   if (isAuth && isAuthPage) {
     // Redirect to role-specific dashboard
-    if (token?.role === 'ADMIN') {
-      return NextResponse.redirect(new URL('/admin', req.url));
+    if (token?.role === "ADMIN") {
+      return NextResponse.redirect(new URL("/admin", req.url));
     }
-    if (token?.role === 'ARTIST') {
-      return NextResponse.redirect(new URL('/dashboard', req.url));
+    if (token?.role === "ARTIST") {
+      return NextResponse.redirect(new URL("/dashboard", req.url));
     }
     // Default to customer dashboard
-    return NextResponse.redirect(new URL('/customer/dashboard', req.url));
+    return NextResponse.redirect(new URL("/customer/dashboard", req.url));
   }
 
   // Case 2: Guest user tries to access protected pages
@@ -33,7 +35,7 @@ export async function middleware(req: NextRequest) {
       from += req.nextUrl.search;
     }
     return NextResponse.redirect(
-      new URL(`/login?from=${encodeURIComponent(from)}`, req.url)
+      new URL(`/login?from=${encodeURIComponent(from)}`, req.url),
     );
   }
 
@@ -50,6 +52,6 @@ export const config = {
      * - favicon.ico (favicon file)
      * - public files (images, etc)
      */
-    '/((?!api|_next/static|_next/image|favicon.ico|logo.png|.*\\.(?:svg|jpg|jpeg|gif|png|webp)$).*)',
+    "/((?!api|_next/static|_next/image|favicon.ico|logo.png|.*\\.(?:svg|jpg|jpeg|gif|png|webp)$).*)",
   ],
 };

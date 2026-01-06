@@ -2,43 +2,98 @@
 // This file re-exports authOptions from the NextAuth configuration
 // to make it easier to import in API routes
 
-import NextAuth, { AuthOptions } from 'next-auth';
-import CredentialsProvider from 'next-auth/providers/credentials';
-import { PrismaAdapter } from '@next-auth/prisma-adapter';
-import prisma from '@/lib/prisma';
-import bcrypt from 'bcryptjs';
+import NextAuth, { AuthOptions } from "next-auth";
+import CredentialsProvider from "next-auth/providers/credentials";
+import GoogleProvider from "next-auth/providers/google";
+import { PrismaAdapter } from "@next-auth/prisma-adapter";
+import prisma from "@/lib/prisma";
+import bcrypt from "bcryptjs";
 
 export const authOptions: AuthOptions = {
   adapter: PrismaAdapter(prisma),
   providers: [
+    // Google OAuth Provider
+    GoogleProvider({
+      clientId: process.env.GOOGLE_CLIENT_ID || "",
+      clientSecret: process.env.GOOGLE_CLIENT_SECRET || "",
+      // SECURITY: Disabled dangerous email linking to prevent account takeover
+      // If a user has an existing account, they must link it explicitly
+      allowDangerousEmailAccountLinking: false,
+    }),
+    // Credentials Provider (Email/Password)
     CredentialsProvider({
-      name: 'Credentials',
+      name: "Credentials",
       credentials: {
         email: { label: "Email", type: "email" },
-        password: { label: "Password", type: "password" }
+        password: { label: "Password", type: "password" },
       },
       async authorize(credentials) {
         if (!credentials?.email || !credentials?.password) {
-          throw new Error('Invalid credentials');
+          throw new Error("Invalid credentials");
         }
 
         const user = await prisma.user.findUnique({
           where: { email: credentials.email },
-          include: { artist: true }
+          include: { artist: true },
         });
 
         if (!user || !user.password) {
-          throw new Error('Invalid credentials');
+          throw new Error("Invalid credentials");
+        }
+
+        // Check if account is locked
+        if (user.lockedUntil && new Date() < user.lockedUntil) {
+          const minutesRemaining = Math.ceil(
+            (user.lockedUntil.getTime() - Date.now()) / 60000,
+          );
+          throw new Error(
+            `Account locked. Try again in ${minutesRemaining} minute(s).`,
+          );
         }
 
         const isValid = await bcrypt.compare(
           credentials.password,
-          user.password
+          user.password,
         );
 
         if (!isValid) {
-          throw new Error('Invalid credentials');
+          // Increment failed login attempts
+          const newAttempts = (user.failedLoginAttempts || 0) + 1;
+          const MAX_ATTEMPTS = 5;
+          const LOCKOUT_MINUTES = 15;
+
+          if (newAttempts >= MAX_ATTEMPTS) {
+            // Lock the account
+            await prisma.user.update({
+              where: { id: user.id },
+              data: {
+                failedLoginAttempts: newAttempts,
+                lockedUntil: new Date(Date.now() + LOCKOUT_MINUTES * 60 * 1000),
+              },
+            });
+            throw new Error(
+              `Too many failed attempts. Account locked for ${LOCKOUT_MINUTES} minutes.`,
+            );
+          } else {
+            await prisma.user.update({
+              where: { id: user.id },
+              data: { failedLoginAttempts: newAttempts },
+            });
+            throw new Error(
+              `Invalid credentials. ${MAX_ATTEMPTS - newAttempts} attempts remaining.`,
+            );
+          }
         }
+
+        // Successful login - reset failed attempts and update last login
+        await prisma.user.update({
+          where: { id: user.id },
+          data: {
+            failedLoginAttempts: 0,
+            lockedUntil: null,
+            lastLoginAt: new Date(),
+          },
+        });
 
         return {
           id: user.id,
@@ -46,23 +101,73 @@ export const authOptions: AuthOptions = {
           role: user.role,
           image: user.profilePicture,
           name: user.name,
-          artistId: user.artist?.id // Add artistId to user object
+          artistId: user.artist?.id, // Add artistId to user object
         };
-      }
-    })
+      },
+    }),
   ],
   session: {
-    strategy: 'jwt'
+    strategy: "jwt",
+  },
+  debug: false, // Turn off NextAuth debug logging
+  events: {
+    // Audit logs eventually, but removed console PII for now
   },
   pages: {
-    signIn: '/login',
+    signIn: "/login",
+    error: "/login", // Redirect errors to login page
   },
   callbacks: {
-    async jwt({ token, user }) {
+    async signIn({ user, account }) {
+      try {
+        // For Google SSO, mark user as Google auth provider
+        if (account?.provider === "google" && user.email) {
+          const existingUser = await prisma.user.findUnique({
+            where: { email: user.email },
+          });
+
+          if (existingUser) {
+            // Update authProvider if not already set
+            if (existingUser.authProvider !== "google") {
+              await prisma.user.update({
+                where: { id: existingUser.id },
+                data: { authProvider: "google" },
+              });
+            }
+          }
+        }
+        return true;
+      } catch (error) {
+        console.error("SignIn Callback Error:", error);
+        return true;
+      }
+    },
+    async jwt({ token, user, account, trigger }) {
       if (user) {
-        token.role = user.role;
+        token.role = user.role || "CUSTOMER";
         token.id = user.id;
-        token.artistId = (user as any).artistId; // user type might not have artistId yet
+        token.artistId = (user as any).artistId;
+
+        // For new Google users, fetch isProfileComplete
+        if (account?.provider === "google") {
+          const dbUser = await prisma.user.findUnique({
+            where: { id: user.id },
+            select: { isProfileComplete: true, authProvider: true },
+          });
+          token.isProfileComplete = dbUser?.isProfileComplete ?? false;
+          token.authProvider = "google";
+
+          // Update authProvider if it's a new Google user
+          if (dbUser && dbUser.authProvider !== "google") {
+            await prisma.user.update({
+              where: { id: user.id },
+              data: { authProvider: "google" },
+            });
+          }
+        } else {
+          token.isProfileComplete = true; // Credentials users complete profile during registration
+          token.authProvider = "credentials";
+        }
       }
       return token;
     },
@@ -72,10 +177,13 @@ export const authOptions: AuthOptions = {
         session.user.id = token.id as string;
         session.user.image = token.picture as string | null | undefined;
         (session.user as any).artistId = token.artistId as string | undefined;
+        (session.user as any).isProfileComplete =
+          token.isProfileComplete as boolean;
+        (session.user as any).authProvider = token.authProvider as string;
       }
       return session;
     },
-  }
+  },
 };
 
 export default authOptions;

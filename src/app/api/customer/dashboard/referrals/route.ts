@@ -1,18 +1,18 @@
 // Customer Referrals API
 // GET /api/customer/dashboard/referrals
 
-import { NextRequest, NextResponse } from 'next/server';
-import { getServerSession } from 'next-auth';
-import { authOptions } from '@/lib/auth';
-import { prisma } from '@/lib/prisma';
-import { generateReferralCode } from '@/lib/loyalty';
+import { NextRequest, NextResponse } from "next/server";
+import { getServerSession } from "next-auth";
+import { authOptions } from "@/lib/auth";
+import { prisma } from "@/lib/prisma";
+import { generateReferralCode } from "@/lib/loyalty";
 
 export async function GET(request: NextRequest) {
   try {
     const session = await getServerSession(authOptions);
 
     if (!session || !session.user) {
-      return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
+      return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
     }
 
     const userId = session.user.id;
@@ -27,12 +27,12 @@ export async function GET(request: NextRequest) {
     });
 
     if (!user) {
-      return NextResponse.json({ error: 'User not found' }, { status: 404 });
+      return NextResponse.json({ error: "User not found" }, { status: 404 });
     }
 
     // Generate referral code if doesn't exist
     if (!user.referralCode) {
-      const newCode = generateReferralCode(user.name || 'USER');
+      const newCode = generateReferralCode(user.name || "USER");
       await prisma.user.update({
         where: { id: userId },
         data: { referralCode: newCode },
@@ -52,16 +52,16 @@ export async function GET(request: NextRequest) {
         createdAt: true,
         totalBookings: true,
       },
-      orderBy: { createdAt: 'desc' },
+      orderBy: { createdAt: "desc" },
     });
 
     // Get rewards earned from referrals
     const referralRewards = await prisma.loyaltyPoint.findMany({
       where: {
         userId,
-        type: 'REFERRAL',
+        type: "REFERRAL",
       },
-      orderBy: { createdAt: 'desc' },
+      orderBy: { createdAt: "desc" },
     });
 
     // Calculate total rewards
@@ -80,7 +80,7 @@ export async function GET(request: NextRequest) {
           name: r.name,
           joinedDate: r.createdAt,
           bookings: r.totalBookings,
-          status: r.totalBookings > 0 ? 'Active' : 'Pending',
+          status: r.totalBookings > 0 ? "Active" : "Pending",
         })),
       },
       rewards: {
@@ -93,10 +93,10 @@ export async function GET(request: NextRequest) {
       },
     });
   } catch (error) {
-    console.error('Error fetching referral data:', error);
+    console.error("Error fetching referral data:", error);
     return NextResponse.json(
-      { error: 'Internal server error' },
-      { status: 500 }
+      { error: "Internal server error" },
+      { status: 500 },
     );
   }
 }

@@ -1,17 +1,17 @@
 // Customer Spending Analytics API
 // GET /api/customer/dashboard/analytics
 
-import { NextRequest, NextResponse } from 'next/server';
-import { getServerSession } from 'next-auth';
-import { authOptions } from '@/lib/auth';
-import { prisma } from '@/lib/prisma';
+import { NextRequest, NextResponse } from "next/server";
+import { getServerSession } from "next-auth";
+import { authOptions } from "@/lib/auth";
+import { prisma } from "@/lib/prisma";
 
 export async function GET(request: NextRequest) {
   try {
     const session = await getServerSession(authOptions);
 
     if (!session || !session.user) {
-      return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
+      return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
     }
 
     const userId = session.user.id;
@@ -23,7 +23,7 @@ export async function GET(request: NextRequest) {
     const monthlyBookings = await prisma.booking.findMany({
       where: {
         customerId: userId,
-        status: 'COMPLETED',
+        status: "COMPLETED",
         createdAt: { gte: twelveMonthsAgo },
       },
       select: {
@@ -36,28 +36,32 @@ export async function GET(request: NextRequest) {
     const monthlySpending: { [key: string]: number } = {};
     monthlyBookings.forEach((booking) => {
       const monthKey = `${booking.createdAt.getFullYear()}-${String(
-        booking.createdAt.getMonth() + 1
-      ).padStart(2, '0')}`;
-      monthlySpending[monthKey] = (monthlySpending[monthKey] || 0) + booking.amount;
+        booking.createdAt.getMonth() + 1,
+      ).padStart(2, "0")}`;
+      monthlySpending[monthKey] =
+        (monthlySpending[monthKey] || 0) + booking.amount;
     });
 
     // Calculate average monthly spend
     const months = Object.keys(monthlySpending).length || 1;
-    const totalSpent = Object.values(monthlySpending).reduce((sum, amount) => sum + amount, 0);
+    const totalSpent = Object.values(monthlySpending).reduce(
+      (sum, amount) => sum + amount,
+      0,
+    );
     const avgMonthlySpend = totalSpent / months;
 
     // Find highest spending month
     const highestMonth = Object.entries(monthlySpending).reduce(
       (max, [month, amount]) => (amount > max.amount ? { month, amount } : max),
-      { month: '', amount: 0 }
+      { month: "", amount: 0 },
     );
 
     // Get spending breakdown by service type
     const serviceBreakdown = await prisma.booking.groupBy({
-      by: ['serviceType'],
+      by: ["serviceType"],
       where: {
         customerId: userId,
-        status: 'COMPLETED',
+        status: "COMPLETED",
       },
       _sum: { amount: true },
       _count: true,
@@ -65,14 +69,14 @@ export async function GET(request: NextRequest) {
 
     // Get spending breakdown by artist
     const artistBreakdown = await prisma.booking.groupBy({
-      by: ['artistId'],
+      by: ["artistId"],
       where: {
         customerId: userId,
-        status: 'COMPLETED',
+        status: "COMPLETED",
       },
       _sum: { amount: true },
       _count: true,
-      orderBy: { _sum: { amount: 'desc' } },
+      orderBy: { _sum: { amount: "desc" } },
       take: 5,
     });
 
@@ -102,11 +106,12 @@ export async function GET(request: NextRequest) {
 
     let totalSaved = 0;
     discountsUsed.forEach((discount) => {
-      if (discount.discountType === 'PERCENTAGE') {
+      if (discount.discountType === "PERCENTAGE") {
         // Estimate based on average booking value
         const avgBookingValue = totalSpent / (monthlyBookings.length || 1);
-        totalSaved += (avgBookingValue * discount.discountValue * discount.usedCount) / 100;
-      } else if (discount.discountType === 'FIXED_AMOUNT') {
+        totalSaved +=
+          (avgBookingValue * discount.discountValue * discount.usedCount) / 100;
+      } else if (discount.discountType === "FIXED_AMOUNT") {
         totalSaved += discount.discountValue * discount.usedCount;
       }
     });
@@ -122,7 +127,9 @@ export async function GET(request: NextRequest) {
     });
 
     // Calculate projected annual spend
-    const avgBookingValue = user ? user.totalSpent / (user.totalBookings || 1) : 0;
+    const avgBookingValue = user
+      ? user.totalSpent / (user.totalBookings || 1)
+      : 0;
     const bookingsPerMonth = user ? user.totalBookings / months : 0;
     const projectedAnnualSpend = avgBookingValue * bookingsPerMonth * 12;
 
@@ -143,7 +150,7 @@ export async function GET(request: NextRequest) {
           const artist = topArtists.find((ta) => ta.id === a.artistId);
           return {
             artistId: a.artistId,
-            artistName: artist?.fullName || 'Unknown',
+            artistName: artist?.fullName || "Unknown",
             artistPicture: artist?.profilePicture,
             amount: a._sum.amount || 0,
             count: a._count,
@@ -158,10 +165,10 @@ export async function GET(request: NextRequest) {
       },
     });
   } catch (error) {
-    console.error('Error fetching analytics:', error);
+    console.error("Error fetching analytics:", error);
     return NextResponse.json(
-      { error: 'Internal server error' },
-      { status: 500 }
+      { error: "Internal server error" },
+      { status: 500 },
     );
   }
 }

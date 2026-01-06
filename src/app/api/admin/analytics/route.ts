@@ -1,7 +1,7 @@
-import { NextRequest, NextResponse } from 'next/server';
-import { getServerSession } from 'next-auth';
-import { authOptions } from '@/lib/auth';
-import prisma from '@/lib/prisma';
+import { NextRequest, NextResponse } from "next/server";
+import { getServerSession } from "next-auth";
+import { authOptions } from "@/lib/auth";
+import prisma from "@/lib/prisma";
 
 // GET /api/admin/analytics
 export async function GET(request: NextRequest) {
@@ -9,10 +9,7 @@ export async function GET(request: NextRequest) {
     const session = await getServerSession(authOptions);
 
     if (!session || !session.user) {
-      return NextResponse.json(
-        { error: 'Unauthorized' },
-        { status: 401 }
-      );
+      return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
     }
 
     const user = await prisma.user.findUnique({
@@ -20,15 +17,15 @@ export async function GET(request: NextRequest) {
       select: { role: true },
     });
 
-    if (user?.role !== 'ADMIN') {
+    if (user?.role !== "ADMIN") {
       return NextResponse.json(
-        { error: 'Forbidden - Admin access required' },
-        { status: 403 }
+        { error: "Forbidden - Admin access required" },
+        { status: 403 },
       );
     }
 
     const searchParams = request.nextUrl.searchParams;
-    const periodDays = parseInt(searchParams.get('period') || '30');
+    const periodDays = parseInt(searchParams.get("period") || "30");
     const startDate = new Date();
     startDate.setDate(startDate.getDate() - periodDays);
 
@@ -46,13 +43,13 @@ export async function GET(request: NextRequest) {
     ] = await Promise.all([
       // Total customers
       prisma.user.count({
-        where: { role: 'CUSTOMER' },
+        where: { role: "CUSTOMER" },
       }),
 
       // Active customers (with bookings in period)
       prisma.user.count({
         where: {
-          role: 'CUSTOMER',
+          role: "CUSTOMER",
           bookings: {
             some: {
               createdAt: { gte: startDate },
@@ -63,7 +60,7 @@ export async function GET(request: NextRequest) {
 
       // Total revenue
       prisma.user.aggregate({
-        where: { role: 'CUSTOMER' },
+        where: { role: "CUSTOMER" },
         _sum: { totalSpent: true },
       }),
 
@@ -76,28 +73,28 @@ export async function GET(request: NextRequest) {
 
       // Average reputation score
       prisma.user.aggregate({
-        where: { role: 'CUSTOMER' },
+        where: { role: "CUSTOMER" },
         _avg: { reputationScore: true },
       }),
 
       // Tier distribution
       prisma.user.groupBy({
-        by: ['customerTier'],
-        where: { role: 'CUSTOMER' },
+        by: ["customerTier"],
+        where: { role: "CUSTOMER" },
         _count: true,
       }),
 
       // Status distribution
       prisma.user.groupBy({
-        by: ['customerStatus'],
-        where: { role: 'CUSTOMER' },
+        by: ["customerStatus"],
+        where: { role: "CUSTOMER" },
         _count: true,
       }),
 
       // Top customers
       prisma.user.findMany({
-        where: { role: 'CUSTOMER' },
-        orderBy: { totalSpent: 'desc' },
+        where: { role: "CUSTOMER" },
+        orderBy: { totalSpent: "desc" },
         take: 10,
         select: {
           id: true,
@@ -113,7 +110,7 @@ export async function GET(request: NextRequest) {
       // Recent alerts
       prisma.reputationAlert.findMany({
         where: { isResolved: false },
-        orderBy: { createdAt: 'desc' },
+        orderBy: { createdAt: "desc" },
         take: 10,
         include: {
           user: {
@@ -127,7 +124,13 @@ export async function GET(request: NextRequest) {
     ]);
 
     // Calculate tier distribution percentages
-    const tierDistribution = ['BRONZE', 'SILVER', 'GOLD', 'PLATINUM', 'VIP'].map((tier) => {
+    const tierDistribution = [
+      "BRONZE",
+      "SILVER",
+      "GOLD",
+      "PLATINUM",
+      "VIP",
+    ].map((tier) => {
       const found = tierCounts.find((t) => t.customerTier === tier);
       const count = found?._count || 0;
       return {
@@ -138,7 +141,13 @@ export async function GET(request: NextRequest) {
     });
 
     // Format status distribution
-    const statusDistribution = ['ACTIVE', 'WARNING', 'RESTRICTED', 'SUSPENDED', 'BANNED'].map((status) => {
+    const statusDistribution = [
+      "ACTIVE",
+      "WARNING",
+      "RESTRICTED",
+      "SUSPENDED",
+      "BANNED",
+    ].map((status) => {
       const found = statusCounts.find((s) => s.customerStatus === status);
       return {
         status,
@@ -148,7 +157,53 @@ export async function GET(request: NextRequest) {
 
     // Calculate average customer value
     const totalRevenue = revenueData._sum.totalSpent || 0;
-    const avgCustomerValue = totalCustomers > 0 ? totalRevenue / totalCustomers : 0;
+    const avgCustomerValue =
+      totalCustomers > 0 ? totalRevenue / totalCustomers : 0;
+
+    // 7. Monthly Stats (Last 6 Months)
+    const sixMonthsAgo = new Date();
+    sixMonthsAgo.setMonth(sixMonthsAgo.getMonth() - 6);
+
+    // Group by month requires raw query or manual aggregation in application layer with Prisma
+    // Since Prisma groupBy date is tricky, we'll fetch basic data and aggregate content-side
+    const monthlyBookings = await prisma.booking.findMany({
+      where: {
+        createdAt: { gte: sixMonthsAgo },
+      },
+      select: {
+        createdAt: true,
+        amount: true,
+        status: true,
+      },
+    });
+
+    const monthlyStatsMap = new Map<
+      string,
+      { month: string; revenue: number; bookings: number }
+    >();
+
+    // Initialize last 6 months buckets
+    for (let i = 0; i < 6; i++) {
+      const d = new Date();
+      d.setMonth(d.getMonth() - i);
+      const key = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}`; // YYYY-MM
+      const monthName = d.toLocaleString("default", { month: "short" });
+      monthlyStatsMap.set(key, { month: monthName, revenue: 0, bookings: 0 });
+    }
+
+    monthlyBookings.forEach((b) => {
+      const d = b.createdAt;
+      const key = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}`;
+      if (monthlyStatsMap.has(key)) {
+        const entry = monthlyStatsMap.get(key)!;
+        entry.bookings += 1;
+        if (b.status !== "CANCELLED" && b.status !== "DECLINED") {
+          entry.revenue += b.amount;
+        }
+      }
+    });
+
+    const monthlyStats = Array.from(monthlyStatsMap.values()).reverse(); // Oldest to Newest
 
     const data = {
       overview: {
@@ -166,7 +221,7 @@ export async function GET(request: NextRequest) {
         tier: c.customerTier,
       })),
       recentAlerts,
-      monthlyStats: [], // Would need more complex query for monthly breakdown
+      monthlyStats,
     };
 
     return NextResponse.json({
@@ -174,10 +229,10 @@ export async function GET(request: NextRequest) {
       data,
     });
   } catch (error) {
-    console.error('Error fetching analytics:', error);
+    console.error("Error fetching analytics:", error);
     return NextResponse.json(
-      { error: 'Internal server error' },
-      { status: 500 }
+      { error: "Internal server error" },
+      { status: 500 },
     );
   }
 }

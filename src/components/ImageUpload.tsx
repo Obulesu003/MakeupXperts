@@ -1,8 +1,8 @@
-'use client';
+"use client";
 
-import { useState, useRef } from 'react';
-import styles from './ImageUpload.module.css';
-import { compressImage } from '@/lib/imageCompression';
+import { useState, useRef } from "react";
+import styles from "./ImageUpload.module.css";
+import { compressImage } from "@/lib/imageCompression";
 
 type ImageUploadProps = {
   onUpload: (url: string) => void;
@@ -10,14 +10,16 @@ type ImageUploadProps = {
   currentImage?: string;
   label?: string;
   accept?: string;
+  usePublicApi?: boolean; // Use /api/public-upload instead of /api/upload
 };
 
-export default function ImageUpload({ 
-  onUpload, 
-  folder = 'general',
+export default function ImageUpload({
+  onUpload,
+  folder = "general",
   currentImage,
-  label = 'Upload Image',
-  accept = 'image/jpeg,image/jpg,image/png,image/webp'
+  label = "Upload Image",
+  accept = "image/jpeg,image/jpg,image/png,image/webp",
+  usePublicApi = false,
 }: ImageUploadProps) {
   const [uploading, setUploading] = useState(false);
   const [compressing, setCompressing] = useState(false);
@@ -30,30 +32,32 @@ export default function ImageUpload({
     const originalFile = e.target.files?.[0];
     if (!originalFile) return;
 
-    const isVideoFile = originalFile.type.startsWith('video/');
+    const isVideoFile = originalFile.type.startsWith("video/");
     setIsVideo(isVideoFile);
 
     // Validate file type
-    const allowedTypes = accept.split(',').map(t => t.trim());
+    const allowedTypes = accept.split(",").map((t) => t.trim());
     if (!allowedTypes.includes(originalFile.type)) {
-      setError(`Invalid file type. Allowed: ${allowedTypes.join(', ')}`);
+      setError(`Invalid file type. Allowed: ${allowedTypes.join(", ")}`);
       return;
     }
 
     // Validate file size (10MB for images, 50MB for videos)
     const maxSize = isVideoFile ? 50 * 1024 * 1024 : 10 * 1024 * 1024;
     if (originalFile.size > maxSize) {
-      setError(`File too large. Maximum size is ${isVideoFile ? '50MB' : '10MB'}.`);
+      setError(
+        `File too large. Maximum size is ${isVideoFile ? "50MB" : "10MB"}.`,
+      );
       return;
     }
 
     setError(null);
-    
+
     // Only compress images
     if (!isVideoFile) {
-        setCompressing(true);
+      setCompressing(true);
     } else {
-        setUploading(true); // Go straight to uploading for videos
+      setUploading(true); // Go straight to uploading for videos
     }
 
     try {
@@ -64,7 +68,7 @@ export default function ImageUpload({
         fileToUpload = await compressImage(originalFile);
         setCompressing(false);
       }
-      
+
       // Create preview
       const objectUrl = URL.createObjectURL(fileToUpload);
       setPreview(objectUrl);
@@ -73,23 +77,24 @@ export default function ImageUpload({
 
       // Upload to server
       const formData = new FormData();
-      formData.append('file', fileToUpload);
-      formData.append('folder', folder);
+      formData.append("file", fileToUpload);
+      formData.append("folder", folder);
 
-      const response = await fetch('/api/upload', {
-        method: 'POST',
-        body: formData
+      const apiUrl = usePublicApi ? "/api/public-upload" : "/api/upload";
+      const response = await fetch(apiUrl, {
+        method: "POST",
+        body: formData,
       });
 
       const data = await response.json();
 
       if (!response.ok) {
-        throw new Error(data.error || 'Upload failed');
+        throw new Error(data.error || "Upload failed");
       }
 
       onUpload(data.url);
     } catch (err: any) {
-      setError(err.message || 'Failed to upload file');
+      setError(err.message || "Failed to upload file");
       setPreview(null);
     } finally {
       setCompressing(false);
@@ -100,13 +105,13 @@ export default function ImageUpload({
   return (
     <div className={styles.uploadContainer}>
       <label className={styles.uploadLabel}>{label}</label>
-      
+
       {preview && (
         <div className={styles.previewContainer}>
-          {isVideo || preview.endsWith('.mp4') || preview.endsWith('.webm') ? (
-             <video src={preview} className={styles.preview} controls />
+          {isVideo || preview.endsWith(".mp4") || preview.endsWith(".webm") ? (
+            <video src={preview} className={styles.preview} controls />
           ) : (
-             <img src={preview} alt="Preview" className={styles.preview} />
+            <img src={preview} alt="Preview" className={styles.preview} />
           )}
         </div>
       )}
@@ -123,28 +128,24 @@ export default function ImageUpload({
         />
         <label htmlFor="file-upload" className={styles.fileLabel}>
           {compressing ? (
-             <>
-               <span className={styles.spinner}></span>
-               Compressing...
-             </>
+            <>
+              <span className={styles.spinner}></span>
+              Compressing...
+            </>
           ) : uploading ? (
             <>
               <span className={styles.spinner}></span>
               Uploading...
             </>
           ) : (
-            <>
-              {isVideo ? '🎥 Change Video' : '📸 Choose File'}
-            </>
+            <>{isVideo ? "🎥 Change Video" : "📸 Choose File"}</>
           )}
         </label>
       </div>
 
       {error && <p className={styles.error}>{error}</p>}
-      
-      <p className={styles.hint}>
-        Max size: 10MB (Img) / 50MB (Vid)
-      </p>
+
+      <p className={styles.hint}>Max size: 10MB (Img) / 50MB (Vid)</p>
     </div>
   );
 }

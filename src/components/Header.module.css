@@ -1,10 +1,10 @@
 /* =========================================
-   PREMIUM HEADER - MAKEUP K XPERTS
+   PREMIUM HEADER - Makeup Xpert
    ========================================= */
 
 /* Top Bar */
 .topBar {
-  background: linear-gradient(135deg, #C9A962 0%, #D4B978 100%);
+  background: linear-gradient(135deg, #c9a962 0%, #d4b978 100%);
   padding: var(--space-2) 0;
   position: fixed;
   top: 0;
@@ -36,11 +36,11 @@
   gap: var(--space-2);
   font-weight: var(--font-semibold);
   letter-spacing: 0.05em;
-  color: #1B6B4D;
+  color: #1b6b4d;
 }
 
 .cityIndicator svg {
-  color: #1B6B4D;
+  color: #1b6b4d;
 }
 
 .tagline {
@@ -120,7 +120,7 @@
   font-weight: var(--font-bold);
   color: var(--color-white);
   letter-spacing: -0.02em;
-  background: linear-gradient(135deg, #fff 0%, #D4B978 100%);
+  background: linear-gradient(135deg, #fff 0%, #d4b978 100%);
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
   text-transform: uppercase;
@@ -209,7 +209,7 @@
   align-items: center;
   gap: var(--space-2);
   padding: var(--space-3) var(--space-5);
-  background: linear-gradient(135deg, #1B6B4D 0%, #238C64 100%);
+  background: linear-gradient(135deg, #1b6b4d 0%, #238c64 100%);
   color: var(--color-white);
   font-size: var(--text-sm);
   font-weight: var(--font-semibold);
@@ -266,7 +266,7 @@
   width: 36px;
   height: 36px;
   border-radius: 50%;
-  background: linear-gradient(135deg, #1B6B4D 0%, #238C64 100%);
+  background: linear-gradient(135deg, #1b6b4d 0%, #238c64 100%);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -318,7 +318,7 @@
   width: 48px;
   height: 48px;
   border-radius: 50%;
-  background: linear-gradient(135deg, #1B6B4D 0%, #238C64 100%);
+  background: linear-gradient(135deg, #1b6b4d 0%, #238c64 100%);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -438,7 +438,7 @@
   left: 0;
   right: 0;
   bottom: 0;
-  background: linear-gradient(135deg, #0A0A0A 0%, #1A1A1A 100%);
+  background: linear-gradient(135deg, #0a0a0a 0%, #1a1a1a 100%);
   z-index: calc(var(--z-modal) + 1);
   opacity: 0;
   visibility: hidden;
@@ -520,7 +520,7 @@
   .searchBar {
     max-width: 400px;
   }
-  
+
   .tagline {
     display: none;
   }
@@ -530,33 +530,33 @@
   .topBar {
     padding: var(--space-1) 0;
   }
-  
+
   .topBarContainer {
     font-size: 10px;
   }
-  
+
   .tagline {
     display: none;
   }
-  
+
   .topBarLogin {
     padding: var(--space-1) var(--space-2);
   }
-  
+
   .header {
     top: 28px;
     padding: var(--space-3) 0;
   }
-  
+
   .searchBar {
     display: none;
   }
-  
+
   .ctaButton,
   .loginButton {
     display: none;
   }
-  
+
   .menuButton {
     display: flex;
   }
@@ -566,12 +566,12 @@
   .cityIndicator {
     font-size: 9px;
   }
-  
+
   .logo img {
     width: 120px !important;
     height: 38px !important;
   }
-  
+
   .mobileNav a {
     font-size: var(--text-xl);
   }

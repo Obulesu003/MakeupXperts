@@ -1,0 +1,12 @@
+
+PAYOUT APPROVAL LINKS
+=====================
+Payout ID: cmk2drseo00014gtqaghcflyk
+Amount: Rs.5000
+
+APPROVE URL (copy this to browser):
+http://localhost:3000/api/admin/payouts/approve?token=d9bc974ccd5701a6a48cf5a517ce1442cda96c56236dc376eef475d455e67113&action=approve
+
+REJECT URL:
+http://localhost:3000/api/admin/payouts/approve?token=d9bc974ccd5701a6a48cf5a517ce1442cda96c56236dc376eef475d455e67113&action=reject
+=====================

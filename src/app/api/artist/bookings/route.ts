@@ -1,8 +1,8 @@
-import { NextRequest, NextResponse } from 'next/server';
-import { getServerSession } from 'next-auth';
-import { authOptions } from '@/lib/auth';
-import prisma from '@/lib/prisma';
-import { assessCustomerRisk } from '@/lib/artistProtection';
+import { NextRequest, NextResponse } from "next/server";
+import { getServerSession } from "next-auth";
+import { authOptions } from "@/lib/auth";
+import prisma from "@/lib/prisma";
+import { assessCustomerRisk } from "@/lib/artistProtection";
 
 // GET /api/artist/bookings
 export async function GET(request: NextRequest) {
@@ -10,10 +10,7 @@ export async function GET(request: NextRequest) {
     const session = await getServerSession(authOptions);
 
     if (!session || !session.user) {
-      return NextResponse.json(
-        { error: 'Unauthorized' },
-        { status: 401 }
-      );
+      return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
     }
 
     // Verify user is an artist
@@ -23,23 +20,23 @@ export async function GET(request: NextRequest) {
 
     if (!artist) {
       return NextResponse.json(
-        { error: 'Forbidden - Artist access required' },
-        { status: 403 }
+        { error: "Forbidden - Artist access required" },
+        { status: 403 },
       );
     }
 
     const searchParams = request.nextUrl.searchParams;
-    const status = searchParams.get('status');
+    const status = searchParams.get("status");
 
     // Build query
     const whereClause: any = { artistId: artist.id };
-    
-    if (status === 'pending') {
-      whereClause.status = { in: ['PENDING', 'CONFIRMED'] };
-    } else if (status === 'completed') {
-      whereClause.status = 'COMPLETED';
-    } else if (status === 'cancelled') {
-      whereClause.status = { in: ['CANCELLED', 'NO_SHOW'] };
+
+    if (status === "pending") {
+      whereClause.status = { in: ["PENDING", "CONFIRMED"] };
+    } else if (status === "completed") {
+      whereClause.status = "COMPLETED";
+    } else if (status === "cancelled") {
+      whereClause.status = { in: ["CANCELLED", "NO_SHOW"] };
     }
 
     // Fetch bookings with customer info
@@ -57,7 +54,7 @@ export async function GET(request: NextRequest) {
           },
         },
       },
-      orderBy: { eventDate: 'asc' },
+      orderBy: { eventDate: "asc" },
       take: 50,
     });
 
@@ -68,13 +65,16 @@ export async function GET(request: NextRequest) {
         return {
           id: booking.id,
           date: booking.eventDate.toISOString(),
-          time: booking.eventDate.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+          time: booking.eventDate.toLocaleTimeString([], {
+            hour: "2-digit",
+            minute: "2-digit",
+          }),
           status: booking.status,
           service: booking.serviceType,
           amount: booking.amount,
           customer: {
             id: booking.customer.id,
-            name: booking.customer.name || 'Anonymous',
+            name: booking.customer.name || "Anonymous",
             email: booking.customer.email,
             tier: booking.customer.customerTier,
             status: booking.customer.customerStatus,
@@ -82,7 +82,7 @@ export async function GET(request: NextRequest) {
           },
           riskLevel: riskProfile.riskLevel,
         };
-      })
+      }),
     );
 
     return NextResponse.json({
@@ -90,10 +90,10 @@ export async function GET(request: NextRequest) {
       bookings: formattedBookings,
     });
   } catch (error) {
-    console.error('Error fetching artist bookings:', error);
+    console.error("Error fetching artist bookings:", error);
     return NextResponse.json(
-      { error: 'Internal server error' },
-      { status: 500 }
+      { error: "Internal server error" },
+      { status: 500 },
     );
   }
 }

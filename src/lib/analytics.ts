@@ -1,22 +1,22 @@
 // Behavior Tracking & Analytics System
 
-import { prisma } from '@/lib/prisma';
+import { prisma } from "@/lib/prisma";
 
 // ============================================
 // BEHAVIOR EVENT TYPES
 // ============================================
 
 export enum BehaviorEvent {
-  PAGE_VIEW = 'PAGE_VIEW',
-  ARTIST_VIEW = 'ARTIST_VIEW',
-  SEARCH = 'SEARCH',
-  BOOKING_INITIATED = 'BOOKING_INITIATED',
-  BOOKING_COMPLETED = 'BOOKING_COMPLETED',
-  BOOKING_CANCELLED = 'BOOKING_CANCELLED',
-  REVIEW_SUBMITTED = 'REVIEW_SUBMITTED',
-  PROFILE_UPDATED = 'PROFILE_UPDATED',
-  REFERRAL_SENT = 'REFERRAL_SENT',
-  DISCOUNT_USED = 'DISCOUNT_USED',
+  PAGE_VIEW = "PAGE_VIEW",
+  ARTIST_VIEW = "ARTIST_VIEW",
+  SEARCH = "SEARCH",
+  BOOKING_INITIATED = "BOOKING_INITIATED",
+  BOOKING_COMPLETED = "BOOKING_COMPLETED",
+  BOOKING_CANCELLED = "BOOKING_CANCELLED",
+  REVIEW_SUBMITTED = "REVIEW_SUBMITTED",
+  PROFILE_UPDATED = "PROFILE_UPDATED",
+  REFERRAL_SENT = "REFERRAL_SENT",
+  DISCOUNT_USED = "DISCOUNT_USED",
 }
 
 // ============================================
@@ -27,7 +27,7 @@ export async function trackBehavior(
   userId: string,
   eventType: BehaviorEvent,
   eventData?: any,
-  request?: Request
+  request?: Request,
 ) {
   try {
     // Get IP and user agent from request if available
@@ -35,10 +35,11 @@ export async function trackBehavior(
     let userAgent: string | undefined;
 
     if (request) {
-      ipAddress = request.headers.get('x-forwarded-for') || 
-                  request.headers.get('x-real-ip') || 
-                  undefined;
-      userAgent = request.headers.get('user-agent') || undefined;
+      ipAddress =
+        request.headers.get("x-forwarded-for") ||
+        request.headers.get("x-real-ip") ||
+        undefined;
+      userAgent = request.headers.get("user-agent") || undefined;
     }
 
     // Create behavior record
@@ -57,7 +58,7 @@ export async function trackBehavior(
 
     return { success: true };
   } catch (error) {
-    console.error('Error tracking behavior:', error);
+    console.error("Error tracking behavior:", error);
     return { success: false, error };
   }
 }
@@ -69,7 +70,7 @@ export async function trackBehavior(
 export async function updateCustomerAnalytics(
   userId: string,
   eventType: BehaviorEvent,
-  eventData?: any
+  eventData?: any,
 ) {
   try {
     // Get or create analytics record
@@ -109,9 +110,11 @@ export async function updateCustomerAnalytics(
           select: { registrationDate: true, totalBookings: true },
         });
         if (user) {
-          const monthsSinceRegistration = 
-            (Date.now() - user.registrationDate.getTime()) / (1000 * 60 * 60 * 24 * 30);
-          updates.bookingFrequency = user.totalBookings / Math.max(monthsSinceRegistration, 1);
+          const monthsSinceRegistration =
+            (Date.now() - user.registrationDate.getTime()) /
+            (1000 * 60 * 60 * 24 * 30);
+          updates.bookingFrequency =
+            user.totalBookings / Math.max(monthsSinceRegistration, 1);
         }
         break;
 
@@ -131,7 +134,7 @@ export async function updateCustomerAnalytics(
 
     return { success: true };
   } catch (error) {
-    console.error('Error updating customer analytics:', error);
+    console.error("Error updating customer analytics:", error);
     return { success: false, error };
   }
 }
@@ -184,7 +187,7 @@ export async function recalculateEngagementScore(userId: string) {
 
     return { success: true, score: Math.round(score) };
   } catch (error) {
-    console.error('Error recalculating engagement score:', error);
+    console.error("Error recalculating engagement score:", error);
     return { success: false, error };
   }
 }
@@ -196,7 +199,7 @@ export async function recalculateEngagementScore(userId: string) {
 export async function updateUserStatsAfterBooking(
   userId: string,
   bookingAmount: number,
-  isCompleted: boolean = false
+  isCompleted: boolean = false,
 ) {
   try {
     const updates: any = {
@@ -218,16 +221,18 @@ export async function updateUserStatsAfterBooking(
     // Track behavior
     await trackBehavior(
       userId,
-      isCompleted ? BehaviorEvent.BOOKING_COMPLETED : BehaviorEvent.BOOKING_INITIATED,
-      { amount: bookingAmount }
+      isCompleted
+        ? BehaviorEvent.BOOKING_COMPLETED
+        : BehaviorEvent.BOOKING_INITIATED,
+      { amount: bookingAmount },
     );
 
     // Recalculate tier
     const user = await prisma.user.findUnique({ where: { id: userId } });
     if (user) {
-      const { calculateCustomerTier } = await import('@/lib/loyalty');
+      const { calculateCustomerTier } = await import("@/lib/loyalty");
       const newTier = calculateCustomerTier(user);
-      
+
       if (newTier !== user.customerTier) {
         await prisma.user.update({
           where: { id: userId },
@@ -235,13 +240,18 @@ export async function updateUserStatsAfterBooking(
         });
 
         // Award tier upgrade points
-        await awardLoyaltyPoints(userId, 100, 'Tier upgrade bonus', 'TIER_UPGRADE');
+        await awardLoyaltyPoints(
+          userId,
+          100,
+          "Tier upgrade bonus",
+          "TIER_UPGRADE",
+        );
       }
     }
 
     return { success: true };
   } catch (error) {
-    console.error('Error updating user stats after booking:', error);
+    console.error("Error updating user stats after booking:", error);
     return { success: false, error };
   }
 }
@@ -257,13 +267,14 @@ export async function updateUserRating(userId: string, newRating: number) {
       select: { averageRating: true, totalReviews: true },
     });
 
-    if (!user) return { success: false, error: 'User not found' };
+    if (!user) return { success: false, error: "User not found" };
 
     const currentAvg = user.averageRating || 0;
     const currentTotal = user.totalReviews;
 
     // Calculate new average
-    const newAverage = ((currentAvg * currentTotal) + newRating) / (currentTotal + 1);
+    const newAverage =
+      (currentAvg * currentTotal + newRating) / (currentTotal + 1);
 
     await prisma.user.update({
       where: { id: userId },
@@ -274,19 +285,26 @@ export async function updateUserRating(userId: string, newRating: number) {
     });
 
     // Track behavior
-    await trackBehavior(userId, BehaviorEvent.REVIEW_SUBMITTED, { rating: newRating });
+    await trackBehavior(userId, BehaviorEvent.REVIEW_SUBMITTED, {
+      rating: newRating,
+    });
 
     // Award points for review
-    await awardLoyaltyPoints(userId, 10, 'Review submitted', 'REVIEW_SUBMITTED');
+    await awardLoyaltyPoints(
+      userId,
+      10,
+      "Review submitted",
+      "REVIEW_SUBMITTED",
+    );
 
     // Update reputation if high rating
     if (newRating === 5) {
-      await updateReputationScore(userId, 3, 'HIGH_RATING_GIVEN');
+      await updateReputationScore(userId, 3, "HIGH_RATING_GIVEN");
     }
 
     return { success: true, newAverage };
   } catch (error) {
-    console.error('Error updating user rating:', error);
+    console.error("Error updating user rating:", error);
     return { success: false, error };
   }
 }
@@ -300,7 +318,7 @@ export async function awardLoyaltyPoints(
   points: number,
   reason: string,
   type: string,
-  expiresInDays?: number
+  expiresInDays?: number,
 ) {
   try {
     const expiresAt = expiresInDays
@@ -319,7 +337,41 @@ export async function awardLoyaltyPoints(
 
     return { success: true };
   } catch (error) {
-    console.error('Error awarding loyalty points:', error);
+    console.error("Error awarding loyalty points:", error);
+    return { success: false, error };
+  }
+}
+
+// ============================================
+// REVOKE LOYALTY POINTS
+// ============================================
+
+// function to revoke loyalty points (e.g. on cancellation)
+export async function revokeLoyaltyPoints(
+  userId: string,
+  points: number,
+  reason: string,
+) {
+  try {
+    await prisma.$transaction([
+      prisma.loyaltyPoint.create({
+        data: {
+          userId,
+          points: -points, // Negative entry
+          type: "REVOKED", // or CANCELLATION
+          reason,
+        },
+      }),
+      prisma.user.update({
+        where: { id: userId },
+        data: {
+          loyaltyPointsBalance: { decrement: points },
+        },
+      }),
+    ]);
+    return { success: true };
+  } catch (error) {
+    console.error("Error revoking loyalty points:", error);
     return { success: false, error };
   }
 }
@@ -333,16 +385,15 @@ export async function getLoyaltyPointsBalance(userId: string) {
     const points = await prisma.loyaltyPoint.findMany({
       where: {
         userId,
-        OR: [
-          { expiresAt: null },
-          { expiresAt: { gt: new Date() } },
-        ],
+        OR: [{ expiresAt: null }, { expiresAt: { gt: new Date() } }],
       },
     });
 
     const total = points.reduce((sum, p) => sum + p.points, 0);
     const expiringSoon = points.filter(
-      (p) => p.expiresAt && p.expiresAt.getTime() - Date.now() < 30 * 24 * 60 * 60 * 1000
+      (p) =>
+        p.expiresAt &&
+        p.expiresAt.getTime() - Date.now() < 30 * 24 * 60 * 60 * 1000,
     );
 
     return {
@@ -352,7 +403,7 @@ export async function getLoyaltyPointsBalance(userId: string) {
       points,
     };
   } catch (error) {
-    console.error('Error getting loyalty points balance:', error);
+    console.error("Error getting loyalty points balance:", error);
     return { success: false, error };
   }
 }
@@ -364,7 +415,7 @@ export async function getLoyaltyPointsBalance(userId: string) {
 export async function updateReputationScore(
   userId: string,
   change: number,
-  reason: string
+  reason: string,
 ) {
   try {
     const user = await prisma.user.findUnique({
@@ -372,7 +423,7 @@ export async function updateReputationScore(
       select: { reputationScore: true, customerStatus: true },
     });
 
-    if (!user) return { success: false, error: 'User not found' };
+    if (!user) return { success: false, error: "User not found" };
 
     const newScore = Math.max(0, Math.min(100, user.reputationScore + change));
 
@@ -384,22 +435,22 @@ export async function updateReputationScore(
     // Check if status needs to be updated
     let newStatus = user.customerStatus;
     let shouldCreateAlert = false;
-    let alertSeverity = 'LOW';
+    let alertSeverity = "LOW";
 
-    if (newScore < 30 && user.customerStatus !== 'SUSPENDED') {
-      newStatus = 'SUSPENDED';
+    if (newScore < 30 && user.customerStatus !== "SUSPENDED") {
+      newStatus = "SUSPENDED";
       shouldCreateAlert = true;
-      alertSeverity = 'CRITICAL';
-    } else if (newScore < 50 && user.customerStatus !== 'RESTRICTED') {
-      newStatus = 'RESTRICTED';
+      alertSeverity = "CRITICAL";
+    } else if (newScore < 50 && user.customerStatus !== "RESTRICTED") {
+      newStatus = "RESTRICTED";
       shouldCreateAlert = true;
-      alertSeverity = 'HIGH';
-    } else if (newScore < 70 && user.customerStatus !== 'WARNING') {
-      newStatus = 'WARNING';
+      alertSeverity = "HIGH";
+    } else if (newScore < 70 && user.customerStatus !== "WARNING") {
+      newStatus = "WARNING";
       shouldCreateAlert = true;
-      alertSeverity = 'MEDIUM';
-    } else if (newScore >= 70 && user.customerStatus !== 'ACTIVE') {
-      newStatus = 'ACTIVE';
+      alertSeverity = "MEDIUM";
+    } else if (newScore >= 70 && user.customerStatus !== "ACTIVE") {
+      newStatus = "ACTIVE";
     }
 
     if (newStatus !== user.customerStatus) {
@@ -421,7 +472,7 @@ export async function updateReputationScore(
 
     return { success: true, newScore, newStatus };
   } catch (error) {
-    console.error('Error updating reputation score:', error);
+    console.error("Error updating reputation score:", error);
     return { success: false, error };
   }
 }
@@ -434,13 +485,13 @@ export async function createReputationAlert(
   userId: string,
   reason: string,
   severity: string,
-  details?: any
+  details?: any,
 ) {
   try {
     await prisma.reputationAlert.create({
       data: {
         userId,
-        alertType: 'MULTIPLE_COMPLAINTS', // Default, should be determined by caller
+        alertType: "MULTIPLE_COMPLAINTS", // Default, should be determined by caller
         severity,
         reason,
         details: details ? JSON.stringify(details) : null,
@@ -453,7 +504,7 @@ export async function createReputationAlert(
 
     return { success: true };
   } catch (error) {
-    console.error('Error creating reputation alert:', error);
+    console.error("Error creating reputation alert:", error);
     return { success: false, error };
   }
 }
@@ -490,7 +541,7 @@ export async function getCustomerAnalytics(userId: string) {
       loyaltyPoints: pointsBalance.success ? pointsBalance.total : 0,
     };
   } catch (error) {
-    console.error('Error getting customer analytics:', error);
+    console.error("Error getting customer analytics:", error);
     return { success: false, error };
   }
 }

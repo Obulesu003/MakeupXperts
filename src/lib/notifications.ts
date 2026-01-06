@@ -1,7 +1,6 @@
+import prisma from "@/lib/prisma";
 
-import prisma from '@/lib/prisma';
-
-export type NotificationType = 'ARTIST_UPDATE' | 'BOOKING_UPDATE' | 'SYSTEM';
+export type NotificationType = "ARTIST_UPDATE" | "BOOKING_UPDATE" | "SYSTEM";
 
 /**
  * Creates a notification for a single user
@@ -11,10 +10,11 @@ export async function createNotification(
   type: NotificationType,
   title: string,
   message: string,
-  link?: string
+  link?: string,
+  sendEmail: boolean = false,
 ) {
   try {
-    return await prisma.notification.create({
+    const notification = await prisma.notification.create({
       data: {
         userId,
         type,
@@ -23,8 +23,32 @@ export async function createNotification(
         link,
       },
     });
+
+    if (sendEmail) {
+      // 1. Fetch user email
+      const user = await prisma.user.findUnique({
+        where: { id: userId },
+        select: { email: true, name: true },
+      });
+
+      if (user?.email) {
+        // 2. Send email (fire and forget to not block response significantly, or await if critical)
+        // Importing dynamically to avoid circular deps if any, though likely fine here
+        const { sendGeneralNotificationEmail } =
+          await import("@/lib/emailNotifications");
+        await sendGeneralNotificationEmail(
+          user.email,
+          user.name || "User",
+          title,
+          message,
+          link,
+        );
+      }
+    }
+
+    return notification;
   } catch (error) {
-    console.error('Error creating notification:', error);
+    console.error("Error creating notification:", error);
     return null;
   }
 }
@@ -36,7 +60,7 @@ export async function notifyFollowers(
   artistId: string,
   title: string,
   message: string,
-  link?: string
+  link?: string,
 ) {
   try {
     // 1. Get all followers
@@ -51,7 +75,7 @@ export async function notifyFollowers(
     // Process in batches if necessary, but for now promise.all is fine for MVP
     const notifications = followers.map((f) => ({
       userId: f.followerId,
-      type: 'ARTIST_UPDATE',
+      type: "ARTIST_UPDATE",
       title,
       message,
       link,
@@ -64,7 +88,7 @@ export async function notifyFollowers(
 
     return result.count;
   } catch (error) {
-    console.error('Error notifying followers:', error);
+    console.error("Error notifying followers:", error);
     return 0;
   }
 }

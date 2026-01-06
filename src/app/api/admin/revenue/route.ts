@@ -1,122 +1,169 @@
-import { NextRequest, NextResponse } from 'next/server';
-import { getServerSession } from 'next-auth';
-import { authOptions } from '@/lib/auth';
-import { prisma } from '@/lib/prisma';
+import { NextRequest, NextResponse } from "next/server";
+import { getServerSession } from "next-auth";
+import { authOptions } from "@/lib/auth";
+import { prisma } from "@/lib/prisma";
 
-// GET - Fetch revenue reports
 export async function GET(req: NextRequest) {
   const session = await getServerSession(authOptions);
-  if (!session || session.user.role !== 'ADMIN') {
-    return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
+  if (!session || session.user.role !== "ADMIN") {
+    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
 
   try {
     const { searchParams } = new URL(req.url);
-    const period = searchParams.get('period') || 'month'; // day, week, month, year
-    const format = searchParams.get('format'); // csv for export
+    const startDateParam = searchParams.get("startDate");
+    const endDateParam = searchParams.get("endDate");
 
-    // Calculate date range
-    const now = new Date();
-    let startDate = new Date();
-    
-    switch (period) {
-      case 'day':
-        startDate.setDate(now.getDate() - 1);
-        break;
-      case 'week':
-        startDate.setDate(now.getDate() - 7);
-        break;
-      case 'month':
-        startDate.setMonth(now.getMonth() - 1);
-        break;
-      case 'year':
-        startDate.setFullYear(now.getFullYear() - 1);
-        break;
-      case 'all':
-        startDate = new Date(2020, 0, 1); // Very old date
-        break;
-    }
+    // Default to last 30 days if no range provided
+    const endDate = endDateParam ? new Date(endDateParam) : new Date();
+    const startDate = startDateParam
+      ? new Date(startDateParam)
+      : new Date(new Date().setDate(endDate.getDate() - 30));
 
-    // Fetch all paid bookings in date range
+    // 1. Fetch MAIN bookings (for Revenue, Trends, Service Mix)
     const bookings = await prisma.booking.findMany({
       where: {
-        paymentStatus: 'PAID',
-        createdAt: { gte: startDate }
+        paymentStatus: "PAID",
+        createdAt: { gte: startDate, lte: endDate },
       },
       include: {
         artist: { select: { id: true, fullName: true, city: true } },
-        customer: { select: { name: true, email: true } }
+        review: { select: { rating: true } },
       },
-      orderBy: { createdAt: 'desc' }
+      orderBy: { createdAt: "asc" },
     });
 
-    // Calculate summary
+    // 2. Fetch Forecast & Lost Revenue
+    const forecastBookings = await prisma.booking.findMany({
+      where: {
+        paymentStatus: { in: ["UNPAID"] }, // Pending potential revenue
+        status: { in: ["PENDING", "CONFIRMED"] },
+        createdAt: { gte: startDate, lte: endDate },
+      },
+      select: { amount: true },
+    });
+
+    const cancelledBookings = await prisma.booking.findMany({
+      where: {
+        status: "CANCELLED",
+        createdAt: { gte: startDate, lte: endDate },
+      },
+      select: { amount: true },
+    });
+
+    // A. Summary Metrics
     const totalRevenue = bookings.reduce((sum, b) => sum + b.amount, 0);
     const totalCommission = bookings.reduce((sum, b) => sum + b.commission, 0);
-    const totalArtistPayout = bookings.reduce((sum, b) => sum + b.artistEarning, 0);
+    const totalBookings = bookings.length;
+    const avgBookingValue =
+      totalBookings > 0 ? totalRevenue / totalBookings : 0;
 
-    // Group by artist
-    const artistBreakdown: Record<string, any> = {};
-    bookings.forEach(b => {
-      if (!artistBreakdown[b.artistId]) {
-        artistBreakdown[b.artistId] = {
-          name: b.artist.fullName,
-          city: b.artist.city,
-          bookings: 0,
-          revenue: 0,
-          payout: 0
-        };
+    // B. Trend Data (Daily)
+    const trendMap = new Map<
+      string,
+      { date: string; revenue: number; bookings: number }
+    >();
+
+    // Initialize map for range (optional, skipping for brevity, just mapping existing data)
+    bookings.forEach((b) => {
+      const dateKey = b.createdAt.toISOString().split("T")[0];
+      if (!trendMap.has(dateKey)) {
+        trendMap.set(dateKey, { date: dateKey, revenue: 0, bookings: 0 });
       }
-      artistBreakdown[b.artistId].bookings++;
-      artistBreakdown[b.artistId].revenue += b.amount;
-      artistBreakdown[b.artistId].payout += b.artistEarning;
+      const entry = trendMap.get(dateKey)!;
+      entry.revenue += b.amount;
+      entry.bookings += 1;
     });
 
-    const topArtists = Object.values(artistBreakdown)
-      .sort((a: any, b: any) => b.revenue - a.revenue)
-      .slice(0, 10);
+    // Sort by date
+    const trendData = Array.from(trendMap.values()).sort((a, b) =>
+      a.date.localeCompare(b.date),
+    );
 
-    // If CSV export requested
-    if (format === 'csv') {
-      const csvHeader = 'Date,Customer,Artist,Service,Amount,Commission,Artist Payout,Status\n';
-      const csvRows = bookings.map(b => 
-        `${new Date(b.createdAt).toLocaleDateString()},${b.customer.name || b.customer.email},${b.artist.fullName},${b.serviceType},${b.amount},${b.commission},${b.artistEarning},${b.status}`
-      ).join('\n');
-      
-      const csv = csvHeader + csvRows;
-      
-      return new NextResponse(csv, {
-        headers: {
-          'Content-Type': 'text/csv',
-          'Content-Disposition': `attachment; filename="revenue-report-${period}.csv"`
-        }
-      });
+    // C. Service Mix
+    const serviceMap = new Map<string, number>();
+    bookings.forEach((b) => {
+      const type = b.serviceType || "Unknown";
+      serviceMap.set(type, (serviceMap.get(type) || 0) + b.amount);
+    });
+
+    const serviceMix = Array.from(serviceMap.entries())
+      .map(([name, value]) => ({
+        name,
+        value,
+        percentage: totalRevenue > 0 ? (value / totalRevenue) * 100 : 0,
+      }))
+      .sort((a, b) => b.value - a.value);
+
+    // D. Artist Matrix (Revenue vs Rating)
+    interface ArtistStat {
+      id: string;
+      name: string;
+      revenue: number;
+      count: number;
+      totalRating: number;
+      reviewCount: number;
     }
 
+    const artistStats: Record<string, ArtistStat> = {};
+    bookings.forEach((b) => {
+      if (!artistStats[b.artistId]) {
+        artistStats[b.artistId] = {
+          id: b.artistId,
+          name: b.artist.fullName,
+          revenue: 0,
+          count: 0,
+          totalRating: 0,
+          reviewCount: 0,
+        };
+      }
+      artistStats[b.artistId].revenue += b.amount;
+      artistStats[b.artistId].count += 1;
+
+      if (b.review) {
+        artistStats[b.artistId].totalRating += b.review.rating;
+        artistStats[b.artistId].reviewCount += 1;
+      }
+    });
+
+    const artistMatrix = Object.values(artistStats)
+      .map((stat) => ({
+        id: stat.id,
+        name: stat.name,
+        revenue: stat.revenue,
+        count: stat.count,
+        rating:
+          stat.reviewCount > 0
+            ? (stat.totalRating / stat.reviewCount).toFixed(1)
+            : "N/A",
+      }))
+      .sort((a, b) => b.revenue - a.revenue);
+
+    // E. Advanced Insights
+    const projectedRevenue = forecastBookings.reduce(
+      (sum, b) => sum + b.amount,
+      0,
+    );
+    const lostRevenue = cancelledBookings.reduce((sum, b) => sum + b.amount, 0);
+
     return NextResponse.json({
-      period,
-      startDate,
-      endDate: now,
       summary: {
-        totalBookings: bookings.length,
         totalRevenue,
         totalCommission,
-        totalArtistPayout,
-        averageBookingValue: bookings.length > 0 ? totalRevenue / bookings.length : 0
+        totalBookings,
+        avgBookingValue,
+        projectedRevenue,
+        lostRevenue,
       },
-      topArtists,
-      recentBookings: bookings.slice(0, 20).map(b => ({
-        date: b.createdAt,
-        customer: b.customer.name || b.customer.email,
-        artist: b.artist.fullName,
-        service: b.serviceType,
-        amount: b.amount,
-        commission: b.commission,
-        status: b.status
-      }))
+      trendData,
+      serviceMix,
+      artistMatrix: artistMatrix.slice(0, 50), // Top 50
     });
   } catch (error) {
-    console.error('Error fetching revenue report:', error);
-    return NextResponse.json({ error: 'Failed to generate report' }, { status: 500 });
+    console.error("Revenue Report Error:", error);
+    return NextResponse.json(
+      { error: "Failed to generate report" },
+      { status: 500 },
+    );
   }
 }

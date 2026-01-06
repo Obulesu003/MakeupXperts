@@ -1,6 +1,6 @@
-import { useEffect, useState } from 'react';
-import styles from './ConversationList.module.css';
-import { useSession } from 'next-auth/react';
+import { useEffect, useState } from "react";
+import styles from "./ConversationList.module.css";
+import { useSession } from "next-auth/react";
 
 interface Conversation {
   id: string;
@@ -21,7 +21,10 @@ interface ConversationListProps {
   selectedId: string | null;
 }
 
-export default function ConversationList({ onSelectConversation, selectedId }: ConversationListProps) {
+export default function ConversationList({
+  onSelectConversation,
+  selectedId,
+}: ConversationListProps) {
   const { data: session } = useSession();
   const [conversations, setConversations] = useState<Conversation[]>([]);
   const [loading, setLoading] = useState(true);
@@ -34,13 +37,13 @@ export default function ConversationList({ onSelectConversation, selectedId }: C
 
   const fetchConversations = async () => {
     try {
-      const res = await fetch('/api/chat/conversations');
+      const res = await fetch("/api/chat/conversations");
       if (res.ok) {
         const data = await res.json();
         setConversations(data);
       }
     } catch (error) {
-      console.error('Error fetching conversations:', error);
+      console.error("Error fetching conversations:", error);
     } finally {
       setLoading(false);
     }
@@ -50,10 +53,10 @@ export default function ConversationList({ onSelectConversation, selectedId }: C
     const date = new Date(dateString);
     const now = new Date();
     const isToday = date.toDateString() === now.toDateString();
-    
-    return isToday 
-      ? date.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
-      : date.toLocaleDateString([], { month: 'short', day: 'numeric' });
+
+    return isToday
+      ? date.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })
+      : date.toLocaleDateString([], { month: "short", day: "numeric" });
   };
 
   if (loading) {
@@ -64,7 +67,9 @@ export default function ConversationList({ onSelectConversation, selectedId }: C
     return (
       <div className={styles.empty}>
         <p>No messages yet.</p>
-        <p className={styles.subtext}>Start a conversation by booking an artist!</p>
+        <p className={styles.subtext}>
+          Start a conversation by booking an artist!
+        </p>
       </div>
     );
   }
@@ -76,7 +81,7 @@ export default function ConversationList({ onSelectConversation, selectedId }: C
         {conversations.map((conv) => (
           <div
             key={conv.id}
-            className={`${styles.item} ${selectedId === conv.id ? styles.selected : ''}`}
+            className={`${styles.item} ${selectedId === conv.id ? styles.selected : ""}`}
             onClick={() => onSelectConversation(conv.id)}
           >
             <div className={styles.avatar}>
@@ -84,7 +89,7 @@ export default function ConversationList({ onSelectConversation, selectedId }: C
                 <img src={conv.otherUser.image} alt={conv.otherUser.name} />
               ) : (
                 <div className={styles.placeholder}>
-                  {conv.otherUser.name?.charAt(0) || '?'}
+                  {conv.otherUser.name?.charAt(0) || "?"}
                 </div>
               )}
             </div>
@@ -92,11 +97,17 @@ export default function ConversationList({ onSelectConversation, selectedId }: C
               <div className={styles.header}>
                 <span className={styles.name}>{conv.otherUser.name}</span>
                 <span className={styles.time}>
-                  {conv.lastMessage ? formatDate(conv.lastMessage.createdAt) : ''}
+                  {conv.lastMessage
+                    ? formatDate(conv.lastMessage.createdAt)
+                    : ""}
                 </span>
               </div>
               <p className={styles.preview}>
-                {conv.lastMessage ? conv.lastMessage.content : <em>No messages yet</em>}
+                {conv.lastMessage ? (
+                  conv.lastMessage.content
+                ) : (
+                  <em>No messages yet</em>
+                )}
               </p>
             </div>
           </div>

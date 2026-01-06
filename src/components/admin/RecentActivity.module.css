@@ -1,0 +1,80 @@
+.container {
+  background: var(--color-black-light);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 12px;
+  padding: 1.5rem;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+}
+
+.title {
+  font-size: 1.1rem;
+  font-weight: 700;
+  color: var(--color-gold);
+  margin-bottom: 1.5rem;
+}
+
+.list {
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+  overflow-y: auto;
+  max-height: 400px; /* Prevent infinite height */
+}
+
+.item {
+  display: flex;
+  align-items: flex-start;
+  gap: 1rem;
+  padding-bottom: 1rem;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+}
+
+.item:last-child {
+  border-bottom: none;
+  padding-bottom: 0;
+}
+
+.iconWrapper {
+  flex-shrink: 0;
+  width: 36px;
+  height: 36px;
+  border-radius: 10px; /* Softer square */
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: white;
+}
+
+.booking {
+  background-color: #3b82f6;
+} /* Blue */
+.user {
+  background-color: #10b981;
+} /* Green */
+.review {
+  background-color: #f59e0b;
+} /* Amber */
+.system {
+  background-color: #6b7280;
+} /* Gray */
+
+.content {
+  flex: 1;
+}
+
+.message {
+  font-size: 0.875rem;
+  color: var(--color-white);
+  margin: 0;
+  line-height: 1.4;
+  font-weight: 500;
+}
+
+.time {
+  font-size: 0.75rem;
+  color: var(--color-white-subtle);
+  margin-top: 2px;
+  display: block;
+}

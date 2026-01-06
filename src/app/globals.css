@@ -34,13 +34,13 @@ body {
    ========================================= */
 :root {
   /* Brand Colors - Emerald Green + Gold */
-  --color-primary: #1B6B4D;
-  --color-primary-light: #238C64;
-  --color-primary-dark: #145A3E;
-  --color-gold: #C9A962;
-  --color-gold-light: #D4B978;
-  --color-gold-dark: #A88C4F;
-  
+  --color-primary: #1b6b4d;
+  --color-primary-light: #238c64;
+  --color-primary-dark: #145a3e;
+  --color-gold: #c9a962;
+  --color-gold-light: #d4b978;
+  --color-gold-dark: #a88c4f;
+
   /* Background Colors */
   --color-black: #0a0a0a;
   --color-black-light: #111111;
@@ -62,16 +62,29 @@ body {
   --color-premium-light: #ede9fe;
 
   /* Gradients - Brand */
-  --gradient-primary: linear-gradient(135deg, #1B6B4D 0%, #238C64 100%);
-  --gradient-gold: linear-gradient(135deg, #C9A962 0%, #D4B978 100%);
-  --gradient-hero: linear-gradient(135deg, #0a0a0a 0%, #0f1a15 50%, #0a0a0a 100%);
-  --gradient-green-gold: linear-gradient(135deg, #1B6B4D 0%, #C9A962 100%);
-  --gradient-dark: linear-gradient(180deg, var(--color-black) 0%, var(--color-black-light) 100%);
-  --gradient-overlay: linear-gradient(180deg, rgba(0, 0, 0, 0) 0%, rgba(0, 0, 0, 0.8) 100%);
+  --gradient-primary: linear-gradient(135deg, #1b6b4d 0%, #238c64 100%);
+  --gradient-gold: linear-gradient(135deg, #c9a962 0%, #d4b978 100%);
+  --gradient-hero: linear-gradient(
+    135deg,
+    #0a0a0a 0%,
+    #0f1a15 50%,
+    #0a0a0a 100%
+  );
+  --gradient-green-gold: linear-gradient(135deg, #1b6b4d 0%, #c9a962 100%);
+  --gradient-dark: linear-gradient(
+    180deg,
+    var(--color-black) 0%,
+    var(--color-black-light) 100%
+  );
+  --gradient-overlay: linear-gradient(
+    180deg,
+    rgba(0, 0, 0, 0) 0%,
+    rgba(0, 0, 0, 0.8) 100%
+  );
 
   /* Typography */
-  --font-primary: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI",
-    sans-serif;
+  --font-primary:
+    "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
   --font-accent: "Playfair Display", Georgia, serif;
 
   /* Font Sizes */
@@ -130,7 +143,7 @@ body {
   --transition-base: 350ms cubic-bezier(0.25, 0.1, 0.25, 1);
   --transition-slow: 500ms cubic-bezier(0.25, 0.1, 0.25, 1);
   --transition-slower: 800ms cubic-bezier(0.16, 1, 0.3, 1);
-  
+
   /* Apple Spring Curves */
   --apple-spring: cubic-bezier(0.25, 0.46, 0.45, 0.94);
   --apple-bounce: cubic-bezier(0.68, -0.55, 0.265, 1.55);
@@ -545,7 +558,8 @@ a:hover {
 .reveal {
   opacity: 0;
   transform: translateY(30px);
-  transition: opacity var(--transition-slower),
+  transition:
+    opacity var(--transition-slower),
     transform var(--transition-slower);
 }
 

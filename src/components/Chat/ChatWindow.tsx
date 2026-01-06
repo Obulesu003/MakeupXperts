@@ -1,6 +1,6 @@
-import { useEffect, useState, useRef } from 'react';
-import styles from './ChatWindow.module.css';
-import { useSession } from 'next-auth/react';
+import { useEffect, useState, useRef } from "react";
+import styles from "./ChatWindow.module.css";
+import { useSession } from "next-auth/react";
 
 interface Message {
   id: string;
@@ -21,17 +21,19 @@ interface ChatWindowProps {
 export default function ChatWindow({ conversationId }: ChatWindowProps) {
   const { data: session } = useSession();
   const [messages, setMessages] = useState<Message[]>([]);
-  const [newMessage, setNewMessage] = useState('');
+  const [newMessage, setNewMessage] = useState("");
   const [loading, setLoading] = useState(true);
   const messagesEndRef = useRef<HTMLDivElement>(null);
 
   const scrollToBottom = () => {
-    messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
+    messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
   };
 
   const fetchMessages = async () => {
     try {
-      const res = await fetch(`/api/chat/conversations/${conversationId}/messages`);
+      const res = await fetch(
+        `/api/chat/conversations/${conversationId}/messages`,
+      );
       if (res.ok) {
         const data = await res.json();
         // Simple optimization: only update if length changes to avoid flicker
@@ -40,7 +42,7 @@ export default function ChatWindow({ conversationId }: ChatWindowProps) {
         if (loading) setLoading(false);
       }
     } catch (error) {
-      console.error('Error fetching messages:', error);
+      console.error("Error fetching messages:", error);
     }
   };
 
@@ -66,36 +68,41 @@ export default function ChatWindow({ conversationId }: ChatWindowProps) {
       id: tempId,
       content: newMessage,
       sender: {
-        name: session?.user?.name || 'Me',
-        profilePicture: null
+        name: session?.user?.name || "Me",
+        profilePicture: null,
       },
-      senderId: session?.user?.id || '',
+      senderId: session?.user?.id || "",
       createdAt: new Date().toISOString(),
-      isRead: false
+      isRead: false,
     };
 
-    setMessages(prev => [...prev, optimisticMessage]);
-    setNewMessage('');
+    setMessages((prev) => [...prev, optimisticMessage]);
+    setNewMessage("");
 
     try {
-      const res = await fetch(`/api/chat/conversations/${conversationId}/messages`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ content: optimisticMessage.content })
-      });
+      const res = await fetch(
+        `/api/chat/conversations/${conversationId}/messages`,
+        {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ content: optimisticMessage.content }),
+        },
+      );
 
       if (res.ok) {
         const savedMessage = await res.json();
         // Replace optimistic message with real one
-        setMessages(prev => prev.map(m => m.id === tempId ? savedMessage : m));
+        setMessages((prev) =>
+          prev.map((m) => (m.id === tempId ? savedMessage : m)),
+        );
       } else {
         // Rollback on error
-        setMessages(prev => prev.filter(m => m.id !== tempId));
-        console.error('Failed to send');
+        setMessages((prev) => prev.filter((m) => m.id !== tempId));
+        console.error("Failed to send");
       }
     } catch (error) {
-      setMessages(prev => prev.filter(m => m.id !== tempId));
-      console.error('Error sending message:', error);
+      setMessages((prev) => prev.filter((m) => m.id !== tempId));
+      console.error("Error sending message:", error);
     }
   };
 
@@ -109,20 +116,31 @@ export default function ChatWindow({ conversationId }: ChatWindowProps) {
         {messages.map((msg) => {
           const isMe = msg.senderId === session?.user?.id;
           return (
-            <div key={msg.id} className={`${styles.messageWrapper} ${isMe ? styles.me : styles.them}`}>
+            <div
+              key={msg.id}
+              className={`${styles.messageWrapper} ${isMe ? styles.me : styles.them}`}
+            >
               {!isMe && (
-                 <div className={styles.avatar}>
+                <div className={styles.avatar}>
                   {msg.sender.profilePicture ? (
-                    <img src={msg.sender.profilePicture} alt={msg.sender.name} />
+                    <img
+                      src={msg.sender.profilePicture}
+                      alt={msg.sender.name}
+                    />
                   ) : (
-                    <div className={styles.placeholder}>{msg.sender.name.charAt(0)}</div>
+                    <div className={styles.placeholder}>
+                      {msg.sender.name.charAt(0)}
+                    </div>
                   )}
-                 </div>
+                </div>
               )}
               <div className={styles.bubble}>
                 <p>{msg.content}</p>
                 <span className={styles.time}>
-                  {new Date(msg.createdAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
+                  {new Date(msg.createdAt).toLocaleTimeString([], {
+                    hour: "2-digit",
+                    minute: "2-digit",
+                  })}
                 </span>
               </div>
             </div>
@@ -130,7 +148,7 @@ export default function ChatWindow({ conversationId }: ChatWindowProps) {
         })}
         <div ref={messagesEndRef} />
       </div>
-      
+
       <form className={styles.inputArea} onSubmit={handleSendMessage}>
         <input
           type="text"
@@ -139,7 +157,11 @@ export default function ChatWindow({ conversationId }: ChatWindowProps) {
           placeholder="Type a message..."
           className={styles.input}
         />
-        <button type="submit" disabled={!newMessage.trim()} className={styles.sendButton}>
+        <button
+          type="submit"
+          disabled={!newMessage.trim()}
+          className={styles.sendButton}
+        >
           ➤
         </button>
       </form>

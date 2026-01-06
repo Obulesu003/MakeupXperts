@@ -1,88 +1,333 @@
 # Page snapshot
 
 ```yaml
-- generic [active]:
-  - alert [ref=e1]
-  - dialog [ref=e4]:
-    - generic [ref=e5]:
-      - generic [ref=e6]:
-        - heading "Build Error" [level=1] [ref=e7]
-        - generic [ref=e8]:
-          - text: Next.js (15.1.3) is outdated
-          - link "(learn more)" [ref=e10] [cursor=pointer]:
-            - /url: https://nextjs.org/docs/messages/version-staleness
-        - paragraph [ref=e11]: Failed to compile
-      - generic [ref=e12]:
-        - generic [ref=e13]:
-          - link "./src/app/customer/dashboard/page.tsx" [ref=e14] [cursor=pointer]:
-            - text: ./src/app/customer/dashboard/page.tsx
-            - img [ref=e15]
-          - generic [ref=e19]:
-            - generic [ref=e20]: "Error:"
-            - text: ×
-            - generic [ref=e21]: "You're importing a component that needs `useState`. This React hook only works in a client component. To fix, mark the file (or its parent) with the `\"use client\"` directive."
-            - text: │ │
-            - generic [ref=e22]:
-              - text: "Learn more:"
-              - link "https://nextjs.org/docs/app/api-reference/directives/use-client" [ref=e23] [cursor=pointer]:
-                - /url: https://nextjs.org/docs/app/api-reference/directives/use-client
-            - text: │ │
-            - generic [ref=e24]: ╭─[
-            - generic [ref=e25]: E:\Code and Use cases\makeup k xperts\app\src\app\customer\dashboard\page.tsx
-            - generic [ref=e26]: :1:1]
-            - text: "1"
-            - generic [ref=e27]: "│ import { useState, useEffect } from 'react'; ·"
-            - generic [ref=e28]: ────────
-            - text: "2"
-            - generic [ref=e29]: "│ import { useSession } from 'next-auth/react';"
-            - text: "3"
-            - generic [ref=e30]: "│ import { useRouter } from 'next/navigation';"
-            - text: "3"
-            - generic [ref=e31]: │ import Link from 'next/link'; ╰────
-            - text: ×
-            - generic [ref=e32]: "You're importing a component that needs `useEffect`. This React hook only works in a client component. To fix, mark the file (or its parent) with the `\"use client\"` directive."
-            - text: │ │
-            - generic [ref=e33]:
-              - text: "Learn more:"
-              - link "https://nextjs.org/docs/app/api-reference/directives/use-client" [ref=e34] [cursor=pointer]:
-                - /url: https://nextjs.org/docs/app/api-reference/directives/use-client
-            - text: │ │
-            - generic [ref=e35]: ╭─[
-            - generic [ref=e36]: E:\Code and Use cases\makeup k xperts\app\src\app\customer\dashboard\page.tsx
-            - generic [ref=e37]: :1:1]
-            - text: "1"
-            - generic [ref=e38]: "│ import { useState, useEffect } from 'react'; ·"
-            - generic [ref=e39]: ─────────
-            - text: "2"
-            - generic [ref=e40]: "│ import { useSession } from 'next-auth/react';"
-            - text: "3"
-            - generic [ref=e41]: "│ import { useRouter } from 'next/navigation';"
-            - text: "3"
-            - generic [ref=e42]: │ import Link from 'next/link'; ╰────
-            - text: ×
-            - generic [ref=e43]: "You're importing a component that needs `useRouter`. This React hook only works in a client component. To fix, mark the file (or its parent) with the `\"use client\"` directive."
-            - text: │ │
-            - generic [ref=e44]:
-              - text: "Learn more:"
-              - link "https://nextjs.org/docs/app/api-reference/directives/use-client" [ref=e45] [cursor=pointer]:
-                - /url: https://nextjs.org/docs/app/api-reference/directives/use-client
-            - text: │ │
-            - generic [ref=e46]: ╭─[
-            - generic [ref=e47]: E:\Code and Use cases\makeup k xperts\app\src\app\customer\dashboard\page.tsx
-            - generic [ref=e48]: :3:1]
-            - text: "1"
-            - generic [ref=e49]: "│ import { useState, useEffect } from 'react';"
-            - text: "2"
-            - generic [ref=e50]: "│ import { useSession } from 'next-auth/react';"
-            - text: "3"
-            - generic [ref=e51]: "│ import { useRouter } from 'next/navigation'; ·"
-            - generic [ref=e52]: ─────────
-            - text: "4"
-            - generic [ref=e53]: │ import Link from 'next/link';
-            - text: "5"
-            - generic [ref=e54]: │ import styles from './page.module.css';
-            - text: "5"
-            - generic [ref=e55]: │ import Toast from '@/components/Toast'; ╰────
-        - contentinfo [ref=e56]:
-          - paragraph [ref=e57]: This error occurred during the build process and can only be dismissed by fixing the error.
+- generic [active] [ref=e1]:
+  - generic [ref=e3]:
+    - generic [ref=e4]:
+      - img [ref=e5]
+      - text: BANGALORE, INDIA
+    - generic [ref=e7]: Elevate Your Beauty. Expertly.
+  - banner [ref=e8]:
+    - generic [ref=e9]:
+      - link "Makeup Xpert Makeup Xpert" [ref=e10] [cursor=pointer]:
+        - /url: /
+        - img "Makeup Xpert" [ref=e11]
+        - generic [ref=e12]: Makeup Xpert
+      - generic [ref=e13]:
+        - generic [ref=e14]:
+          - img [ref=e15]
+          - combobox [ref=e17] [cursor=pointer]:
+            - option "All Locations" [selected]
+            - option "BTM Layout"
+            - option "Banashankari"
+            - option "Bellandur"
+            - option "Electronic City"
+            - option "HSR Layout"
+            - option "Hebbal"
+            - option "Indiranagar"
+            - option "JP Nagar"
+            - option "Jayanagar"
+            - option "Koramangala"
+            - option "Malleswaram"
+            - option "Marathahalli"
+            - option "Rajajinagar"
+            - option "Whitefield"
+            - option "Yelahanka"
+        - button "Search" [ref=e18] [cursor=pointer]:
+          - img [ref=e19]
+          - text: Search
+      - generic [ref=e21]:
+        - link "Find Artists" [ref=e22] [cursor=pointer]:
+          - /url: /artists
+          - img [ref=e23]
+          - text: Find Artists
+        - link "Login" [ref=e25] [cursor=pointer]:
+          - /url: /login
+  - main [ref=e26]:
+    - generic [ref=e27]:
+      - generic [ref=e28]:
+        - img "Professional Makeup Artist" [ref=e30]
+        - generic [ref=e34]:
+          - heading "Your Beauty, Elevated" [level=1] [ref=e35]:
+            - text: Your Beauty,
+            - generic [ref=e36]: Elevated
+          - paragraph [ref=e37]: Connect with Bangalore's top-rated makeup artists. Professional bridal, party, and event makeup delivered to your doorstep.
+          - generic [ref=e38]:
+            - link "Find Your Artist" [ref=e39] [cursor=pointer]:
+              - /url: /artists
+              - generic [ref=e40]: Find Your Artist
+              - img [ref=e41]
+            - link "Book Now" [ref=e43] [cursor=pointer]:
+              - /url: /book
+              - generic [ref=e44]: Book Now
+        - generic [ref=e45]:
+          - generic [ref=e46]: Scroll to explore
+          - img [ref=e48]
+      - generic [ref=e51]:
+        - generic [ref=e52]:
+          - generic [ref=e53]: Our Expertise
+          - heading "Signature Services" [level=2] [ref=e54]
+          - paragraph [ref=e55]: Curated experiences • Premium quality • At your doorstep
+        - generic [ref=e56]:
+          - generic [ref=e57]:
+            - img "Bridal Makeup" [ref=e59]
+            - generic [ref=e60]:
+              - generic [ref=e61]: Most Booked
+              - heading "Bridal Perfection" [level=3] [ref=e62]
+              - paragraph [ref=e63]: Complete bridal transformation with pre-wedding trial
+              - list [ref=e64]:
+                - listitem [ref=e65]: ✓ Pre-bridal trial session
+                - listitem [ref=e66]: ✓ HD + Airbrush makeup
+                - listitem [ref=e67]: ✓ Hair styling & draping
+                - listitem [ref=e68]: ✓ Touch-up kit included
+              - generic [ref=e69]:
+                - generic [ref=e70]:
+                  - generic [ref=e71]: Starts from
+                  - strong [ref=e72]: ₹14,999
+                - link "Book Now →" [ref=e73] [cursor=pointer]:
+                  - /url: /artists?service=Bridal+Makeup
+          - generic [ref=e74]:
+            - img "Party Makeup" [ref=e76]
+            - generic [ref=e77]:
+              - generic [ref=e78]: Trending
+              - heading "Party Glam" [level=3] [ref=e79]
+              - paragraph [ref=e80]: Stand out at every celebration
+              - generic [ref=e81]:
+                - generic [ref=e82]:
+                  - generic [ref=e83]: Starts from
+                  - strong [ref=e84]: ₹2,999
+                - link "View →" [ref=e85] [cursor=pointer]:
+                  - /url: /artists?service=Party+Makeup
+          - generic [ref=e86]:
+            - img "HD Makeup" [ref=e88]
+            - generic [ref=e89]:
+              - heading "HD Makeup" [level=3] [ref=e90]
+              - paragraph [ref=e91]: Camera-ready perfection
+              - generic [ref=e92]:
+                - generic [ref=e93]:
+                  - generic [ref=e94]: Starts from
+                  - strong [ref=e95]: ₹4,499
+                - link "View →" [ref=e96] [cursor=pointer]:
+                  - /url: /artists?service=HD+Makeup
+          - generic [ref=e97]:
+            - img "Hair Styling" [ref=e99]
+            - generic [ref=e100]:
+              - heading "Hair Artistry" [level=4] [ref=e101]
+              - generic [ref=e102]:
+                - generic [ref=e103]:
+                  - generic [ref=e104]: Starts from
+                  - strong [ref=e105]: ₹1,999
+                - link "→" [ref=e106] [cursor=pointer]:
+                  - /url: /artists?service=Hair+Styling
+          - generic [ref=e107]:
+            - img "Mehndi" [ref=e109]
+            - generic [ref=e110]:
+              - heading "Mehndi Design" [level=4] [ref=e111]
+              - generic [ref=e112]:
+                - generic [ref=e113]:
+                  - generic [ref=e114]: Starts from
+                  - strong [ref=e115]: ₹2,999
+                - link "→" [ref=e116] [cursor=pointer]:
+                  - /url: /artists?service=Mehndi
+        - link "Browse All Services & Artists" [ref=e118] [cursor=pointer]:
+          - /url: /artists
+          - text: Browse All Services & Artists
+          - img [ref=e119]
+      - generic [ref=e122]:
+        - generic [ref=e123]:
+          - generic [ref=e124]: Simple Process
+          - heading "How It Works" [level=2] [ref=e125]
+        - generic [ref=e126]:
+          - generic [ref=e127]:
+            - generic [ref=e128]: "01"
+            - heading "Browse Artists" [level=3] [ref=e129]
+            - paragraph [ref=e130]: Explore our curated selection of professional makeup artists in your city
+          - generic [ref=e131]:
+            - generic [ref=e132]: "02"
+            - heading "View Portfolios" [level=3] [ref=e133]
+            - paragraph [ref=e134]: Check their work, reviews, pricing, and expertise to find your perfect match
+          - generic [ref=e135]:
+            - generic [ref=e136]: "03"
+            - heading "Book & Connect" [level=3] [ref=e137]
+            - paragraph [ref=e138]: Send an inquiry or connect directly via WhatsApp to discuss your requirements
+      - generic [ref=e140]:
+        - generic [ref=e141]:
+          - generic [ref=e142]: For Makeup Artists
+          - heading "Grow Your Business" [level=2] [ref=e143]
+          - paragraph [ref=e144]: Join Bangalore's premier makeup artist platform. Get discovered by clients looking for exceptional talent like yours.
+          - list [ref=e145]:
+            - listitem [ref=e146]:
+              - generic [ref=e147]: ✓
+              - strong [ref=e148]: Free Registration
+              - text: — No upfront costs
+            - listitem [ref=e149]:
+              - generic [ref=e150]: ✓
+              - strong [ref=e151]: Pay Only When You Earn
+              - text: — 20% commission on confirmed bookings
+            - listitem [ref=e152]:
+              - generic [ref=e153]: ✓
+              - strong [ref=e154]: Showcase Your Portfolio
+              - text: — Professional profile page
+            - listitem [ref=e155]:
+              - generic [ref=e156]: ✓
+              - strong [ref=e157]: Direct Client Connections
+              - text: — WhatsApp integration
+          - link "Register Now — It's Free" [ref=e158] [cursor=pointer]:
+            - /url: /register
+            - text: Register Now — It's Free
+            - img [ref=e159]
+        - generic [ref=e161]:
+          - generic [ref=e162]: 200+Bangalore Artists
+          - generic [ref=e163]: 60+Areas Covered
+          - generic [ref=e164]: 500+Happy Clients
+      - generic [ref=e166]:
+        - generic [ref=e167]:
+          - generic [ref=e168]: Our Top Talent
+          - heading "Featured Artists" [level=2] [ref=e169]
+        - generic:
+          - generic:
+            - link "Deepa Murthy Bangalore Deepa Murthy":
+              - /url: /artists/cmk08dtig000iolvpmc5v5g9p
+              - img "Deepa Murthy"
+              - generic [ref=e170] [cursor=pointer]:
+                - generic: Bangalore
+                - heading "Deepa Murthy" [level=3]
+          - generic:
+            - link "Meera Kapoor Bangalore Meera Kapoor":
+              - /url: /artists/cmk08dsxw0006olvpthyrmhgi
+              - img "Meera Kapoor"
+              - generic [ref=e171] [cursor=pointer]:
+                - generic: Bangalore
+                - heading "Meera Kapoor" [level=3]
+          - generic:
+            - link "Nisha Kulkarni Bangalore Nisha Kulkarni":
+              - /url: /artists/cmk08du4s000uolvp1t1c67if
+              - img "Nisha Kulkarni"
+              - generic [ref=e172] [cursor=pointer]:
+                - generic: Bangalore
+                - heading "Nisha Kulkarni" [level=3]
+          - generic:
+            - link "Swathi Rao Bangalore Swathi Rao":
+              - /url: /artists/cmk08dt8b000colvpqfv6djup
+              - img "Swathi Rao"
+              - generic [ref=e173] [cursor=pointer]:
+                - generic: Bangalore
+                - heading "Swathi Rao" [level=3]
+        - link "View All Artists" [ref=e175] [cursor=pointer]:
+          - /url: /artists
+          - text: View All Artists
+          - img [ref=e176]
+      - generic [ref=e179]:
+        - generic [ref=e180]:
+          - heading "Serving All of Bangalore" [level=2] [ref=e181]
+          - paragraph [ref=e182]: From Koramangala to Whitefield, Indiranagar to Electronic City — we connect you with verified makeup artists near you.
+        - generic [ref=e183]:
+          - link "Koramangala" [ref=e184] [cursor=pointer]:
+            - /url: /artists?location=Koramangala
+          - link "Indiranagar" [ref=e185] [cursor=pointer]:
+            - /url: /artists?location=Indiranagar
+          - link "Whitefield" [ref=e186] [cursor=pointer]:
+            - /url: /artists?location=Whitefield
+          - link "HSR Layout" [ref=e187] [cursor=pointer]:
+            - /url: /artists?location=HSR%20Layout
+          - link "JP Nagar" [ref=e188] [cursor=pointer]:
+            - /url: /artists?location=JP%20Nagar
+          - link "BTM Layout" [ref=e189] [cursor=pointer]:
+            - /url: /artists?location=BTM%20Layout
+          - link "Marathahalli" [ref=e190] [cursor=pointer]:
+            - /url: /artists?location=Marathahalli
+          - link "Jayanagar" [ref=e191] [cursor=pointer]:
+            - /url: /artists?location=Jayanagar
+          - link "Banashankari" [ref=e192] [cursor=pointer]:
+            - /url: /artists?location=Banashankari
+          - link "Electronic City" [ref=e193] [cursor=pointer]:
+            - /url: /artists?location=Electronic%20City
+          - link "Hebbal" [ref=e194] [cursor=pointer]:
+            - /url: /artists?location=Hebbal
+          - link "Yelahanka" [ref=e195] [cursor=pointer]:
+            - /url: /artists?location=Yelahanka
+  - contentinfo [ref=e196]:
+    - generic [ref=e198]:
+      - heading "READY TO SHINE?" [level=2] [ref=e199]:
+        - generic [ref=e200]: READY TO
+        - generic [ref=e201]: SHINE?
+      - paragraph [ref=e202]: Whether you're a bride-to-be or a makeup artist looking to grow your career
+      - generic [ref=e203]:
+        - link "Find an Artist" [ref=e204] [cursor=pointer]:
+          - /url: /artists
+        - link "Join as Artist — It's Free" [ref=e205] [cursor=pointer]:
+          - /url: /register/artist
+    - generic [ref=e208]:
+      - generic [ref=e209]:
+        - generic [ref=e210]:
+          - generic [ref=e211]: MAKEUP
+          - generic [ref=e212]: XPERT
+        - paragraph [ref=e213]: Bangalore's premier platform for discovering exceptional makeup artists.
+        - generic [ref=e214]:
+          - link "Instagram" [ref=e215] [cursor=pointer]:
+            - /url: https://instagram.com
+            - img [ref=e216]
+          - link "Facebook" [ref=e218] [cursor=pointer]:
+            - /url: https://facebook.com
+            - img [ref=e219]
+          - link "YouTube" [ref=e221] [cursor=pointer]:
+            - /url: https://youtube.com
+            - img [ref=e222]
+      - generic [ref=e224]:
+        - heading "Quick Links" [level=4] [ref=e225]
+        - link "Find Artists" [ref=e226] [cursor=pointer]:
+          - /url: /artists
+        - link "About Us" [ref=e227] [cursor=pointer]:
+          - /url: /about
+        - link "Contact" [ref=e228] [cursor=pointer]:
+          - /url: /contact
+        - link "Gallery" [ref=e229] [cursor=pointer]:
+          - /url: /gallery
+      - generic [ref=e230]:
+        - heading "For Artists" [level=4] [ref=e231]
+        - link "Register Free" [ref=e232] [cursor=pointer]:
+          - /url: /register/artist
+        - link "Artist Login" [ref=e233] [cursor=pointer]:
+          - /url: /login
+        - link "How It Works" [ref=e234] [cursor=pointer]:
+          - /url: /about
+      - generic [ref=e235]:
+        - heading "Services" [level=4] [ref=e236]
+        - link "Bridal Makeup" [ref=e237] [cursor=pointer]:
+          - /url: /artists?service=Bridal+Makeup
+        - link "Party Makeup" [ref=e238] [cursor=pointer]:
+          - /url: /artists?service=Party+Makeup
+        - link "HD Makeup" [ref=e239] [cursor=pointer]:
+          - /url: /artists?service=HD+Makeup
+        - link "Hair Styling" [ref=e240] [cursor=pointer]:
+          - /url: /artists?service=Hair+Styling
+        - link "Mehndi" [ref=e241] [cursor=pointer]:
+          - /url: /artists?service=Mehndi
+      - generic [ref=e242]:
+        - heading "Popular Areas" [level=4] [ref=e243]
+        - link "Koramangala" [ref=e244] [cursor=pointer]:
+          - /url: /artists?location=Koramangala
+        - link "Indiranagar" [ref=e245] [cursor=pointer]:
+          - /url: /artists?location=Indiranagar
+        - link "Whitefield" [ref=e246] [cursor=pointer]:
+          - /url: /artists?location=Whitefield
+        - link "HSR Layout" [ref=e247] [cursor=pointer]:
+          - /url: /artists?location=HSR+Layout
+        - link "JP Nagar" [ref=e248] [cursor=pointer]:
+          - /url: /artists?location=JP+Nagar
+    - generic [ref=e250]:
+      - paragraph [ref=e251]: © 2026 Makeup Xpert. All rights reserved.
+      - generic [ref=e252]:
+        - link "Contact Us" [ref=e253] [cursor=pointer]:
+          - /url: /contact
+        - link "About" [ref=e254] [cursor=pointer]:
+          - /url: /about
+  - status [ref=e255]:
+    - generic [ref=e256]:
+      - img [ref=e258]
+      - generic [ref=e260]:
+        - text: Static route
+        - button "Hide static indicator" [ref=e261] [cursor=pointer]:
+          - img [ref=e262]
+  - alert [ref=e265]
 ```

@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { getServerSession } from "next-auth";
 import { authOptions } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
+import { rateLimit, getClientIp, rateLimitResponse } from "@/lib/rate-limit";
 
 // GET - Fetch artist profile
 export async function GET(req: NextRequest) {
@@ -46,6 +47,12 @@ export async function GET(req: NextRequest) {
 
 // PATCH - Update artist profile
 export async function PATCH(req: NextRequest) {
+  // Rate Limiting
+  const ip = getClientIp(req);
+  const { allowed, retryAfter } = await rateLimit(ip, "user-update");
+  if (!allowed) {
+    return rateLimitResponse(retryAfter);
+  }
   try {
     const session = await getServerSession(authOptions);
     if (!session || session.user.role !== "ARTIST") {

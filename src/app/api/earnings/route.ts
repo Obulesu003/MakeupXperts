@@ -52,13 +52,13 @@ export async function GET(request: NextRequest) {
     // 1. Total Stats
     const totalTransactions = bookings.length;
     const totalEarnings = bookings.reduce(
-      (sum, b) => sum + (b.artistEarning || b.amount * 0.8),
+      (sum, b) => sum + Number(b.artistEarning || Number(b.amount) * 0.8),
       0,
     );
 
     // Calculate REAL pending payout (Earnings - Payouts)
     // Use atomic Wallet Balance as the source of truth for Pending Payout
-    const pendingPayout = artist.walletBalance;
+    const pendingPayout = Number(artist.walletBalance);
 
     // 2. Chart Data (Monthly or Daily aggregation)
     // Simple monthly aggregation string map "YYYY-MM" -> amount
@@ -68,7 +68,7 @@ export async function GET(request: NextRequest) {
       const date = new Date(b.eventDate);
       // Format as "Jan" or "Jan 12" depending on range, for simplicity using Month names
       const key = date.toLocaleString("default", { month: "short" });
-      const amount = b.amount * 0.8;
+      const amount = Number(b.amount) * 0.8;
       chartMap.set(key, (chartMap.get(key) || 0) + amount);
     });
 
@@ -82,7 +82,7 @@ export async function GET(request: NextRequest) {
     const serviceMap = new Map<string, { count: number; amount: number }>();
     bookings.forEach((b) => {
       const type = b.serviceType;
-      const amount = b.amount * 0.8;
+      const amount = Number(b.amount) * 0.8;
       const current = serviceMap.get(type) || { count: 0, amount: 0 };
       serviceMap.set(type, {
         count: current.count + 1,
@@ -101,9 +101,9 @@ export async function GET(request: NextRequest) {
       date: b.eventDate,
       customer: b.customer?.name || "Customer",
       service: b.serviceType,
-      amount: b.amount, // Gross amount shown in transaction list usually? Or net?
+      amount: Number(b.amount), // Gross amount shown in transaction list usually? Or net?
       // Showing Net Earnings in transaction list is clearer for "Earnings" page
-      earnings: b.amount * 0.8,
+      earnings: Number(b.amount) * 0.8,
       status: "Paid", // Completed means paid usually
       paymentStatus: b.paymentStatus,
     }));

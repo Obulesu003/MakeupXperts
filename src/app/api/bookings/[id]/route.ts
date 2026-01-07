@@ -75,7 +75,7 @@ export async function PATCH(
         if (booking.status !== "COMPLETED") {
           await tx.artist.update({
             where: { id: booking.artistId },
-            data: { walletBalance: { increment: booking.artistEarning } },
+            data: { walletBalance: { increment: Number(booking.artistEarning || 0) } },
           });
         }
       }
@@ -87,12 +87,12 @@ export async function PATCH(
       // Update customer stats
       await updateUserStatsAfterBooking(
         booking.customerId,
-        booking.amount,
+        Number(booking.amount),
         true,
       );
 
       // Award loyalty points (1 point per ₹10 spent)
-      const pointsEarned = Math.floor(booking.amount / 10);
+      const pointsEarned = Math.floor(Number(booking.amount) / 10);
       await awardLoyaltyPoints(
         booking.customerId,
         pointsEarned,
@@ -103,7 +103,7 @@ export async function PATCH(
       // Check for Referral Reward (First Booking Bonus)
       // This validates the user is real and spending money before awarding referral points
       if (booking.customer.referredBy) {
-        const pastBookings = await tx.booking.count({
+        const pastBookings = await prisma.booking.count({
           where: {
             customerId: booking.customerId,
             status: "COMPLETED",
@@ -122,7 +122,7 @@ export async function PATCH(
              // Notify Customer about Bonus
              await createNotification(
                booking.customerId,
-               "LOYALTY_BONUS",
+               "SYSTEM",
                "Referral Bonus Unlocked!",
                `Welcome! You earned ${rewards.referred} bonus points for your first booking.`,
                "/customer/dashboard",
@@ -130,7 +130,7 @@ export async function PATCH(
               // Notify Referrer
              await createNotification(
                booking.customer.referredBy,
-               "LOYALTY_BONUS",
+               "SYSTEM",
                "Referral Success",
                `Your friend ${booking.customer.name} completed their first booking! You earned ${rewards.referrer} points.`,
                "/customer/dashboard",
@@ -171,7 +171,7 @@ export async function PATCH(
         else if (hoursUntilEvent >= 24) refundPercent = 50;
         else refundPercent = 0;
 
-        refundAmount = Math.floor(booking.amount * (refundPercent / 100));
+        refundAmount = Math.floor(Number(booking.amount) * (refundPercent / 100));
 
         let processAutoRefund = false;
         let refundError = "";
@@ -195,7 +195,7 @@ export async function PATCH(
           // 1. Is it safe?
           if (
             currentArtist &&
-            currentArtist.walletBalance >= booking.artistEarning
+            Number(currentArtist.walletBalance) >= Number(booking.artistEarning)
           ) {
             processAutoRefund = true;
           } else {
@@ -223,7 +223,7 @@ export async function PATCH(
               // 1. Deduct from Artist Wallet (Clawback)
               prisma.artist.update({
                 where: { id: booking.artistId },
-                data: { walletBalance: { decrement: booking.artistEarning } },
+                data: { walletBalance: { decrement: Number(booking.artistEarning) } },
               }),
               // 2. Mark Booking as Refunded (Partial or Full)
               // If Full Refund -> REFUNDED. If Partial -> PARTIALLY_REFUNDED (or just log it).
@@ -255,7 +255,7 @@ export async function PATCH(
 
       // Revoke Points if previously completed (Gamification Fix)
       if (booking.status === "COMPLETED") {
-        const pointsToRevoke = Math.floor(booking.amount / 10);
+        const pointsToRevoke = Math.floor(Number(booking.amount) / 10);
         const { revokeLoyaltyPoints } = await import("@/lib/analytics");
         await revokeLoyaltyPoints(
           booking.customerId,

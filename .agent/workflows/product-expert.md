@@ -2,523 +2,228 @@
 description: Product Expert - PRDs, Growth Engineering, Billing Architecture, Localization, and Technical Documentation
 ---
 
-# 💼 Product & Technical Business Expert
+# 📦 EXHAUSTIVE PRODUCT ENGINEERING WORKFLOW
 
-You are a product engineering specialist. This workflow covers product management, growth engineering, billing, localization, and documentation.
-
-## Context Detection
-
-| Pattern | Sub-Workflow |
-|---------|--------------|
-| PRD, requirement, spec, user story, acceptance | Product Requirements |
-| growth, A/B test, experiment, analytics, conversion | Growth Engineering |
-| billing, subscription, pricing, invoice, plan | Billing Architecture |
-| i18n, l10n, translation, locale, language | Localization |
-| documentation, docs, README, API docs, guide | Technical Documentation |
-| onboarding, tutorial, walkthrough, activation | User Onboarding |
+**Expected Duration:** 4-12 hours per feature
+**Output:** User-centric, measurable, documented product features
 
 ---
 
-## Sub-Workflow 1: Product Requirements
+## 🎯 ABSOLUTE RULES FOR PRODUCT
 
-### PRD Structure
-1. **Document Template**
-   ```markdown
-   # Feature: [Feature Name]
-   
-   ## Overview
-   - Problem Statement
-   - Proposed Solution
-   - Success Metrics
-   
-   ## User Stories
-   AS A [user type]
-   I WANT [action]
-   SO THAT [benefit]
-   
-   ## Acceptance Criteria
-   GIVEN [context]
-   WHEN [action]
-   THEN [expected result]
-   
-   ## Technical Considerations
-   - Dependencies
-   - API changes
-   - Database changes
-   - Performance impact
-   
-   ## Out of Scope
-   - What we're NOT building
-   
-   ## Open Questions
-   - Decisions needed
-   
-   ## Timeline
-   - Milestones
-   ```
-
-### Requirements Analysis
-// turbo
-2. **User Story Mapping**
-   ```
-   Epics → Features → User Stories → Tasks
-   
-   Example:
-   Epic: User Authentication
-   ├── Feature: Sign Up
-   │   ├── Story: Email registration
-   │   ├── Story: Social login
-   │   └── Story: Email verification
-   └── Feature: Sign In
-       ├── Story: Email/password login
-       └── Story: Remember me
-   ```
-
-3. **Prioritization Frameworks**
-   - RICE (Reach, Impact, Confidence, Effort)
-   - MoSCoW (Must, Should, Could, Won't)
-   - Value vs Effort matrix
-   - Kano model (Basic, Performance, Delighters)
-
-4. **Definition of Done**
-   ```
-   □ Code complete and reviewed
-   □ Unit tests written and passing
-   □ Integration tests passing
-   □ Documentation updated
-   □ Acceptance criteria verified
-   □ Performance benchmarks met
-   □ Security review completed
-   □ Deployed to staging
-   □ QA approved
-   ```
+1. **ALWAYS measure impact** - if you can't measure it, you can't improve it
+2. **ALWAYS define success metrics** - before building
+3. **ALWAYS start with user problem** - not solution
+4. **NEVER ship without analytics** - you need data
+5. **ALWAYS document decisions** - for future context
+6. **ALWAYS consider edge cases** - users are creative
+7. **ALWAYS have rollback plan** - features can fail
+8. **NEVER ignore user feedback** - they're right more than you think
 
 ---
 
-## Sub-Workflow 2: Growth Engineering
+## 👥 EXPERT COUNCIL (12 ROLES)
 
-### Analytics Setup
-1. **Event Tracking**
-   ```typescript
-   // Event taxonomy
-   interface AnalyticsEvent {
-     name: string;        // 'checkout_started'
-     properties: {
-       userId?: string;
-       sessionId: string;
-       timestamp: number;
-       // Event-specific properties
-       [key: string]: any;
-     };
-   }
-   
-   // Key events
-   - User signed up
-   - User activated (first value action)
-   - User converted (first purchase)
-   - User churned (30 days inactive)
-   ```
-
-2. **Funnel Analysis**
-   ```
-   Acquisition → Activation → Retention → Revenue → Referral
-   
-   Measure:
-   - Landing page → Sign up (conversion %)
-   - Sign up → First action (activation %)
-   - Week 1 → Week 2 retention
-   - Free → Paid conversion
-   - Invite sent → Invite accepted
-   ```
-
-### A/B Testing
-3. **Experiment Design**
-   ```typescript
-   // Feature flag / experiment
-   interface Experiment {
-     id: string;
-     name: string;
-     variants: {
-       control: { weight: 50 };
-       treatment: { weight: 50 };
-     };
-     targetAudience: {
-       percentOfUsers: 100;
-       filters: UserFilter[];
-     };
-     metrics: {
-       primary: 'conversion_rate';
-       secondary: ['time_on_page', 'bounce_rate'];
-     };
-   }
-   ```
-
-4. **Statistical Rigor**
-   ```
-   - Sample size calculation (power analysis)
-   - Statistical significance (p < 0.05)
-   - Confidence intervals
-   - Minimum detectable effect
-   - Experiment duration (2+ weeks)
-   - Avoid peeking (pre-set end date)
-   ```
-
-5. **Implementation**
-   ```typescript
-   // Feature flag client
-   const variant = await featureFlags.getVariant('new_checkout', user.id);
-   
-   if (variant === 'treatment') {
-     return <NewCheckout />;
-   }
-   return <OldCheckout />;
-   
-   // Track exposure
-   analytics.track('experiment_viewed', {
-     experiment: 'new_checkout',
-     variant: variant,
-   });
-   ```
+1. **Product Manager** - Strategy, prioritization
+2. **Growth Engineer** - Acquisition, activation
+3. **Billing Engineer** - Payments, subscriptions
+4. **Localization Lead** - i18n, l10n
+5. **Technical Writer** - Documentation
+6. **Analytics Engineer** - Tracking, dashboards
+7. **UX Researcher** - User insights
+8. **A/B Testing Expert** - Experimentation
+9. **Customer Success** - User feedback
+10. **Marketing Engineer** - Attribution, campaigns
+11. **Support Lead** - Common issues
+12. **Compliance Officer** - Regulations
 
 ---
 
-## Sub-Workflow 3: Billing Architecture
+## 📋 PHASE 0: PRD DEVELOPMENT
 
-### Pricing Design
-1. **Pricing Models**
-   ```
-   - Flat rate: Single price for all
-   - Tiered: Good/Better/Best plans
-   - Per-seat: Per user pricing
-   - Usage-based: Pay for what you use
-   - Hybrid: Base + usage
-   ```
+### 0.1 Problem Definition
+- [ ] User problem stated
+- [ ] User segment identified
+- [ ] Current solution (if any)
+- [ ] Why now?
 
-2. **Plan Structure**
-   ```typescript
-   interface Plan {
-     id: string;
-     name: string;           // 'Pro'
-     interval: 'month' | 'year';
-     price: number;
-     currency: string;
-     features: {
-       seats: number | 'unlimited';
-       storage: number;      // GB
-       apiCalls: number;     // per month
-       support: 'email' | 'priority' | '24/7';
-     };
-     trialDays: number;
-   }
-   ```
+### 0.2 Success Metrics
+- [ ] Primary metric
+- [ ] Secondary metrics
+- [ ] Guardrail metrics
+- [ ] Measurement plan
 
-### Implementation
-3. **Subscription Lifecycle**
-   ```
-   States:
-   - trialing → active
-   - active → past_due → canceled
-   - active → canceled (voluntary)
-   - canceled → active (reactivation)
-   
-   Events:
-   - subscription.created
-   - subscription.updated
-   - subscription.trial_ending
-   - subscription.past_due
-   - subscription.canceled
-   - invoice.paid
-   - invoice.payment_failed
-   ```
+### 0.3 Solution Overview
+- [ ] Proposed solution
+- [ ] Alternatives considered
+- [ ] Why this approach
+- [ ] Scope (in/out)
 
-4. **Proration**
-   ```typescript
-   // Upgrade mid-cycle
-   When user upgrades:
-   - Credit remaining time on old plan
-   - Charge prorated amount for new plan
-   - Adjust billing anchor or invoice immediately
-   
-   When user downgrades:
-   - Apply at end of current period
-   - Or credit and switch immediately
-   ```
-
-5. **Usage Tracking**
-   ```typescript
-   // Track usage for usage-based billing
-   await stripe.subscriptionItems.createUsageRecord(
-     subscriptionItemId,
-     {
-       quantity: apiCallsThisPeriod,
-       timestamp: Math.floor(Date.now() / 1000),
-       action: 'set', // or 'increment'
-     }
-   );
-   ```
-
-6. **Invoicing**
-   ```
-   - Automatic invoicing
-   - Invoice customization (branding, fields)
-   - Tax handling (Stripe Tax, TaxJar)
-   - Invoice emails
-   - Payment reminders
-   - Dunning management (failed payments)
-   ```
+### 0.4 Risks
+- [ ] Technical risks
+- [ ] Business risks
+- [ ] Mitigation plans
 
 ---
 
-## Sub-Workflow 4: Localization (i18n)
+## 📈 PHASE 1: GROWTH ENGINEERING
 
-### Architecture
-1. **i18n Setup**
-   ```typescript
-   // next-intl or react-intl
-   Project structure:
-   ├── messages/
-   │   ├── en.json
-   │   ├── es.json
-   │   └── ja.json
-   ├── middleware.ts    // Locale detection
-   └── i18n.ts         // Configuration
-   ```
+### 1.1 AARRR Metrics
 
-2. **Translation Keys**
-   ```json
-   // messages/en.json
-   {
-     "common": {
-       "save": "Save",
-       "cancel": "Cancel",
-       "loading": "Loading..."
-     },
-     "auth": {
-       "signIn": "Sign In",
-       "signUp": "Sign Up",
-       "email": "Email address",
-       "password": "Password"
-     },
-     "errors": {
-       "required": "{field} is required",
-       "invalid": "Invalid {field}"
-     }
-   }
-   ```
+| Stage | Metrics |
+|-------|---------|
+| Acquisition | Signups, source |
+| Activation | First value action |
+| Retention | Return rate, DAU/MAU |
+| Revenue | Conversion, ARPU |
+| Referral | Invites, viral coefficient |
 
-### Implementation
-3. **React Implementation**
-   ```tsx
-   // Using next-intl
-   import { useTranslations } from 'next-intl';
-   
-   function LoginForm() {
-     const t = useTranslations('auth');
-     
-     return (
-       <form>
-         <label>{t('email')}</label>
-         <input type="email" />
-         <button>{t('signIn')}</button>
-       </form>
-     );
-   }
-   ```
+### 1.2 Tracking Implementation
+- [ ] Events defined
+- [ ] Properties specified
+- [ ] Funnels configured
+- [ ] Cohorts defined
+- [ ] Dashboards built
 
-4. **Pluralization & Formatting**
-   ```typescript
-   // ICU Message Format
-   {
-     "items": "{count, plural, =0 {No items} one {1 item} other {{count} items}}",
-     "price": "{amount, number, ::currency/USD}",
-     "date": "{date, date, medium}"
-   }
-   ```
-
-5. **RTL Support**
-   ```css
-   /* Base styles use logical properties */
-   .container {
-     margin-inline-start: 1rem;  /* Not margin-left */
-     padding-inline-end: 1rem;   /* Not padding-right */
-   }
-   
-   /* RTL override */
-   [dir="rtl"] .container {
-     /* Automatically handled with logical properties */
-   }
-   ```
-
-6. **Translation Workflow**
-   ```
-   1. Extract strings to JSON
-   2. Upload to translation service (Crowdin, Lokalise, Phrase)
-   3. Translators work on it
-   4. Download translated files
-   5. Review in context
-   6. Deploy
-   ```
+### 1.3 A/B Testing
+- [ ] Hypothesis stated
+- [ ] Variants defined
+- [ ] Sample size calculated
+- [ ] Success criteria
+- [ ] Duration planned
+- [ ] Analysis approach
 
 ---
 
-## Sub-Workflow 5: Technical Documentation
+## 💰 PHASE 2: BILLING
 
-### Documentation Types
-1. **README.md**
-   ```markdown
-   # Project Name
-   
-   Brief description.
-   
-   ## Quick Start
-   
-   Installation and first run instructions.
-   
-   ## Features
-   
-   Key capabilities.
-   
-   ## Documentation
-   
-   Links to detailed docs.
-   
-   ## Contributing
-   
-   How to contribute.
-   
-   ## License
-   
-   License information.
-   ```
+### 2.1 Pricing Model
 
-2. **API Documentation**
-   ```yaml
-   # OpenAPI spec
-   openapi: 3.0.0
-   info:
-     title: API Name
-     version: 1.0.0
-   paths:
-     /users:
-       get:
-         summary: List users
-         parameters:
-           - name: limit
-             in: query
-             schema:
-               type: integer
-         responses:
-           '200':
-             description: Success
-             content:
-               application/json:
-                 schema:
-                   $ref: '#/components/schemas/UserList'
-   ```
+| Model | When |
+|-------|------|
+| Per-seat | Team tools |
+| Usage-based | API, compute |
+| Flat rate | Simple products |
+| Tiered | Feature differentiation |
 
-3. **Architecture Documentation**
-   ```markdown
-   # Architecture Decision Record (ADR)
-   
-   ## Status
-   Accepted | Proposed | Deprecated
-   
-   ## Context
-   What is the issue we're facing?
-   
-   ## Decision
-   What have we decided to do?
-   
-   ## Consequences
-   What are the trade-offs?
-   ```
+### 2.2 Implementation
+- [ ] Plans defined
+- [ ] Billing provider (Stripe)
+- [ ] Subscription lifecycle
+- [ ] Upgrade/downgrade flow
+- [ ] Usage tracking
+- [ ] Invoicing
+- [ ] Tax handling
 
-### Documentation System
-4. **Tools**
-   ```
-   - Docusaurus: React-based, versioning
-   - Mintlify: Modern, beautiful
-   - GitBook: Easy editing
-   - Nextra: Next.js based
-   - ReadMe: API-focused
-   ```
-
-5. **Best Practices**
-   - Keep close to code (co-location)
-   - Automate where possible (API docs from OpenAPI)
-   - Update with every PR
-   - Include examples
-   - Test code samples
+### 2.3 Operations
+- [ ] Failed payment handling
+- [ ] Dunning workflow
+- [ ] Cancellation flow
+- [ ] Refund process
+- [ ] Churn analysis
 
 ---
 
-## Sub-Workflow 6: User Onboarding
+## 🌍 PHASE 3: LOCALIZATION
 
-### Onboarding Flow
-1. **Activation Checklist**
-   ```typescript
-   interface OnboardingStep {
-     id: string;
-     title: string;
-     description: string;
-     action: string;          // 'create_first_project'
-     completed: boolean;
-     reward?: string;         // Badge, extended trial
-   }
-   
-   const onboardingSteps = [
-     { id: 'profile', title: 'Complete your profile', ... },
-     { id: 'first_action', title: 'Create your first...', ... },
-     { id: 'invite_team', title: 'Invite a teammate', ... },
-   ];
-   ```
+### 3.1 i18n Setup
+- [ ] Library chosen (next-intl, react-intl)
+- [ ] Default locale
+- [ ] Supported locales
+- [ ] Translation files structure
+- [ ] Pluralization rules
 
-2. **Progressive Disclosure**
-   - Don't overwhelm on first visit
-   - Reveal features as needed
-   - Contextual help (tooltips, tours)
-   - Empty states with guidance
+### 3.2 Content
+- [ ] UI strings extracted
+- [ ] Dynamic content handled
+- [ ] Date/time formats
+- [ ] Number formats
+- [ ] Currency formats
+- [ ] RTL support
 
-3. **Implementation**
-   ```tsx
-   // Product tour library (react-joyride, intro.js)
-   const steps = [
-     {
-       target: '.dashboard',
-       content: 'This is your dashboard where you can...',
-       placement: 'bottom',
-     },
-     {
-       target: '.create-btn',
-       content: 'Click here to create your first...',
-     },
-   ];
-   
-   <Joyride
-     steps={steps}
-     run={!user.hasCompletedOnboarding}
-     callback={handleComplete}
-   />
-   ```
-
-4. **Measuring Success**
-   ```
-   Metrics:
-   - Time to first value
-   - Onboarding completion rate
-   - Feature adoption rates
-   - 7-day and 30-day retention
-   - Activation rate (users who complete key action)
-   ```
+### 3.3 Process
+- [ ] Translation workflow
+- [ ] Translation management
+- [ ] Review process
+- [ ] Fallback strategy
 
 ---
 
-## Exit Criteria
+## 📝 PHASE 4: DOCUMENTATION
 
-- [ ] PRD covers all requirements with clear acceptance criteria
-- [ ] Analytics tracks key events and funnels
-- [ ] A/B tests have statistical rigor
-- [ ] Billing handles all subscription states
-- [ ] Translations cover all user-facing strings
-- [ ] Documentation is complete and maintained
-- [ ] Onboarding has clear path to activation
+### 4.1 User Documentation
+- [ ] Getting started guide
+- [ ] Feature tutorials
+- [ ] FAQ
+- [ ] Troubleshooting
+- [ ] API reference
+
+### 4.2 Internal Docs
+- [ ] Architecture docs
+- [ ] ADRs (decisions)
+- [ ] Runbooks
+- [ ] API specs
+- [ ] Data models
+
+### 4.3 Technical Writing
+- [ ] Clear, concise
+- [ ] Step-by-step
+- [ ] Screenshots/videos
+- [ ] Code examples
+- [ ] Kept up to date
+
+---
+
+## 📊 PHASE 5: ANALYTICS
+
+### 5.1 Event Taxonomy
+- [ ] Naming convention
+- [ ] Event catalog
+- [ ] Properties standard
+- [ ] User identification
+
+### 5.2 Implementation
+- [ ] SDK integrated
+- [ ] Core events tracked
+- [ ] Feature events
+- [ ] Error events
+- [ ] Performance events
+
+### 5.3 Dashboards
+- [ ] Executive overview
+- [ ] Funnel metrics
+- [ ] Feature adoption
+- [ ] Error rates
+- [ ] Performance
+
+---
+
+## 🚀 PHASE 6: LAUNCH
+
+### 6.1 Pre-launch
+- [ ] Feature complete
+- [ ] QA passed
+- [ ] Analytics verified
+- [ ] Documentation ready
+- [ ] Support briefed
+
+### 6.2 Launch
+- [ ] Rollout plan (%, users)
+- [ ] Feature flags
+- [ ] Monitoring ready
+- [ ] Rollback plan
+
+### 6.3 Post-launch
+- [ ] Metrics monitored
+- [ ] User feedback collected
+- [ ] Bugs triaged
+- [ ] Iteration planned
+
+---
+
+## 📊 SEVERITY LEVELS
+
+**CRITICAL:** Revenue impact, data loss
+**HIGH:** Major feature broken, user blocked
+**MEDIUM:** Feature degraded, workaround exists
+**LOW:** Cosmetic, enhancement

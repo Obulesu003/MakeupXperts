@@ -22,7 +22,7 @@ export function calculateCustomerTier(
   // VIP Tier
   if (
     totalBookings >= 21 &&
-    totalSpent >= 100000 &&
+    Number(totalSpent) >= 100000 &&
     (averageRating ?? 0) >= 4.8 &&
     reputationScore >= 90
   ) {
@@ -32,7 +32,7 @@ export function calculateCustomerTier(
   // Platinum Tier
   if (
     totalBookings >= 11 &&
-    totalSpent >= 50000 &&
+    Number(totalSpent) >= 50000 &&
     (averageRating ?? 0) >= 4.7 &&
     reputationScore >= 85
   ) {
@@ -42,7 +42,7 @@ export function calculateCustomerTier(
   // Gold Tier
   if (
     totalBookings >= 6 &&
-    totalSpent >= 25000 &&
+    Number(totalSpent) >= 25000 &&
     (averageRating ?? 0) >= 4.5 &&
     reputationScore >= 80
   ) {
@@ -52,7 +52,7 @@ export function calculateCustomerTier(
   // Silver Tier
   if (
     totalBookings >= 3 &&
-    totalSpent >= 10000 &&
+    Number(totalSpent) >= 10000 &&
     (averageRating ?? 0) >= 4.0 &&
     reputationScore >= 70
   ) {
@@ -253,7 +253,7 @@ export function calculateTierProgress(user: User): {
       progress: 100,
       requirements: {
         bookings: { current: user.totalBookings, required: 21, met: true },
-        spent: { current: user.totalSpent, required: 100000, met: true },
+        spent: { current: Number(user.totalSpent), required: 100000, met: true },
         rating: { current: user.averageRating ?? 0, required: 4.8, met: true },
         reputation: { current: user.reputationScore, required: 90, met: true },
       },
@@ -278,9 +278,9 @@ export function calculateTierProgress(user: User): {
       met: user.totalBookings >= reqs.bookings,
     },
     spent: {
-      current: user.totalSpent,
+      current: Number(user.totalSpent),
       required: reqs.spent,
-      met: user.totalSpent >= reqs.spent,
+      met: Number(user.totalSpent) >= reqs.spent,
     },
     rating: {
       current: user.averageRating ?? 0,

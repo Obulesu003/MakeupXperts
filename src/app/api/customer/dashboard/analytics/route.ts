@@ -39,7 +39,7 @@ export async function GET(request: NextRequest) {
         booking.createdAt.getMonth() + 1,
       ).padStart(2, "0")}`;
       monthlySpending[monthKey] =
-        (monthlySpending[monthKey] || 0) + booking.amount;
+        (monthlySpending[monthKey] || 0) + Number(booking.amount);
     });
 
     // Calculate average monthly spend
@@ -110,9 +110,9 @@ export async function GET(request: NextRequest) {
         // Estimate based on average booking value
         const avgBookingValue = totalSpent / (monthlyBookings.length || 1);
         totalSaved +=
-          (avgBookingValue * discount.discountValue * discount.usedCount) / 100;
+          (avgBookingValue * Number(discount.discountValue) * discount.usedCount) / 100;
       } else if (discount.discountType === "FIXED_AMOUNT") {
-        totalSaved += discount.discountValue * discount.usedCount;
+        totalSaved += Number(discount.discountValue) * discount.usedCount;
       }
     });
 
@@ -128,7 +128,7 @@ export async function GET(request: NextRequest) {
 
     // Calculate projected annual spend
     const avgBookingValue = user
-      ? user.totalSpent / (user.totalBookings || 1)
+      ? Number(user.totalSpent) / (user.totalBookings || 1)
       : 0;
     const bookingsPerMonth = user ? user.totalBookings / months : 0;
     const projectedAnnualSpend = avgBookingValue * bookingsPerMonth * 12;
@@ -143,7 +143,7 @@ export async function GET(request: NextRequest) {
       spendingBreakdown: {
         byService: serviceBreakdown.map((s) => ({
           serviceType: s.serviceType,
-          amount: s._sum.amount || 0,
+          amount: Number(s._sum.amount || 0),
           count: s._count,
         })),
         byArtist: artistBreakdown.map((a) => {
@@ -152,13 +152,13 @@ export async function GET(request: NextRequest) {
             artistId: a.artistId,
             artistName: artist?.fullName || "Unknown",
             artistPicture: artist?.profilePicture,
-            amount: a._sum.amount || 0,
+            amount: Number(a._sum.amount || 0),
             count: a._count,
           };
         }),
       },
       financialSummary: {
-        totalSpent: user?.totalSpent || 0,
+        totalSpent: Number(user?.totalSpent || 0),
         totalSaved,
         avgBookingValue,
         projectedAnnualSpend,

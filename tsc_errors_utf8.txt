@@ -1,21 +1,10 @@
-﻿src/app/(main)/admin/promos/page.tsx(37,5): error TS1117: An object literal cannot have multiple properties with the same name.
-src/app/(main)/admin/promos/page.tsx(38,5): error TS1117: An object literal cannot have multiple properties with the same name.
-src/app/(main)/customer/dashboard/page.tsx(172,7): error TS1117: An object literal cannot have multiple properties with the same name.
-src/app/api/admin/campaigns/[id]/route.ts(90,29): error TS2353: Object literal may only specify known properties, and 'usage' does not exist in type 'SeasonalCampaignCountOutputTypeSelect<DefaultArgs>'.
-src/app/api/admin/campaigns/[id]/route.ts(101,18): error TS2339: Property '_count' does not exist on type '{ id: string; createdAt: Date; name: string; description: string; campaignType: string; occasion: string; discountType: string; discountValue: number; minBookingValue: number | null; ... 7 more ...; isActive: boolean; }'.
-src/app/api/admin/flash-sales/[id]/route.ts(92,29): error TS2353: Object literal may only specify known properties, and 'bookings' does not exist in type 'FlashSaleCountOutputTypeSelect<DefaultArgs>'.
-src/app/api/admin/flash-sales/[id]/route.ts(103,19): error TS2339: Property '_count' does not exist on type '{ id: string; createdAt: Date; name: string; description: string | null; discountType: string; discountValue: number; isActive: boolean; maxDiscount: number | null; minTier: string; ... 7 more ...; endTime: Date; }'.
-src/app/api/admin/flash-sales/route.ts(115,9): error TS2353: Object literal may only specify known properties, and 'targetServices' does not exist in type '(Without<FlashSaleCreateInput, FlashSaleUncheckedCreateInput> & FlashSaleUncheckedCreateInput) | (Without<...> & FlashSaleCreateInput)'.
-src/app/api/admin/reputation/status/route.ts(89,9): error TS2353: Object literal may only specify known properties, and 'message' does not exist in type '(Without<ReputationAlertCreateInput, ReputationAlertUncheckedCreateInput> & ReputationAlertUncheckedCreateInput) | (Without<...> & ReputationAlertCreateInput)'.
-src/app/api/artist/bookings/decline/route.ts(44,18): error TS2353: Object literal may only specify known properties, and 'user' does not exist in type 'BookingInclude<DefaultArgs>'.
-src/app/api/artist/bookings/decline/route.ts(65,15): error TS2339: Property 'userId' does not exist on type '{ amount: number; notes: string | null; status: string; id: string; createdAt: Date; updatedAt: Date; artistId: string; customerId: string; serviceType: string; eventDate: Date; ... 9 more ...; promoCodeId: string | null; }'.
-src/app/api/artist/bookings/decline/route.ts(79,15): error TS2339: Property 'userId' does not exist on type '{ amount: number; notes: string | null; status: string; id: string; createdAt: Date; updatedAt: Date; artistId: string; customerId: string; serviceType: string; eventDate: Date; ... 9 more ...; promoCodeId: string | null; }'.
-src/app/api/availability/route.ts(39,9): error TS2353: Object literal may only specify known properties, and 'eventTime' does not exist in type 'BookingSelect<DefaultArgs>'.
-src/app/api/customer/achievements/route.ts(79,9): error TS18048: 'result.newlyUnlocked' is possibly 'undefined'.
-src/app/api/customer/achievements/route.ts(80,46): error TS18048: 'result.newlyUnlocked' is possibly 'undefined'.
-src/lib/artistProtection.ts(341,9): error TS2353: Object literal may only specify known properties, and 'message' does not exist in type 'Without<ReputationAlertCreateInput, ReputationAlertUncheckedCreateInput> & ReputationAlertUncheckedCreateInput'.
-src/lib/marketplace.ts(133,45): error TS18048: 'pointsBalance.total' is possibly 'undefined'.
-src/lib/marketplace.ts(134,40): error TS18048: 'user.customerTier' is possibly 'undefined'.
-src/lib/marketplace.ts(137,11): error TS18048: 'pointsBalance.total' is possibly 'undefined'.
-src/lib/marketplace.ts(138,29): error TS18048: 'user.customerTier' is possibly 'undefined'.
-src/lib/marketplace.ts(184,35): error TS18048: 'pointsBalance.total' is possibly 'undefined'.
+﻿src/app/api/bookings/[id]/route.ts(106,36): error TS2304: Cannot find name 'tx'.
+src/app/api/bookings/[id]/route.ts(125,16): error TS2345: Argument of type '"LOYALTY_BONUS"' is not assignable to parameter of type 'NotificationType'.
+src/app/api/bookings/[id]/route.ts(133,16): error TS2345: Argument of type '"LOYALTY_BONUS"' is not assignable to parameter of type 'NotificationType'.
+src/app/api/customer/dashboard/analytics/route.ts(113,30): error TS2363: The right-hand side of an arithmetic operation must be of type 'any', 'number', 'bigint' or an enum type.
+src/app/api/customer/dashboard/analytics/route.ts(115,23): error TS2362: The left-hand side of an arithmetic operation must be of type 'any', 'number', 'bigint' or an enum type.
+src/app/api/customer/dashboard/overview/route.ts(99,44): error TS2365: Operator '>' cannot be applied to types 'Decimal' and 'number'.
+src/app/api/customer/dashboard/overview/route.ts(100,12): error TS2362: The left-hand side of an arithmetic operation must be of type 'any', 'number', 'bigint' or an enum type.
+src/app/api/customer/dashboard/overview/route.ts(101,13): error TS2363: The right-hand side of an arithmetic operation must be of type 'any', 'number', 'bigint' or an enum type.
+src/app/api/customer/dashboard/overview/route.ts(102,11): error TS2363: The right-hand side of an arithmetic operation must be of type 'any', 'number', 'bigint' or an enum type.
+src/lib/campaigns.ts(299,37): error TS2365: Operator '<' cannot be applied to types 'number' and 'Decimal'.

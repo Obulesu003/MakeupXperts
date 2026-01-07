@@ -56,11 +56,11 @@ export async function GET(
     // 3. Calculate Financial Metrics
     const completedBookings = bookings.filter((b) => b.status === "COMPLETED");
     const totalRevenue = completedBookings.reduce(
-      (sum, b) => sum + (b.artistEarning || 0),
+      (sum, b) => sum + Number(b.artistEarning || 0),
       0,
     );
     const totalCommission = completedBookings.reduce(
-      (sum, b) => sum + (b.commission || 0),
+      (sum, b) => sum + Number(b.commission || 0),
       0,
     );
     const pendingRevenue = bookings
@@ -69,7 +69,7 @@ export async function GET(
           b.status === "CONFIRMED" ||
           (b.status === "COMPLETED" && b.paymentStatus !== "PAID"),
       )
-      .reduce((sum, b) => sum + (b.artistEarning || 0), 0);
+      .reduce((sum, b) => sum + Number(b.artistEarning || 0), 0);
 
     // 4. Time-based Revenue (Last 6 Months)
     const revenueByMonth: Record<string, number> = {};
@@ -94,7 +94,7 @@ export async function GET(
         year: "numeric",
       });
       if (revenueByMonth[key] !== undefined) {
-        revenueByMonth[key] += b.artistEarning || 0;
+        revenueByMonth[key] += Number(b.artistEarning || 0);
         bookingsByMonth[key] += 1;
       }
     });
@@ -143,7 +143,7 @@ export async function GET(
       // @ts-ignore
       totalPaidOut = payouts
         .filter((p: any) => p.status === "COMPLETED")
-        .reduce((sum: any, p: any) => sum + p.amount, 0);
+        .reduce((sum: any, p: any) => sum + Number(p.amount), 0);
       payoutHistory = payouts;
     } catch (e) {
       console.warn("Payout table not accessible yet");

@@ -3,6 +3,7 @@ import { getServerSession } from "next-auth";
 import { prisma } from "@/lib/prisma";
 import { authOptions } from "@/lib/auth";
 import { rateLimit, getClientIp, rateLimitResponse } from "@/lib/rate-limit";
+import { logger } from "@/lib/logger";
 import Razorpay from "razorpay";
 
 /**
@@ -24,9 +25,11 @@ export async function POST(request: NextRequest) {
     return rateLimitResponse(limit.retryAfter);
   }
 
+  let bookingId: string | undefined;
+
   try {
     const body = await request.json();
-    const { bookingId } = body;
+    bookingId = body.bookingId;
 
     if (!bookingId) {
       return NextResponse.json({ error: "Booking ID required" }, { status: 400 });
@@ -84,7 +87,7 @@ export async function POST(request: NextRequest) {
     const RAZORPAY_KEY_SECRET = process.env.RAZORPAY_KEY_SECRET;
 
     if (!RAZORPAY_KEY_ID || !RAZORPAY_KEY_SECRET) {
-      console.error("[PAYMENT] Razorpay credentials not configured!");
+      logger.error("[PAYMENT] Razorpay credentials not configured!");
       return NextResponse.json(
         { error: "Payment system not configured. Please contact support." },
         { status: 503 }
@@ -100,7 +103,7 @@ export async function POST(request: NextRequest) {
     const amountToPay = booking.amount;
 
     const order = await razorpay.orders.create({
-      amount: Math.round(amountToPay * 100), // Amount in paise
+      amount: Math.round(Number(amountToPay) * 100), // Amount in paise
       currency: "INR",
       receipt: bookingId,
       notes: {
@@ -110,6 +113,16 @@ export async function POST(request: NextRequest) {
       },
     });
 
+    // Audit Log
+    logger.info("Payment Order Created", {
+      event: "payment_attempt",
+      userId: session.user.id,
+      bookingId,
+      amount: amountToPay,
+      currency: "INR",
+      orderId: order.id,
+    });
+
     return NextResponse.json({
       orderId: order.id,
       amount: order.amount,
@@ -117,7 +130,7 @@ export async function POST(request: NextRequest) {
       keyId: RAZORPAY_KEY_ID,
     });
   } catch (error: any) {
-    console.error("[PAYMENT] Order creation error:", error);
+    logger.error("[PAYMENT] Order creation error:", { error: error.message || error, bookingId });
     
     // Handle Razorpay-specific errors
     if (error.statusCode) {

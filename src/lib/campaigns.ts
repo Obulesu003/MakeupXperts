@@ -251,6 +251,7 @@ export async function getActiveCampaigns(userId?: string) {
         endDate: { gte: now },
       },
       orderBy: { startDate: "asc" },
+      take: 50 // Enforce Limit for active campaigns list
     });
 
     // If userId provided, check tier eligibility
@@ -296,7 +297,7 @@ export async function applyCampaignDiscount(
     }
 
     // Check if booking meets minimum value
-    if (campaign.minBookingValue && bookingAmount < campaign.minBookingValue) {
+    if (campaign.minBookingValue && bookingAmount < Number(campaign.minBookingValue)) {
       return {
         success: false,
         error: `Minimum booking value is ₹${campaign.minBookingValue}`,
@@ -322,9 +323,9 @@ export async function applyCampaignDiscount(
     // Calculate discount
     let discountAmount = 0;
     if (campaign.discountType === "PERCENTAGE") {
-      discountAmount = (bookingAmount * campaign.discountValue) / 100;
+      discountAmount = (bookingAmount * Number(campaign.discountValue)) / 100;
     } else {
-      discountAmount = campaign.discountValue;
+      discountAmount = Number(campaign.discountValue);
     }
 
     // Create campaign usage record
@@ -451,7 +452,7 @@ export async function getCampaignStats(campaignId: string) {
 
     const totalUsage = campaign.campaignUsage.length;
     const totalDiscount = campaign.campaignUsage.reduce(
-      (sum, usage) => sum + usage.discountApplied,
+      (sum, usage) => sum + Number(usage.discountApplied),
       0,
     );
 

@@ -156,7 +156,7 @@ export async function GET(request: NextRequest) {
     });
 
     // Calculate average customer value
-    const totalRevenue = revenueData._sum.totalSpent || 0;
+    const totalRevenue = Number(revenueData._sum.totalSpent || 0);
     const avgCustomerValue =
       totalCustomers > 0 ? totalRevenue / totalCustomers : 0;
 
@@ -198,7 +198,7 @@ export async function GET(request: NextRequest) {
         const entry = monthlyStatsMap.get(key)!;
         entry.bookings += 1;
         if (b.status !== "CANCELLED" && b.status !== "DECLINED") {
-          entry.revenue += b.amount;
+          entry.revenue += Number(b.amount);
         }
       }
     });

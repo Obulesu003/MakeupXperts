@@ -145,7 +145,7 @@ export async function GET(req: NextRequest) {
       totalForRate > 0 ? ((completed / totalForRate) * 100).toFixed(0) : 100;
 
     const earningsInRange = recentBookings.reduce(
-      (acc, curr) => acc + (curr.artistEarning || 0),
+      (acc, curr) => acc + Number(curr.artistEarning || 0),
       0,
     );
     const avgBookingValue =
@@ -157,7 +157,7 @@ export async function GET(req: NextRequest) {
     const serviceRevenueMap: Record<string, number> = {};
     recentBookings.forEach((b) => {
       if (["COMPLETED", "CONFIRMED", "PAID"].includes(b.status)) {
-        const val = b.artistEarning || 0;
+        const val = Number(b.artistEarning || 0);
         serviceRevenueMap[b.serviceType] =
           (serviceRevenueMap[b.serviceType] || 0) + val;
       }
@@ -229,7 +229,7 @@ export async function GET(req: NextRequest) {
       _count: true,
     });
 
-    const totalEarningsVal = earnings._sum.artistEarning || 0;
+    const totalEarningsVal = Number(earnings._sum.artistEarning || 0);
 
     return NextResponse.json({
       profileViews: artist.profileViews,

@@ -50,7 +50,7 @@ export async function GET(request: NextRequest) {
     // Total Earnings (All time, including escrow) - Optional for UI "Total Lifetime Earnings"
     // For "Available Balance", we strictly use escrow logic.
 
-    const totalEarnings = completedBookings._sum.artistEarning || 0;
+    const totalEarnings = Number(completedBookings._sum.artistEarning || 0);
 
     // Calculate total paid out
     const completedPayouts = await prisma.payout.aggregate({
@@ -61,7 +61,7 @@ export async function GET(request: NextRequest) {
       _sum: { amount: true },
     });
 
-    const totalPaidOut = completedPayouts._sum.amount || 0;
+    const totalPaidOut = Number(completedPayouts._sum.amount || 0);
 
     // Calculate pending payouts (requested but not yet completed)
     const pendingPayouts = await prisma.payout.aggregate({
@@ -72,7 +72,7 @@ export async function GET(request: NextRequest) {
       _sum: { amount: true },
     });
 
-    const pendingAmount = pendingPayouts._sum.amount || 0;
+    const pendingAmount = Number(pendingPayouts._sum.amount || 0);
 
     // Available balance = Total Earnings (Escrow Cleared) - Paid Out - Pending Requests
     const availableBalance = totalEarnings - totalPaidOut - pendingAmount;

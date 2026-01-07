@@ -53,7 +53,7 @@ export async function GET(
     const cancelledBookings = bookings.filter((b) => b.status === "CANCELLED");
 
     // Total Spent (Real LTV)
-    const totalSpent = completedBookings.reduce((sum, b) => sum + b.amount, 0);
+    const totalSpent = completedBookings.reduce((sum, b) => sum + Number(b.amount), 0);
 
     // Favorite Services
     const serviceCounts: Record<string, number> = {};

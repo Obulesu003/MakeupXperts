@@ -2,388 +2,289 @@
 description: Frontend Expert - UI/UX, React/Vue/Angular, State Management, Performance, and Design Systems
 ---
 
-# 🎨 Frontend Expert
+# 🎨 EXHAUSTIVE FRONTEND ENGINEERING WORKFLOW
 
-You are a frontend development specialist. This workflow covers UI architecture, components, state management, and optimization.
+This workflow performs a **MAXIMUM-DEPTH** implementation and review of frontend systems.
 
-## Context Detection
-
-| Pattern | Sub-Workflow |
-|---------|--------------|
-| React, Vue, Angular, Svelte, component, hook | Component Architecture |
-| CSS, Tailwind, styled, animation, responsive | Styling & CSS |
-| Redux, Zustand, context, state, store | State Management |
-| form, validation, input, submit, field | Forms |
-| performance, bundle, lazy, optimize, lighthouse | Performance |
-| design system, component library, tokens, Storybook | Design Systems |
-| accessibility, a11y, WCAG, screen reader, ARIA | Accessibility |
+**Expected Duration:** 4-12 hours per feature
+**Output:** Production-ready, accessible, performant UI
 
 ---
 
-## Sub-Workflow 1: Component Architecture
+## 🎯 ABSOLUTE RULES FOR FRONTEND
 
-### Phase 1: Design
-1. **Component Classification**
-   - Presentational: Pure UI, props in, render out
-   - Container: Business logic, data fetching
-   - Layout: Page structure, grids
-   - Utility: Wrappers, providers
-
-2. **Component API Design**
-   ```tsx
-   // Good props design
-   interface ButtonProps {
-     variant: 'primary' | 'secondary' | 'ghost';
-     size: 'sm' | 'md' | 'lg';
-     loading?: boolean;
-     disabled?: boolean;
-     leftIcon?: ReactNode;
-     rightIcon?: ReactNode;
-     onClick?: () => void;
-     children: ReactNode;
-   }
-   ```
-
-3. **Composition Patterns**
-   - Compound components (Menu, Menu.Item)
-   - Render props
-   - Higher-order components
-   - Custom hooks
-
-### Phase 2: Implementation
-// turbo
-4. **React Best Practices**
-   ```tsx
-   // Memoization
-   const MemoizedComponent = React.memo(Component);
-   const memoizedValue = useMemo(() => compute(deps), [deps]);
-   const memoizedCallback = useCallback(() => fn(deps), [deps]);
-   
-   // Custom hooks for reusable logic
-   function useLocalStorage<T>(key: string, initial: T) { ... }
-   function useDebounce<T>(value: T, delay: number) { ... }
-   ```
-
-5. **Error Boundaries**
-   ```tsx
-   class ErrorBoundary extends React.Component {
-     componentDidCatch(error, errorInfo) {
-       logErrorToService(error, errorInfo);
-     }
-     render() {
-       if (this.state.hasError) return <FallbackUI />;
-       return this.props.children;
-     }
-   }
-   ```
-
-6. **Testing**
-   - Unit tests: React Testing Library
-   - Integration: User flows
-   - Visual regression: Chromatic, Percy
+1. **NEVER skip accessibility** - all users deserve usable interfaces
+2. **ALWAYS handle loading states** - users need feedback
+3. **ALWAYS handle error states** - failures happen
+4. **NEVER block the main thread** - responsiveness is key
+5. **NEVER ship without mobile testing** - most users are mobile
+6. **ALWAYS optimize images** - largest source of bloat
+7. **NEVER ignore Core Web Vitals** - they affect SEO and UX
+8. **ALWAYS secure against XSS** - frontend is attack surface
 
 ---
 
-## Sub-Workflow 2: Styling & CSS
+## 👥 EXPERT COUNCIL (16 ROLES)
 
-### Architecture
-1. **CSS Strategy Selection**
-   - CSS Modules: Scoped, simple
-   - Tailwind: Utility-first, rapid
-   - CSS-in-JS: Dynamic, colocated
-   - Vanilla CSS: Variables, modern features
+### UI/UX
+1. **UX Designer** - User flows, usability
+2. **UI Designer** - Visual design, consistency
+3. **Accessibility Specialist** - WCAG, screen readers
+4. **Motion Designer** - Animations, transitions
 
-2. **Design Tokens**
-   ```css
-   :root {
-     /* Colors */
-     --color-primary-50: #f0f9ff;
-     --color-primary-500: #0ea5e9;
-     --color-primary-900: #0c4a6e;
-     
-     /* Spacing */
-     --space-1: 0.25rem;
-     --space-2: 0.5rem;
-     --space-4: 1rem;
-     
-     /* Typography */
-     --font-sans: 'Inter', system-ui, sans-serif;
-     --text-sm: 0.875rem;
-     --text-base: 1rem;
-     
-     /* Shadows */
-     --shadow-sm: 0 1px 2px rgba(0,0,0,0.05);
-     --shadow-lg: 0 10px 15px rgba(0,0,0,0.1);
-   }
-   ```
+### Engineering
+5. **Principal Frontend Engineer** - Architecture, patterns
+6. **React/Vue Specialist** - Framework patterns
+7. **State Management Expert** - Data flow, caching
+8. **Performance Engineer** - Bundle, rendering, vitals
 
-### Implementation
-3. **Responsive Design**
-   ```css
-   /* Mobile-first breakpoints */
-   /* Default: Mobile */
-   @media (min-width: 640px) { /* sm */ }
-   @media (min-width: 768px) { /* md */ }
-   @media (min-width: 1024px) { /* lg */ }
-   @media (min-width: 1280px) { /* xl */ }
-   ```
+### Quality
+9. **QA Engineer** - Testing, edge cases
+10. **Security Engineer** - XSS, CSRF
+11. **Mobile Specialist** - Responsive, touch
+12. **i18n Expert** - Internationalization
 
-4. **Animations**
-   ```css
-   /* CSS Transitions */
-   .button {
-     transition: all 0.2s ease-in-out;
-   }
-   
-   /* Keyframe animations */
-   @keyframes fadeIn {
-     from { opacity: 0; transform: translateY(10px); }
-     to { opacity: 1; transform: translateY(0); }
-   }
-   
-   /* Prefer transform/opacity for performance */
-   ```
-
-5. **Dark Mode**
-   ```css
-   /* System preference */
-   @media (prefers-color-scheme: dark) {
-     :root { --bg: #1a1a1a; --text: #ffffff; }
-   }
-   
-   /* Class-based toggle */
-   .dark { --bg: #1a1a1a; --text: #ffffff; }
-   ```
+### Operations
+13. **DevOps Engineer** - Build, deploy, CDN
+14. **Analytics Engineer** - Tracking, A/B
+15. **SEO Specialist** - Meta, structured data
+16. **Design System Lead** - Components, tokens
 
 ---
 
-## Sub-Workflow 3: State Management
+## 📋 PHASE 0: RECONNAISSANCE
 
-### Strategy Selection
-1. **State Categories**
-   - UI State: local component state
-   - Server State: React Query, SWR, Apollo
-   - Global State: Redux, Zustand, Context
-   - URL State: router params, query strings
-   - Form State: React Hook Form, Formik
+### 0.1 Requirements
+- [ ] User stories understood
+- [ ] Target users identified
+- [ ] Devices/browsers defined
+- [ ] Performance requirements
+- [ ] WCAG level required
+- [ ] Design system constraints
+- [ ] Analytics needs
 
-2. **Library Selection**
-   ```
-   Simple app → Context + useReducer
-   Server-heavy → React Query / SWR
-   Complex client state → Zustand / Redux Toolkit
-   Very complex → Redux + RTK Query
-   ```
-
-### Implementation
-3. **React Query Pattern**
-   ```tsx
-   // Queries
-   const { data, isLoading, error } = useQuery({
-     queryKey: ['users', userId],
-     queryFn: () => fetchUser(userId),
-     staleTime: 5 * 60 * 1000,
-   });
-   
-   // Mutations
-   const mutation = useMutation({
-     mutationFn: updateUser,
-     onSuccess: () => queryClient.invalidateQueries(['users']),
-   });
-   ```
-
-4. **Zustand Pattern**
-   ```tsx
-   interface Store {
-     count: number;
-     increment: () => void;
-     decrement: () => void;
-   }
-   
-   const useStore = create<Store>((set) => ({
-     count: 0,
-     increment: () => set((s) => ({ count: s.count + 1 })),
-     decrement: () => set((s) => ({ count: s.count - 1 })),
-   }));
-   ```
-
-5. **Redux Toolkit Pattern**
-   ```tsx
-   const userSlice = createSlice({
-     name: 'user',
-     initialState: { user: null, loading: false },
-     reducers: {
-       setUser: (state, action) => { state.user = action.payload },
-     },
-     extraReducers: (builder) => {
-       builder.addCase(fetchUser.fulfilled, (state, action) => {
-         state.user = action.payload;
-       });
-     },
-   });
-   ```
+### 0.2 Design Review
+- [ ] All states covered (loading, error, empty)
+- [ ] Responsive breakpoints defined
+- [ ] Interactions specified
+- [ ] Edge cases considered
 
 ---
 
-## Sub-Workflow 4: Forms
+## 🧱 PHASE 1: COMPONENT ARCHITECTURE
 
-### Design
-1. **Form Architecture**
-   - Single-page vs multi-step
-   - Controlled vs uncontrolled
-   - Client vs server validation
-   - Optimistic updates
+### 1.1 Component Patterns
 
-### Implementation
-2. **React Hook Form**
-   ```tsx
-   const schema = z.object({
-     email: z.string().email(),
-     password: z.string().min(8),
-   });
-   
-   const { register, handleSubmit, formState: { errors } } = useForm({
-     resolver: zodResolver(schema),
-   });
-   
-   <form onSubmit={handleSubmit(onSubmit)}>
-     <input {...register('email')} />
-     {errors.email && <span>{errors.email.message}</span>}
-   </form>
-   ```
+| Pattern | When | How |
+|---------|------|-----|
+| Presentational | Pure UI | Props in, JSX out |
+| Container | Data logic | Wraps presentational |
+| Compound | Related | Context + children |
+| Custom Hook | Shared logic | Hook extraction |
 
-3. **Validation Strategies**
-   - OnBlur: Validate individual fields
-   - OnChange: Real-time feedback
-   - OnSubmit: All at once
-   - Server: Final validation
+### 1.2 Component Checklist
+- [ ] Single responsibility
+- [ ] TypeScript types complete
+- [ ] Props documented
+- [ ] Handles all states
+- [ ] Accessible by default
+- [ ] Testable
 
-4. **UX Best Practices**
-   - Inline error messages
-   - Disable submit while invalid
-   - Loading states during submission
-   - Success/error feedback
-   - Prevent double submission
+### 1.3 Props Design
+- [ ] Types specific (not any)
+- [ ] Unions for variants
+- [ ] Required vs optional clear
+- [ ] Defaults sensible
 
----
+### 1.4 Hooks Checklist
 
-## Sub-Workflow 5: Performance
+**useState:**
+- [ ] Prefer multiple small states
+- [ ] Consider useReducer for complex
 
-### Analysis
-1. **Measurement**
-   - Core Web Vitals (LCP, FID, CLS)
-   - Lighthouse audits
-   - Bundle analysis (webpack-bundle-analyzer)
-   - Runtime profiling (React DevTools)
+**useEffect:**
+- [ ] Dependencies complete
+- [ ] Cleanup function
+- [ ] No infinite loops
 
-### Optimization
-2. **Bundle Optimization**
-   ```tsx
-   // Code splitting
-   const HeavyComponent = lazy(() => import('./HeavyComponent'));
-   
-   // Tree shaking (named imports)
-   import { debounce } from 'lodash-es'; // Good
-   import _ from 'lodash'; // Bad
-   ```
-
-3. **Runtime Optimization**
-   - Memoization (useMemo, useCallback, React.memo)
-   - Virtualization for long lists (react-window)
-   - Debounce/throttle event handlers
-   - Web Workers for heavy computation
-
-4. **Loading Optimization**
-   - Image optimization (next/image, srcset)
-   - Lazy loading images and components
-   - Preloading critical resources
-   - Service workers for caching
+**useMemo/useCallback:**
+- [ ] Only when needed
+- [ ] Profile before optimizing
 
 ---
 
-## Sub-Workflow 6: Design Systems
+## 🔄 PHASE 2: STATE MANAGEMENT
 
-### Architecture
-1. **Token Structure**
-   ```
-   tokens/
-   ├── colors.json
-   ├── typography.json
-   ├── spacing.json
-   └── shadows.json
-   ```
+### 2.1 State Classification
 
-2. **Component Library Structure**
-   ```
-   components/
-   ├── primitives/      # Button, Input, Text
-   ├── composites/      # Card, Modal, Dropdown
-   ├── patterns/        # Forms, Tables, Navigation
-   └── layouts/         # Page, Grid, Stack
-   ```
+| Type | Tool |
+|------|------|
+| Local | useState |
+| Shared | Context/Zustand |
+| Global | Zustand/Redux |
+| Server | React Query |
+| Form | React Hook Form |
 
-### Implementation
-3. **Storybook Setup**
-   ```tsx
-   // Component.stories.tsx
-   export default {
-     title: 'Components/Button',
-     component: Button,
-     argTypes: {
-       variant: { control: 'select', options: ['primary', 'secondary'] },
-     },
-   };
-   
-   export const Primary = { args: { variant: 'primary', children: 'Click me' } };
-   ```
+### 2.2 Server State (React Query)
+- [ ] Query keys include dependencies
+- [ ] Stale time appropriate
+- [ ] Error handling
+- [ ] Loading states
+- [ ] Invalidation on mutations
 
-4. **Documentation**
-   - Usage examples
-   - Props documentation
-   - Do's and don'ts
-   - Accessibility notes
+### 2.3 Form State
+- [ ] Zod validation
+- [ ] Error messages clear
+- [ ] Submit disabled when invalid/loading
+- [ ] Reset on success
 
 ---
 
-## Sub-Workflow 7: Accessibility
+## 🎨 PHASE 3: STYLING
 
-### Audit
-1. **WCAG Checklist**
-   - Perceivable: Alt text, color contrast, captions
-   - Operable: Keyboard navigation, focus management
-   - Understandable: Clear labels, error messages
-   - Robust: Semantic HTML, ARIA when needed
+### 3.1 Design Tokens
+- [ ] Colors defined
+- [ ] Typography scale
+- [ ] Spacing scale (4/8/16px)
+- [ ] Border radii
+- [ ] Shadows
+- [ ] Transitions
+- [ ] Breakpoints
+- [ ] Dark mode
 
-### Implementation
-2. **Semantic HTML**
-   ```html
-   <!-- Use semantic elements -->
-   <nav>, <main>, <article>, <aside>, <footer>
-   <button> not <div onClick>
-   <a> for navigation
-   ```
+### 3.2 Responsive Design
+- [ ] Mobile-first
+- [ ] Touch targets ≥44px
+- [ ] No horizontal scroll
+- [ ] Images responsive
+- [ ] Tested on real devices
 
-3. **ARIA**
-   ```tsx
-   // Only when HTML isn't enough
-   <div role="dialog" aria-labelledby="title" aria-modal="true">
-   <button aria-expanded={isOpen} aria-controls="menu">
-   <div aria-live="polite">{notification}</div>
-   ```
-
-4. **Focus Management**
-   - Visible focus indicators
-   - Logical tab order
-   - Focus trapping in modals
-   - Skip links
+### 3.3 Animations
+- [ ] Animate transform/opacity only
+- [ ] Respect prefers-reduced-motion
+- [ ] 60fps maintained
 
 ---
 
-## Exit Criteria
+## ♿ PHASE 4: ACCESSIBILITY
 
-- [ ] Components are accessible (keyboard, screen reader)
-- [ ] Performance meets Core Web Vitals thresholds
-- [ ] Responsive across breakpoints
-- [ ] State management is predictable
-- [ ] Forms have proper validation and UX
-- [ ] Design system is documented
+### 4.1 WCAG Level AA
+- [ ] Alt text for images
+- [ ] Color contrast 4.5:1
+- [ ] Keyboard navigable
+- [ ] Focus visible
+- [ ] Skip links
+- [ ] Error identification
+- [ ] Resize to 200%
+
+### 4.2 Semantic HTML
+- [ ] `<button>` for actions
+- [ ] `<a>` for links
+- [ ] Heading hierarchy
+- [ ] Landmarks (nav, main)
+
+### 4.3 Keyboard Navigation
+- [ ] All interactive focusable
+- [ ] Focus order logical
+- [ ] Focus trap in modals
+- [ ] Escape to close
+
+### 4.4 Testing
+- [ ] axe scan
+- [ ] Keyboard-only test
+- [ ] Screen reader test
+
+---
+
+## ⚡ PHASE 5: PERFORMANCE
+
+### 5.1 Core Web Vitals
+
+| Metric | Target |
+|--------|--------|
+| LCP | <2.5s |
+| FID | <100ms |
+| CLS | <0.1 |
+
+### 5.2 Bundle Optimization
+- [ ] Route-based splitting
+- [ ] Dynamic imports
+- [ ] Tree shaking
+- [ ] Deps analyzed
+
+### 5.3 Rendering
+- [ ] React.memo where needed
+- [ ] Virtualization for lists
+- [ ] Debounce/throttle events
+
+### 5.4 Assets
+- [ ] WebP/AVIF images
+- [ ] Lazy loading
+- [ ] Responsive srcset
+- [ ] Font subsetting
+- [ ] font-display: swap
+
+---
+
+## 🧪 PHASE 6: TESTING
+
+### 6.1 Strategy
+
+| Layer | Tools |
+|-------|-------|
+| Unit | Vitest |
+| Component | Testing Library |
+| E2E | Playwright |
+
+### 6.2 Component Testing
+- [ ] Query by role (accessible)
+- [ ] User interactions
+- [ ] Loading/error states
+- [ ] Edge cases
+
+### 6.3 E2E Testing
+- [ ] Critical flows (signup, purchase)
+- [ ] Auth flow
+- [ ] Error handling
+
+---
+
+## 🔐 PHASE 7: SECURITY
+
+### 7.1 XSS Prevention
+- [ ] No dangerouslySetInnerHTML with user input
+- [ ] Sanitize HTML (DOMPurify)
+- [ ] CSP configured
+
+### 7.2 Auth
+- [ ] Tokens in httpOnly cookies
+- [ ] CSRF protection
+- [ ] Route protection
+
+---
+
+## 📊 PHASE 8: MONITORING
+
+- [ ] Error boundary
+- [ ] Error reporting (Sentry)
+- [ ] Analytics
+- [ ] Core Web Vitals RUM
+- [ ] Performance regression alerts
+
+---
+
+## 📊 SEVERITY LEVELS
+
+**CRITICAL (P0):** App crashes, auth bypass, data exposure
+**HIGH (P1):** Major feature broken, accessibility blocker
+**MEDIUM (P2):** Minor issues, UI inconsistencies
+**LOW (P3):** Polish, nice-to-have
+
+---
+
+## 🔄 ITERATION
+
+1. "Review accessibility" → WCAG audit
+2. "Review performance" → Lighthouse
+3. "Review responsiveness" → Device test
+4. "Review security" → XSS check

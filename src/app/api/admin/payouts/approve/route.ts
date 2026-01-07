@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { getServerSession } from "next-auth";
 import { prisma } from "@/lib/prisma";
 import { authOptions } from "@/lib/auth";
+import { logger } from "@/lib/logger";
 
 // GET - Token-based approval from email link (shows bank details page)
 export async function GET(request: NextRequest) {
@@ -34,7 +35,7 @@ export async function GET(request: NextRequest) {
     const hoursSinceRequest = (now.getTime() - requestedAt.getTime()) / (1000 * 60 * 60);
     
     if (hoursSinceRequest > 24) {
-      console.warn(`[SECURITY] Expired approval token used for payout ${payout.id}`);
+      logger.warn(`[SECURITY] Expired approval token used for payout ${payout.id}`, { event: "expired_token_use", payoutId: payout.id });
       return NextResponse.json(
         { error: "This approval link has expired. Please use the admin portal instead." },
         { status: 400 }
@@ -78,7 +79,13 @@ export async function GET(request: NextRequest) {
     }
 
     // Audit log
-    console.log(`[AUDIT] Payout ${payout.id} ${action}d via email link. Amount: ₹${payout.amount}, Artist: ${payout.artist.fullName}`);
+    logger.info(`Payout ${action}d via email link`, {
+      event: `payout_${action}`,
+      payoutId: payout.id,
+      amount: payout.amount,
+      artistId: payout.artist.id,
+      actor: "email_link"
+    });
 
     if (action === "approve") {
       // Process manual payout - mark as completed (Funds already deducted at request time)
@@ -113,7 +120,7 @@ export async function GET(request: NextRequest) {
         prisma.artist.update({
           where: { id: payout.artistId },
           data: {
-            walletBalance: { increment: payout.amount },
+            walletBalance: { increment: Number(payout.amount) },
           },
         }),
       ]);
@@ -170,7 +177,14 @@ export async function POST(request: NextRequest) {
     }
 
     // Audit log
-    console.log(`[AUDIT] Payout ${payout.id} ${action}d by admin ${session.user.email}. Amount: ₹${payout.amount}, Artist: ${payout.artist.fullName}`);
+    logger.info(`Payout ${action}d by admin`, {
+      event: `payout_${action}`,
+      payoutId: payout.id,
+      amount: payout.amount,
+      artistId: payout.artist.id,
+      adminId: session.user.id,
+      actor: "admin_portal"
+    });
 
     if (action === "approve") {
       // Process manual payout - mark as completed (Funds already deducted at request time)
@@ -210,7 +224,7 @@ export async function POST(request: NextRequest) {
         prisma.artist.update({
           where: { id: payout.artistId },
           data: {
-            walletBalance: { increment: payout.amount },
+            walletBalance: { increment: Number(payout.amount) },
           },
         }),
       ]);

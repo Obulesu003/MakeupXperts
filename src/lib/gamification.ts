@@ -178,7 +178,7 @@ export async function checkAchievements(userId: string) {
           currentValue = user.totalBookings;
           break;
         case "SPENDING":
-          currentValue = user.totalSpent;
+          currentValue = Number(user.totalSpent);
           break;
         case "REVIEWS":
           currentValue = user.totalReviews;
@@ -365,7 +365,7 @@ export async function updateLeaderboard(
       let score = 0;
       switch (category) {
         case "SPENDING":
-          score = user.totalSpent || 0;
+          score = Number(user.totalSpent || 0);
           break;
         case "BOOKINGS":
           score = user.totalBookings || 0;

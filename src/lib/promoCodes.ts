@@ -448,7 +448,7 @@ export async function validatePromoCode(
     return {
       valid: true,
       discountType: "PERCENTAGE",
-      discountValue: voucher.voucherValue ?? 0,
+      discountValue: Number(voucher.voucherValue ?? 0),
       message: `Voucher applied! ${voucher.voucherValue}% discount`,
     };
   }
@@ -477,7 +477,7 @@ export async function validatePromoCode(
       return {
         valid: true,
         discountType: flashSale.discountType as "PERCENTAGE" | "FIXED",
-        discountValue: flashSale.discountValue,
+        discountValue: Number(flashSale.discountValue),
         message: `Flash sale applied! ${flashSale.discountValue}${flashSale.discountType === "PERCENTAGE" ? "%" : "₹"} off`,
       };
     }
@@ -519,7 +519,7 @@ export async function validatePromoCode(
     }
 
     // 3. Check Min Order
-    if (promo.minOrder && orderAmount && orderAmount < promo.minOrder) {
+    if (promo.minOrder && orderAmount && orderAmount < Number(promo.minOrder)) {
       return {
         valid: false,
         message: `Minimum order of ₹${promo.minOrder} required`,
@@ -553,7 +553,7 @@ export async function validatePromoCode(
       valid: true,
       id: promo.id,
       discountType: promo.discountType as "PERCENTAGE" | "FIXED",
-      discountValue: promo.discountValue,
+      discountValue: Number(promo.discountValue),
       message: "Promo code applied successfully",
     };
   }

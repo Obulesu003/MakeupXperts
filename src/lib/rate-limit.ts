@@ -19,6 +19,11 @@ const ENDPOINT_LIMITS: Record<
   login: { windowMs: 60 * 1000, maxRequests: 5 }, // 5 login attempts per minute
   register: { windowMs: 60 * 1000, maxRequests: 3 }, // 3 registrations per minute
   upload: { windowMs: 60 * 1000, maxRequests: 10 }, // 10 uploads per minute
+  review: { windowMs: 60 * 60 * 1000, maxRequests: 10 }, // 10 reviews per hour
+  "create-order": { windowMs: 60 * 1000, maxRequests: 5 }, // 5 orders per minute
+  refund: { windowMs: 60 * 60 * 1000, maxRequests: 3 }, // 3 refunds per hour
+  payout: { windowMs: 60 * 60 * 1000, maxRequests: 3 }, // 3 payouts per hour
+  "user-update": { windowMs: 60 * 1000, maxRequests: 10 }, // 10 updates per minute
 };
 
 // Helper to get client IP from request

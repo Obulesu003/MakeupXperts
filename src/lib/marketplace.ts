@@ -117,6 +117,7 @@ export async function getMarketplaceItems(userId?: string) {
     const items = await prisma.marketplaceItem.findMany({
       where: { isActive: true },
       orderBy: { pointsCost: "asc" },
+      take: 100 // Enforce Limit
     });
 
     // If userId provided, check eligibility

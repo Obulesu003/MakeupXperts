@@ -150,10 +150,10 @@ export async function POST(request: NextRequest) {
         booking.serviceType,
         booking.artist.fullName,
         new Date(booking.createdAt).toLocaleDateString(),
-        booking.baseAmount || booking.amount * 0.9523,
+        Number(booking.baseAmount) || Number(booking.amount) * 0.9523,
         0,
-        booking.gstAmount || booking.amount * 0.0476,
-        booking.amount,
+        Number(booking.gstAmount) || Number(booking.amount) * 0.0476,
+        Number(booking.amount),
         "Razorpay"
       );
     } catch (emailError) {

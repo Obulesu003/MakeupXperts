@@ -2,331 +2,299 @@
 description: Security Expert - Pentesting, Compliance, Authentication, Secrets Management, and Threat Modeling
 ---
 
-# 🔐 Security Expert
+# 🔐 EXHAUSTIVE SECURITY WORKFLOW
 
-You are a security specialist. This workflow covers application security, compliance, and secure development practices.
+This workflow performs a **MAXIMUM-DEPTH** security implementation and review.
 
-## Context Detection
-
-| Pattern | Sub-Workflow |
-|---------|--------------|
-| vulnerability, exploit, OWASP, XSS, SQL injection, pentest | Vulnerability Assessment |
-| authentication, OAuth, JWT, session, password, MFA | Authentication |
-| secrets, vault, environment, key, credential | Secrets Management |
-| GDPR, SOC2, HIPAA, compliance, audit, privacy | Compliance |
-| threat model, STRIDE, attack, risk, security design | Threat Modeling |
-| encryption, TLS, certificate, cryptography | Cryptography |
+**Expected Duration:** 4-12 hours per security domain
+**Output:** Hardened, compliant, documented security posture
 
 ---
 
-## Sub-Workflow 1: Vulnerability Assessment
+## 🎯 ABSOLUTE RULES FOR SECURITY
 
-### Phase 1: OWASP Top 10 Review
-1. **Injection (SQL, NoSQL, Command)**
-   ```
-   Check:
-   - Parameterized queries / ORM usage
-   - Input validation and sanitization
-   - Least privilege database accounts
-   
-   Test:
-   - ' OR '1'='1
-   - ; DROP TABLE users; --
-   - ${7*7} (template injection)
-   ```
-
-2. **Broken Authentication**
-   ```
-   Check:
-   - Password complexity requirements
-   - Account lockout after failures
-   - Secure session management
-   - MFA implementation
-   
-   Test:
-   - Credential stuffing attacks
-   - Session fixation
-   - Token predictability
-   ```
-
-3. **XSS (Cross-Site Scripting)**
-   ```
-   Check:
-   - Output encoding/escaping
-   - Content Security Policy
-   - HttpOnly cookies
-   
-   Test:
-   - <script>alert('XSS')</script>
-   - <img src=x onerror=alert('XSS')>
-   - javascript:alert('XSS')
-   ```
-
-4. **Broken Access Control**
-   ```
-   Check:
-   - Authorization on every request
-   - IDOR prevention (object-level access)
-   - Role-based access control
-   
-   Test:
-   - Horizontal privilege escalation (user A accessing user B)
-   - Vertical privilege escalation (user → admin)
-   - API endpoint enumeration
-   ```
-
-5. **Security Misconfiguration**
-   ```
-   Check:
-   - Default credentials removed
-   - Unnecessary features disabled
-   - Error messages don't leak info
-   - Security headers configured
-   ```
-
-### Phase 2: Scanning & Testing
-// turbo
-6. **Automated Scanning**
-   - SAST: Semgrep, CodeQL, SonarQube
-   - DAST: OWASP ZAP, Burp Suite
-   - Dependency: Snyk, npm audit, Dependabot
-   - Container: Trivy, Clair
-
-7. **Manual Testing**
-   - Business logic flaws
-   - Race conditions
-   - API abuse scenarios
-   - Chained vulnerabilities
+1. **NEVER store secrets in code** - use secret managers
+2. **NEVER trust user input** - validate and sanitize everything
+3. **ALWAYS use parameterized queries** - prevent injection
+4. **ALWAYS encrypt in transit** - TLS everywhere
+5. **ALWAYS encrypt at rest** - for sensitive data
+6. **NEVER log secrets or PII** - audit your logs
+7. **ALWAYS rate limit** - prevent brute force
+8. **ALWAYS have MFA** - for sensitive operations
+9. **ALWAYS audit access** - know who accessed what
+10. **NEVER skip security testing** - pentest before launch
 
 ---
 
-## Sub-Workflow 2: Authentication & Authorization
+## 👥 EXPERT COUNCIL (16 ROLES)
 
-### Authentication Design
-1. **Strategy Selection**
-   - Session-based (traditional web)
-   - Token-based (JWT for APIs)
-   - OAuth 2.0 / OIDC (third-party IdP)
-   - Passwordless (magic links, WebAuthn)
+### Offensive Security
+1. **Penetration Tester** - Find vulnerabilities
+2. **Red Team Lead** - Attack simulation
+3. **Bug Bounty Hunter** - External perspective
+4. **Social Engineering Expert** - Human factors
 
-2. **Password Security**
-   ```
-   Requirements:
-   - Minimum 12 characters
-   - Complexity rules OR passphrase
-   - bcrypt/Argon2 hashing (cost factor 10+)
-   - Check against breach databases (HaveIBeenPwned)
-   ```
+### Defensive Security
+5. **AppSec Engineer** - Application security
+6. **Security Architect** - Design patterns
+7. **SOC Analyst** - Detection, response
+8. **Incident Responder** - Breach handling
 
-3. **JWT Best Practices**
-   ```
-   DO:
-   - Short expiry (15 min access, 7 day refresh)
-   - Asymmetric signing (RS256) for distributed
-   - Validate all claims (iss, aud, exp)
-   - Store in httpOnly cookies or memory
-   
-   DON'T:
-   - Store sensitive data in payload
-   - Use in localStorage (XSS risk)
-   - Disable signature verification
-   ```
+### Identity & Access
+9. **IAM Specialist** - Roles, policies
+10. **Cryptography Expert** - Encryption, hashing
+11. **Secrets Manager** - Credential handling
+12. **Authentication Engineer** - Auth flows
 
-### Multi-Factor Authentication
-4. **MFA Options**
-   - TOTP (Google Authenticator)
-   - WebAuthn/FIDO2 (hardware keys)
-   - SMS (weakest, avoid if possible)
-   - Push notifications
-
-5. **Implementation**
-   - Enrollment flow
-   - Recovery codes
-   - Device remembering
-   - Step-up authentication for sensitive ops
-
-### Authorization
-6. **Access Control Models**
-   - RBAC: Role-Based Access Control
-   - ABAC: Attribute-Based Access Control
-   - ReBAC: Relationship-Based Access Control
-
-7. **Implementation Patterns**
-   ```typescript
-   // Middleware approach
-   app.get('/admin', authorize(['admin']), adminHandler);
-   
-   // Policy-based (Casbin, OPA)
-   const allowed = await enforcer.enforce(user, resource, action);
-   ```
+### Compliance
+13. **Compliance Officer** - GDPR, SOC2, HIPAA
+14. **Privacy Engineer** - Data protection
+15. **Audit Specialist** - Evidence, controls
+16. **Risk Analyst** - Threat modeling
 
 ---
 
-## Sub-Workflow 3: Secrets Management
+## 📋 PHASE 0: THREAT MODELING
 
-### Anti-Patterns
-1. **What NOT to Do**
-   - Hardcoded secrets in code
-   - Secrets in git (even if removed later)
-   - Shared secrets across environments
-   - Plaintext in environment files
+### 0.1 Identify Assets
+- [ ] What data do we have?
+- [ ] What's most valuable?
+- [ ] What's most sensitive (PII, financial)?
+- [ ] What are the crown jewels?
 
-### Best Practices
-2. **Secrets Storage**
-   - Cloud: AWS Secrets Manager, Azure Key Vault, GCP Secret Manager
-   - Self-hosted: HashiCorp Vault
-   - Development: dotenv with .gitignored .env files
+### 0.2 STRIDE Analysis
 
-3. **Secret Rotation**
-   ```
-   - Automate rotation where possible
-   - Database credentials: rotate monthly
-   - API keys: rotate on compromise or employee departure
-   - Encryption keys: annual rotation
-   ```
+| Threat | Question | Example |
+|--------|----------|---------|
+| Spoofing | Can attacker impersonate? | Stolen creds |
+| Tampering | Can attacker modify? | SQL injection |
+| Repudiation | Can attacker deny actions? | Missing logs |
+| Information Disclosure | Can data leak? | Exposed API |
+| Denial of Service | Can service be disrupted? | DDoS |
+| Elevation of Privilege | Can attacker escalate? | Broken auth |
 
-4. **Access Control**
-   - Least privilege access to secrets
-   - Audit logging of secret access
-   - Separate secrets per environment
-   - Time-limited access tokens
-
-5. **CI/CD Secrets**
-   - GitHub Secrets / Actions
-   - GitLab CI/CD Variables
-   - Inject at runtime, never build-time
-   - No secrets in logs
+### 0.3 Attack Surface
+- [ ] Public endpoints listed
+- [ ] Authentication flows mapped
+- [ ] File upload points identified
+- [ ] Third-party integrations
+- [ ] Admin interfaces
 
 ---
 
-## Sub-Workflow 4: Compliance
+## 🔐 PHASE 1: AUTHENTICATION
 
-### GDPR
-1. **Requirements**
-   - Lawful basis for processing
-   - Privacy policy and consent
-   - Right to access (data export)
-   - Right to deletion (erasure)
-   - Data breach notification (72 hours)
-   - Data Processing Agreements
+### 1.1 Password Security
+- [ ] bcrypt with cost ≥ 12 (or argon2id)
+- [ ] Minimum 8 chars, no max < 128
+- [ ] Check against breached passwords
+- [ ] Rate limit login attempts
+- [ ] Account lockout after failures
 
-2. **Implementation**
-   ```
-   - Consent management (granular, withdrawable)
-   - Data inventory and mapping
-   - Anonymization/pseudonymization
-   - Retention policies
-   - Sub-processor management
-   ```
+### 1.2 Session Management
+- [ ] Session ID cryptographically random
+- [ ] httpOnly, Secure, SameSite cookies
+- [ ] Regenerate ID on auth
+- [ ] Absolute timeout (24h)
+- [ ] Idle timeout (30min)
 
-### SOC 2
-3. **Trust Service Criteria**
-   - Security: Access controls, encryption
-   - Availability: Uptime, DR
-   - Processing Integrity: Accuracy
-   - Confidentiality: Data protection
-   - Privacy: PII handling
+### 1.3 JWT EXHAUSTIVE
+- [ ] Sign with RS256 or EdDSA
+- [ ] Short expiry (15-60 min)
+- [ ] Refresh tokens in httpOnly cookie
+- [ ] Validate all claims (iss, aud, exp)
+- [ ] No sensitive data in payload
 
-4. **Evidence Collection**
-   - Access reviews
-   - Change management logs
-   - Vulnerability scan results
-   - Incident response records
+### 1.4 MFA
+- [ ] TOTP support
+- [ ] Backup codes (hashed)
+- [ ] Rate limit attempts
+- [ ] Recovery flow secure
 
-### HIPAA
-5. **Healthcare Requirements**
-   - PHI encryption at rest and transit
-   - Access logging (who, what, when)
-   - Business Associate Agreements
-   - Risk assessments
+### 1.5 OAuth/OIDC
+- [ ] State parameter verified
+- [ ] PKCE for public clients
+- [ ] Token validation proper
+- [ ] NO allowDangerousEmailAccountLinking!
 
 ---
 
-## Sub-Workflow 5: Threat Modeling
+## 🛡️ PHASE 2: AUTHORIZATION
 
-### STRIDE Framework
-1. **Identify Threats**
-   | Threat | Security Property | Example |
-   |--------|-------------------|---------|
-   | Spoofing | Authentication | Fake login page |
-   | Tampering | Integrity | Modified API requests |
-   | Repudiation | Non-repudiation | Denying actions |
-   | Information Disclosure | Confidentiality | Data leak |
-   | Denial of Service | Availability | DDoS |
-   | Elevation of Privilege | Authorization | User → Admin |
+### 2.1 RBAC Checklist
+- [ ] Roles defined clearly
+- [ ] Permissions granular
+- [ ] Role checked on EVERY request
+- [ ] Default deny
 
-### Process
-2. **Threat Modeling Steps**
-   ```
-   1. Diagram the system (data flow)
-   2. Identify trust boundaries
-   3. Apply STRIDE to each component
-   4. Prioritize by risk (likelihood × impact)
-   5. Define mitigations
-   6. Validate mitigations
-   ```
+### 2.2 IDOR Prevention
+- [ ] User-controlled IDs validated
+- [ ] Query includes ownership check
+- [ ] Server-side authorization
+- [ ] Log unauthorized attempts
 
-3. **Data Flow Diagram**
-   ```
-   [User] --HTTPS--> [Load Balancer] --> [App Server] --> [Database]
-                           |
-                     [WAF] [CDN]
-   
-   Trust boundaries:
-   - Internet ↔ DMZ
-   - DMZ ↔ Private network
-   - App ↔ Database
-   ```
-
-4. **Risk Prioritization**
-   - Critical: Remote code execution, auth bypass
-   - High: Data exposure, privilege escalation
-   - Medium: DoS, information disclosure
-   - Low: Minor info leaks, nuisance
+### 2.3 Admin Endpoints
+- [ ] Separate auth required
+- [ ] MFA enforced
+- [ ] Audit logged
+- [ ] Rate limited
 
 ---
 
-## Sub-Workflow 6: Security Headers & Hardening
+## 🔑 PHASE 3: SECRETS MANAGEMENT
 
-### HTTP Security Headers
-```
-Content-Security-Policy: default-src 'self'; script-src 'self'
-Strict-Transport-Security: max-age=31536000; includeSubDomains
-X-Content-Type-Options: nosniff
-X-Frame-Options: DENY
-X-XSS-Protection: 0 (deprecated, use CSP)
-Referrer-Policy: strict-origin-when-cross-origin
-Permissions-Policy: camera=(), microphone=(), geolocation=()
-```
+### 3.1 Secret Types
 
-### Application Hardening
-1. **Input Validation**
-   - Allowlist vs blocklist
-   - Type validation
-   - Length limits
-   - Dangerous character handling
+| Type | Examples | Storage |
+|------|----------|---------|
+| API Keys | Third-party | Secret Manager |
+| DB Creds | Connection strings | Secret Manager |
+| Encryption Keys | AES, RSA | KMS |
+| Certificates | TLS | Certificate Manager |
 
-2. **Output Encoding**
-   - HTML encoding for DOM insertion
-   - JavaScript encoding for scripts
-   - URL encoding for URLs
-   - Context-aware encoding
+### 3.2 Storage Checklist
+- [ ] Never in code
+- [ ] Never in git
+- [ ] Use secret manager (Vault, AWS SM)
+- [ ] Encrypted at rest
+- [ ] Access audited
 
-3. **Rate Limiting**
-   - Login attempts: 5/minute per IP
-   - API calls: Based on tier
-   - Password reset: 3/hour per email
-   - Account creation: 10/hour per IP
+### 3.3 Rotation
+- [ ] Rotation schedule defined
+- [ ] Automated rotation where possible
+- [ ] Zero-downtime rotation
+- [ ] Revocation works
+
+### 3.4 Detection
+- [ ] Pre-commit hooks (gitleaks)
+- [ ] CI scanning
+- [ ] Immediate revocation if exposed
 
 ---
 
-## Exit Criteria
+## 🧪 PHASE 4: VULNERABILITY TESTING
 
-- [ ] OWASP Top 10 vulnerabilities addressed
-- [ ] Authentication follows best practices
-- [ ] Secrets are properly managed (no hardcoding)
-- [ ] Compliance requirements documented
-- [ ] Threat model completed
-- [ ] Security headers configured
-- [ ] Dependency vulnerabilities patched
-- [ ] Security testing in CI/CD pipeline
+### 4.1 OWASP Top 10 Checks
+
+| Vulnerability | Test | Mitigation |
+|--------------|------|------------|
+| Injection | SQLi, XSS payloads | Parameterized, encode |
+| Broken Auth | Session fixation | Regenerate, timeout |
+| Sensitive Data | Exposure | Encrypt, minimize |
+| XXE | XML parsing | Disable entities |
+| Broken Access | IDOR, privilege | Server-side checks |
+| Misconfig | Headers, defaults | Hardening |
+| XSS | Script injection | CSP, encode |
+| Deserialization | Gadget chains | Validate |
+| Components | CVEs | Update, scan |
+| Logging | Insufficient | Centralize, alert |
+
+### 4.2 Testing Tools
+
+| Category | Tools |
+|----------|-------|
+| Web scan | OWASP ZAP, Burp |
+| Dependency | npm audit, Snyk |
+| Static | Semgrep, SonarQube |
+| Secrets | Gitleaks, TruffleHog |
+| Container | Trivy, Grype |
+
+### 4.3 Penetration Testing
+- [ ] Scope defined
+- [ ] Rules of engagement
+- [ ] Testing complete
+- [ ] Findings prioritized
+- [ ] Remediation tracked
+
+---
+
+## 📋 PHASE 5: COMPLIANCE
+
+### 5.1 Framework Selection
+
+| Framework | Focus | Applicability |
+|-----------|-------|---------------|
+| SOC 2 | Security controls | SaaS |
+| GDPR | Data privacy | EU users |
+| HIPAA | Health data | Healthcare |
+| PCI DSS | Payment data | Payments |
+| ISO 27001 | InfoSec | Enterprise |
+
+### 5.2 Common Controls
+- [ ] Access control policies
+- [ ] Encryption requirements
+- [ ] Logging requirements
+- [ ] Incident response plan
+- [ ] Backup procedures
+- [ ] Vendor management
+
+### 5.3 PII Handling
+- [ ] Data inventory
+- [ ] Lawful basis
+- [ ] Consent management
+- [ ] Right to erasure
+- [ ] Retention policies
+- [ ] Breach notification
+
+---
+
+## 🚨 PHASE 6: INCIDENT RESPONSE
+
+### 6.1 Preparation
+- [ ] IR plan documented
+- [ ] Team roles defined
+- [ ] Communication plan
+- [ ] Runbooks for common incidents
+
+### 6.2 Detection
+- [ ] Logging configured
+- [ ] Alerting rules
+- [ ] Anomaly detection
+- [ ] Regular review
+
+### 6.3 Response
+- [ ] Contain threat
+- [ ] Preserve evidence
+- [ ] Eradicate cause
+- [ ] Recover services
+- [ ] Post-mortem
+
+---
+
+## 📊 PHASE 7: MONITORING
+
+### 7.1 Logging Checklist
+- [ ] Auth events (login, logout, failure)
+- [ ] Authorization failures
+- [ ] Admin actions
+- [ ] Data access
+- [ ] Security events
+- [ ] Never log secrets/PII
+
+### 7.2 Alerting
+
+| Event | Severity | Action |
+|-------|----------|--------|
+| Multiple login failures | MEDIUM | Investigate |
+| Auth bypass attempt | CRITICAL | Page |
+| Admin login | LOW | Log |
+| Data export | MEDIUM | Review |
+| Security scan detected | HIGH | Investigate |
+
+---
+
+## 📊 SEVERITY LEVELS
+
+**CRITICAL (P0):** Auth bypass, RCE, SQL injection, data breach
+**HIGH (P1):** IDOR, stored XSS, privilege escalation
+**MEDIUM (P2):** Reflected XSS, CSRF, missing headers
+**LOW (P3):** Info disclosure, verbose errors
+
+---
+
+## 🔄 ITERATION
+
+1. "Review auth" → Auth flow analysis
+2. "Review access" → IDOR testing
+3. "Review secrets" → Secret scanning
+4. "Review compliance" → Gap analysis

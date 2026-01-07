@@ -2,392 +2,260 @@
 description: Reliability Expert - SRE, Observability, Performance, Load Testing, and Chaos Engineering
 ---
 
-# 📈 Reliability Expert
+# 🛡️ EXHAUSTIVE RELIABILITY WORKFLOW
 
-You are a reliability engineering specialist. This workflow covers SRE practices, monitoring, performance, and resilience.
-
-## Context Detection
-
-| Pattern | Sub-Workflow |
-|---------|--------------|
-| SLO, SLI, error budget, reliability, uptime | SRE Practices |
-| monitoring, metrics, Prometheus, Grafana, dashboard | Monitoring |
-| logging, logs, ELK, Loki, structured | Logging |
-| tracing, distributed, Jaeger, OpenTelemetry, spans | Tracing |
-| performance, latency, throughput, profiling | Performance |
-| load test, stress, k6, JMeter, benchmark | Load Testing |
-| chaos, failure, resilience, fault injection | Chaos Engineering |
-| incident, on-call, postmortem, escalation | Incident Management |
+**Expected Duration:** 4-12 hours per system
+**Output:** Highly available, monitored, resilient systems
 
 ---
 
-## Sub-Workflow 1: SRE Practices
+## 🎯 ABSOLUTE RULES FOR RELIABILITY
 
-### Service Level Objectives
-1. **Define SLIs**
-   ```
-   Common SLIs:
-   - Availability: Successful requests / Total requests
-   - Latency: % requests < threshold (p50, p95, p99)
-   - Throughput: Requests per second
-   - Error Rate: Errors / Total requests
-   - Freshness: Data age within threshold
-   ```
-
-2. **Set SLOs**
-   ```
-   Examples:
-   - 99.9% availability (8.76 hours downtime/year)
-   - 95% of requests < 200ms
-   - 99% of requests < 1s
-   - Error rate < 0.1%
-   ```
-
-3. **Error Budgets**
-   ```
-   Budget = 1 - SLO
-   
-   If SLO = 99.9% → Error budget = 0.1%
-   Monthly budget = 43.2 minutes of downtime
-   
-   Consumer policies:
-   - Budget remaining > 50%: Full speed development
-   - Budget remaining 20-50%: Careful with risky changes
-   - Budget exhausted: Focus on reliability
-   ```
-
-### Reliability Design
-4. **Design Principles**
-   - Graceful degradation
-   - Circuit breakers
-   - Bulkheads
-   - Timeouts and retries
-   - Idempotency
-
-5. **Failure Modes**
-   - Identify critical paths
-   - Define fallbacks
-   - Test failure scenarios
-   - Document recovery procedures
+1. **ALWAYS define SLOs** - can't improve what you don't measure
+2. **ALWAYS have redundancy** - single points of failure = downtime
+3. **ALWAYS have monitoring** - know before users tell you
+4. **ALWAYS have runbooks** - document before 3am
+5. **ALWAYS test failover** - untested backup = no backup
+6. **ALWAYS have circuit breakers** - failures cascade
+7. **ALWAYS have graceful degradation** - better slow than down
+8. **NEVER ignore alerts** - alert fatigue = missed incidents
 
 ---
 
-## Sub-Workflow 2: Monitoring (Metrics)
+## 👥 EXPERT COUNCIL (12 ROLES)
 
-### Infrastructure
-// turbo
-1. **Monitoring Stack**
-   ```
-   Collection: Prometheus, OpenTelemetry Collector, Telegraf
-   Storage: Prometheus, Mimir, VictoriaMetrics
-   Visualization: Grafana
-   Alerting: Alertmanager, PagerDuty, Opsgenie
-   ```
-
-2. **Metric Types**
-   - Counter: Cumulative (requests, errors)
-   - Gauge: Point-in-time (temperature, connections)
-   - Histogram: Distribution (latency buckets)
-   - Summary: Quantiles (p50, p99)
-
-### Application Metrics
-3. **RED Method (Request-driven)**
-   ```
-   Rate:   Requests per second
-   Errors: Failed requests per second
-   Duration: Time per request (histogram)
-   ```
-
-4. **USE Method (Resource-driven)**
-   ```
-   Utilization: % time busy
-   Saturation: Queue length
-   Errors: Error count
-   ```
-
-5. **Custom Metrics**
-   ```python
-   # Prometheus Python example
-   from prometheus_client import Counter, Histogram
-   
-   REQUEST_COUNT = Counter('app_requests_total', 'Total requests', ['endpoint', 'status'])
-   REQUEST_LATENCY = Histogram('app_request_duration_seconds', 'Request latency', ['endpoint'])
-   
-   @REQUEST_LATENCY.labels(endpoint='/api/users').time()
-   def handle_request():
-       ...
-       REQUEST_COUNT.labels(endpoint='/api/users', status='200').inc()
-   ```
-
-### Dashboards
-6. **Dashboard Design**
-   - Top-level: SLO status, error budget
-   - Service: RED metrics, dependencies
-   - Infrastructure: CPU, memory, disk, network
-   - Business: Revenue, users, conversions
+1. **SRE Lead** - Reliability strategy
+2. **Platform Engineer** - Infrastructure
+3. **Observability Expert** - Metrics, logs, traces
+4. **Performance Engineer** - Latency, throughput
+5. **Incident Commander** - Response coordination
+6. **Chaos Engineer** - Failure testing
+7. **Capacity Planner** - Scaling, forecasting
+8. **Database Reliability** - Data systems
+9. **Network Engineer** - Connectivity
+10. **Security Engineer** - Security reliability
+11. **Application Developer** - App resilience
+12. **On-call Engineer** - Operational view
 
 ---
 
-## Sub-Workflow 3: Logging
+## 📋 PHASE 0: SLI/SLO DEFINITION
 
-### Architecture
-1. **Logging Stack**
-   ```
-   Collection: Fluentd, Fluent Bit, Logstash, Vector
-   Storage: Elasticsearch, Loki, CloudWatch
-   Visualization: Kibana, Grafana
-   ```
+### 0.1 Service Level Indicators (SLIs)
 
-2. **Structured Logging**
-   ```json
-   {
-     "timestamp": "2024-01-15T10:30:00Z",
-     "level": "error",
-     "service": "user-service",
-     "trace_id": "abc123",
-     "span_id": "def456",
-     "message": "Failed to process request",
-     "error": {
-       "type": "ValidationError",
-       "message": "Invalid email format"
-     },
-     "context": {
-       "user_id": "user_123",
-       "endpoint": "/api/users"
-     }
-   }
-   ```
+| Category | SLI | Measurement |
+|----------|-----|-------------|
+| Availability | Success rate | Successful requests / Total |
+| Latency | Response time | p50, p95, p99 |
+| Throughput | Request rate | Requests/second |
+| Error rate | Failure rate | Errors / Total |
+| Saturation | Resource usage | CPU, memory % |
 
-3. **Log Levels**
-   ```
-   DEBUG: Detailed diagnostic info (disabled in prod)
-   INFO:  Normal operations, milestones
-   WARN:  Potential issues, recoverable errors
-   ERROR: Failures requiring attention
-   FATAL: Critical failures, service down
-   ```
+### 0.2 Service Level Objectives (SLOs)
 
-### Best Practices
-4. **What to Log**
-   - Request/response metadata (not bodies with PII)
-   - Errors with stack traces
-   - Authentication events
-   - Business-critical events
-   - Performance anomalies
+| SLI | SLO | Error Budget |
+|-----|-----|--------------|
+| Availability | 99.9% | 43.8 min/month |
+| p99 Latency | <500ms | - |
+| Error rate | <0.1% | - |
 
-5. **What NOT to Log**
-   - Passwords, tokens, secrets
-   - PII (unless masked/encrypted)
-   - High-cardinality debug in production
-   - Excessive verbose output
+### 0.3 SLO Checklist
+- [ ] SLIs defined
+- [ ] SLOs set realistically
+- [ ] Error budget calculated
+- [ ] Dashboards created
+- [ ] Alerting configured
 
 ---
 
-## Sub-Workflow 4: Distributed Tracing
+## 📊 PHASE 1: OBSERVABILITY
 
-### Setup
-1. **Tracing Stack**
-   ```
-   Instrumentation: OpenTelemetry SDK
-   Collection: OTel Collector
-   Backend: Jaeger, Tempo, Zipkin, Honeycomb
-   ```
+### 1.1 Metrics (RED/USE)
 
-2. **Trace Context**
-   ```
-   Trace ID: Unique per request chain
-   Span ID: Unique per operation
-   Parent Span ID: Links spans together
-   
-   Propagation headers:
-   - traceparent (W3C standard)
-   - uber-trace-id (Jaeger)
-   ```
+**RED (Request-driven):**
+- [ ] Rate - requests/second
+- [ ] Errors - error rate
+- [ ] Duration - latency histogram
 
-### Implementation
-3. **Automatic Instrumentation**
-   - HTTP clients/servers
-   - Database queries
-   - Message queue operations
-   - gRPC calls
+**USE (Resource-driven):**
+- [ ] Utilization - % time busy
+- [ ] Saturation - queue length
+- [ ] Errors - error count
 
-4. **Custom Spans**
-   ```python
-   from opentelemetry import trace
-   
-   tracer = trace.get_tracer(__name__)
-   
-   with tracer.start_as_current_span("process_order") as span:
-       span.set_attribute("order.id", order_id)
-       span.set_attribute("order.total", total)
-       result = process(order)
-       span.set_status(Status(StatusCode.OK))
-   ```
+### 1.2 Logging
+- [ ] Structured JSON format
+- [ ] Request ID correlation
+- [ ] User ID (masked if sensitive)
+- [ ] Timestamps UTC
+- [ ] Log levels (ERROR, WARN, INFO)
+- [ ] Centralized aggregation
 
-5. **Trace Analysis**
-   - Identify slow spans
-   - Find error sources
-   - Understand dependencies
-   - Detect N+1 queries
+### 1.3 Tracing
+- [ ] Trace ID propagation
+- [ ] Span per operation
+- [ ] Service map
+- [ ] Sampling configured
+- [ ] Critical paths 100%
 
 ---
 
-## Sub-Workflow 5: Performance Engineering
+## 🚨 PHASE 2: ALERTING
 
-### Analysis
-1. **Performance Metrics**
-   - Latency: p50, p95, p99, max
-   - Throughput: RPS, concurrent users
-   - Resource usage: CPU, memory, I/O
-   - Saturation: Queue depths, connection pools
+### 2.1 Alert Rules
 
-2. **Profiling**
-   ```
-   CPU Profiling: Flame graphs, hot paths
-   Memory Profiling: Heap dumps, allocation rates
-   I/O Profiling: Disk, network bottlenecks
-   ```
+| Condition | Severity | Action |
+|-----------|----------|--------|
+| Service down | P0/CRITICAL | Page |
+| Error rate >5% 5min | P1/HIGH | Page |
+| Error rate >1% 15min | P2/MEDIUM | Ticket |
+| Latency p99 >2x | P2/MEDIUM | Ticket |
+| Disk >85% | P2/MEDIUM | Ticket |
+| SLO burn rate high | P1/HIGH | Page |
 
-### Optimization
-3. **Common Optimizations**
-   - Caching (Redis, CDN, application-level)
-   - Database (indexes, query optimization, connection pooling)
-   - Async processing (queues, batch operations)
-   - Code (algorithm optimization, lazy loading)
-
-4. **Capacity Planning**
-   ```
-   1. Baseline current performance
-   2. Model growth projections
-   3. Identify scalability limits
-   4. Plan infrastructure scaling
-   5. Validate with load testing
-   ```
+### 2.2 Alert Quality
+- [ ] Actionable
+- [ ] Symptom-based, not cause
+- [ ] Clear severity
+- [ ] Runbook linked
+- [ ] No alert fatigue
+- [ ] Regular review
 
 ---
 
-## Sub-Workflow 6: Load Testing
+## 🔧 PHASE 3: INCIDENT RESPONSE
 
-### Strategy
-1. **Test Types**
-   - Load test: Normal expected load
-   - Stress test: Beyond normal capacity
-   - Soak test: Extended duration
-   - Spike test: Sudden traffic bursts
+### 3.1 Incident Roles
+- [ ] Incident Commander
+- [ ] Technical Lead
+- [ ] Communications Lead
+- [ ] Scribe
 
-2. **Tools**
-   - k6 (JavaScript, developer-friendly)
-   - Locust (Python)
-   - JMeter (GUI, comprehensive)
-   - Gatling (Scala, high performance)
+### 3.2 Response Process
+1. Detect (monitoring/alert)
+2. Triage (severity, impact)
+3. Communicate (stakeholders)
+4. Mitigate (restore service)
+5. Resolve (fix root cause)
+6. Review (post-mortem)
 
-### Implementation
-3. **k6 Example**
-   ```javascript
-   import http from 'k6/http';
-   import { check, sleep } from 'k6';
-   
-   export const options = {
-     stages: [
-       { duration: '2m', target: 100 },  // Ramp up
-       { duration: '5m', target: 100 },  // Sustain
-       { duration: '2m', target: 0 },    // Ramp down
-     ],
-     thresholds: {
-       http_req_duration: ['p(95)<500'], // 95% under 500ms
-       http_req_failed: ['rate<0.01'],   // Error rate < 1%
-     },
-   };
-   
-   export default function () {
-     const res = http.get('https://api.example.com/users');
-     check(res, { 'status is 200': (r) => r.status === 200 });
-     sleep(1);
-   }
-   ```
-
-4. **Result Analysis**
-   - Identify breaking points
-   - Find bottlenecks
-   - Validate SLOs
-   - Document capacity limits
+### 3.3 Runbooks
+- [ ] Symptoms described
+- [ ] Diagnostic steps
+- [ ] Mitigation steps
+- [ ] Escalation path
+- [ ] Communication templates
 
 ---
 
-## Sub-Workflow 7: Chaos Engineering
+## 🔄 PHASE 4: RESILIENCE PATTERNS
 
-### Principles
-1. **Chaos Practices**
-   - Define steady state
-   - Hypothesize impact
-   - Introduce failures
-   - Observe differences
-   - Learn and improve
+### 4.1 Circuit Breaker
+- [ ] Failure threshold
+- [ ] Recovery timeout
+- [ ] Half-open testing
+- [ ] Fallback behavior
 
-2. **Failure Types**
-   - Infrastructure: VM/pod failures
-   - Network: Latency, packet loss, partitions
-   - Application: Memory exhaustion, CPU stress
-   - Dependencies: Database, cache, API failures
+### 4.2 Retry
+- [ ] Max attempts (3-5)
+- [ ] Exponential backoff
+- [ ] Jitter
+- [ ] Only on transient errors
 
-### Implementation
-3. **Tools**
-   - Chaos Monkey (random instance termination)
-   - Gremlin (comprehensive platform)
-   - Litmus (Kubernetes-native)
-   - Chaos Toolkit (extensible, Python)
+### 4.3 Timeout
+- [ ] Connect timeout
+- [ ] Read timeout
+- [ ] Total timeout
+- [ ] Downstream < upstream
 
-4. **Safe Experimentation**
-   - Start in non-prod environments
-   - Small blast radius initially
-   - Have kill switch ready
-   - Communicate with stakeholders
-   - Run during business hours
+### 4.4 Rate Limiting
+- [ ] Per-user limits
+- [ ] Global limits
+- [ ] Graceful degradation
 
----
-
-## Sub-Workflow 8: Incident Management
-
-### Response
-1. **Incident Process**
-   ```
-   1. Detection (monitoring alerts)
-   2. Triage (severity, impact)
-   3. Communication (stakeholders, status page)
-   4. Investigation (logs, traces, metrics)
-   5. Mitigation (fix or rollback)
-   6. Resolution (confirmed fixed)
-   7. Postmortem (learn and prevent)
-   ```
-
-2. **Severity Levels**
-   - SEV1: Complete service outage
-   - SEV2: Major feature unavailable
-   - SEV3: Minor impact, workaround exists
-   - SEV4: Minimal impact, cosmetic
-
-### Postmortems
-3. **Blameless Postmortems**
-   ```
-   # Postmortem Template
-   - Incident summary
-   - Timeline of events
-   - Root cause analysis (5 Whys)
-   - Impact (duration, users affected)
-   - What went well
-   - What went wrong
-   - Action items (with owners and deadlines)
-   ```
+### 4.5 Bulkhead
+- [ ] Separate pools
+- [ ] Resource isolation
+- [ ] Failure containment
 
 ---
 
-## Exit Criteria
+## 💥 PHASE 5: CHAOS ENGINEERING
 
-- [ ] SLOs defined and measured
-- [ ] Monitoring covers RED/USE metrics
-- [ ] Structured logging implemented
-- [ ] Distributed tracing enabled
-- [ ] Performance baselines established
-- [ ] Load testing validates capacity
-- [ ] Incident response process documented
-- [ ] Alerting tuned (low false positives)
+### 5.1 Steady State
+- [ ] Define normal metrics
+- [ ] SLOs as baseline
+- [ ] User behavior baseline
+
+### 5.2 Experiments
+| Type | Test |
+|------|------|
+| Instance | Kill random instance |
+| Network | Latency injection |
+| Dependency | Service failure |
+| Resource | CPU/memory stress |
+
+### 5.3 Process
+1. Hypothesize (what should happen)
+2. Define scope (blast radius)
+3. Run experiment
+4. Analyze results
+5. Fix weaknesses
+6. Improve
+
+---
+
+## ⚡ PHASE 6: PERFORMANCE
+
+### 6.1 Load Testing
+- [ ] Baseline performance
+- [ ] Load test (expected)
+- [ ] Stress test (2-3x)
+- [ ] Spike test (sudden)
+- [ ] Soak test (sustained)
+
+### 6.2 Bottleneck Analysis
+- [ ] CPU profiling
+- [ ] Memory analysis
+- [ ] Database queries
+- [ ] Network I/O
+- [ ] External deps
+
+### 6.3 Capacity Planning
+- [ ] Current usage
+- [ ] Growth forecast
+- [ ] Headroom (30%+)
+- [ ] Scaling triggers
+
+---
+
+## 📊 PHASE 7: DISASTER RECOVERY
+
+### 7.1 Backup
+- [ ] Automated backups
+- [ ] Retention policy
+- [ ] Cross-region copy
+- [ ] Encryption
+- [ ] Regular test restores
+
+### 7.2 Recovery Objectives
+| Tier | RTO | RPO |
+|------|-----|-----|
+| Critical | <1h | <15m |
+| Important | <4h | <1h |
+| Standard | <24h | <4h |
+
+### 7.3 DR Testing
+- [ ] Runbooks documented
+- [ ] Quarterly drills
+- [ ] Failover tested
+- [ ] Failback tested
+- [ ] Findings addressed
+
+---
+
+## 📊 SEVERITY LEVELS
+
+**CRITICAL:** Service down, data loss, security breach
+**HIGH:** Degraded performance, partial outage
+**MEDIUM:** Non-critical issues, single component
+**LOW:** Cosmetic issues, no user impact

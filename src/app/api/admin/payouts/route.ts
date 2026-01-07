@@ -65,7 +65,7 @@ export async function GET(request: NextRequest) {
     stats.forEach((s) => {
       const key = s.status.toLowerCase() as keyof typeof summary;
       if (summary[key]) {
-        summary[key] = { count: s._count, amount: s._sum.amount || 0 };
+        summary[key] = { count: s._count, amount: Number(s._sum.amount || 0) };
       }
     });
 

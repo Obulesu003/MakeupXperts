@@ -43,7 +43,7 @@ async function seedPayoutTestData() {
         status: "APPROVED",
       },
     });
-  } else if (artist.walletBalance < 5000) {
+  } else if (Number(artist.walletBalance) < 5000) {
     // Ensure sufficient wallet balance
     artist = await prisma.artist.update({
       where: { id: artist.id },
@@ -51,7 +51,7 @@ async function seedPayoutTestData() {
     });
   }
 
-  console.log(`✓ Artist: ${artist.fullName} (Wallet: ₹${artist.walletBalance})`);
+  console.log(`✓ Artist: ${artist.fullName} (Wallet: ₹${Number(artist.walletBalance)})`);
 
   // 3. Create or verify bank details
   let bankDetails = await prisma.artistBankDetails.findUnique({
@@ -119,9 +119,9 @@ async function seedPayoutTestData() {
   console.log("\n========================================");
   console.log("📊 Test Data Summary:");
   console.log(`   Artist: ${artist.fullName}`);
-  console.log(`   Wallet Before: ₹${artist.walletBalance}`);
-  console.log(`   Payout Amount: ₹${payout.amount}`);
-  console.log(`   Expected After Approval: ₹${artist.walletBalance - payout.amount}`);
+  console.log(`   Wallet Before: ₹${Number(artist.walletBalance)}`);
+  console.log(`   Payout Amount: ₹${Number(payout.amount)}`);
+  console.log(`   Expected After Approval: ₹${Number(artist.walletBalance) - Number(payout.amount)}`);
   console.log("========================================\n");
 
   await prisma.$disconnect();

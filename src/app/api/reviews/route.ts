@@ -3,6 +3,7 @@ import { getServerSession } from "next-auth";
 import { authOptions } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { rateLimit, getClientIp, rateLimitResponse } from "@/lib/rate-limit";
+import { reviewSchema } from "@/lib/validations/schemas";
 
 export async function POST(req: Request) {
   try {
@@ -11,22 +12,29 @@ export async function POST(req: Request) {
       return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
     }
 
-    // Rate Limiting
+    // Rate Limiting - specific to reviews
     const ip = getClientIp(req);
-    const limit = await rateLimit(ip);
+    const limit = await rateLimit(ip, "review");
     if (!limit.allowed) {
       return rateLimitResponse(limit.retryAfter);
     }
 
     const body = await req.json();
-    const { bookingId, artistId, rating, comment } = body;
 
-    if (!bookingId || !artistId || !rating) {
+    // Zod Validation
+    const validationResult = reviewSchema.safeParse(body);
+    if (!validationResult.success) {
       return NextResponse.json(
-        { error: "Missing required fields" },
+        {
+          error: "Validation Error",
+          code: "VALIDATION_ERROR",
+          details: validationResult.error.flatten(),
+        },
         { status: 400 },
       );
     }
+
+    const { bookingId, rating, comment } = validationResult.data;
 
     // Verify booking exists, belongs to user, and is completed
     const booking = await prisma.booking.findUnique({

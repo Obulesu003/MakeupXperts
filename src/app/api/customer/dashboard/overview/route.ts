@@ -96,10 +96,10 @@ export async function GET(request: NextRequest) {
     });
 
     const spendingTrend =
-      previousMonthSpending._sum.amount && previousMonthSpending._sum.amount > 0
-        ? ((lastMonthSpending._sum.amount || 0) -
-            previousMonthSpending._sum.amount) /
-          previousMonthSpending._sum.amount
+      previousMonthSpending._sum.amount && Number(previousMonthSpending._sum.amount) > 0
+        ? (Number(lastMonthSpending._sum.amount || 0) -
+            Number(previousMonthSpending._sum.amount)) /
+          Number(previousMonthSpending._sum.amount)
         : 0;
 
     // Overview cards data

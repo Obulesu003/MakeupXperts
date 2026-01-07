@@ -7,6 +7,7 @@ import {
   getNextTier,
   CustomerTier,
 } from "@/lib/loyalty";
+import { updateProfileSchema } from "@/lib/validations/schemas";
 
 // GET /api/customer/profile
 export async function GET(request: NextRequest) {
@@ -27,7 +28,7 @@ export async function GET(request: NextRequest) {
 
     // Calculate tier progress
     const tierProgress = calculateSimpleTierProgress(
-      user.totalSpent,
+      Number(user.totalSpent),
       user.customerTier as CustomerTier,
     );
     const nextTier = getNextTier(user.customerTier as CustomerTier);
@@ -60,8 +61,16 @@ export async function GET(request: NextRequest) {
   }
 }
 
+import { rateLimit, getClientIp, rateLimitResponse } from "@/lib/rate-limit";
+
 // PUT /api/customer/profile
 export async function PUT(request: NextRequest) {
+  // Rate Limiting
+  const ip = getClientIp(request);
+  const { allowed, retryAfter } = await rateLimit(ip, "user-update");
+  if (!allowed) {
+    return rateLimitResponse(retryAfter);
+  }
   try {
     const session = await getServerSession(authOptions);
 
@@ -70,9 +79,23 @@ export async function PUT(request: NextRequest) {
     }
 
     const body = await request.json();
-    const { name, phone, dateOfBirth } = body;
 
-    const updateData: any = {};
+    // Zod Validation
+    const validationResult = updateProfileSchema.safeParse(body);
+    if (!validationResult.success) {
+      return NextResponse.json(
+        {
+          error: "Validation Error",
+          code: "VALIDATION_ERROR",
+          details: validationResult.error.flatten(),
+        },
+        { status: 400 },
+      );
+    }
+
+    const { name, phone, dateOfBirth } = validationResult.data;
+
+    const updateData: Record<string, unknown> = {};
     if (name !== undefined) updateData.name = name;
     if (phone !== undefined) updateData.phone = phone;
     if (dateOfBirth !== undefined) {
@@ -85,7 +108,7 @@ export async function PUT(request: NextRequest) {
     });
 
     const tierProgress = calculateSimpleTierProgress(
-      user.totalSpent,
+      Number(user.totalSpent),
       user.customerTier as CustomerTier,
     );
     const nextTier = getNextTier(user.customerTier as CustomerTier);

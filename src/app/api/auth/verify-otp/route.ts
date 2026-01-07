@@ -1,7 +1,22 @@
 import { NextRequest, NextResponse } from "next/server";
 import { verifyOTP } from "@/lib/azureOtp";
 
+import { rateLimit, getClientIp, rateLimitResponse } from "@/lib/rate-limit";
+
 export async function POST(request: NextRequest) {
+  // Rate limiting - 5 verification attempts per minute
+  const ip = getClientIp(request);
+  const { allowed, retryAfter } = await rateLimit(ip, "otp"); // Sharing 'otp' limit or separate? Using 'otp' bucket from rate-limit.ts which is 3/min might be too tight for verify if shared. 
+  // Wait, verify is often retried. Let's look at rate-limit.ts again. 
+  // otp: { windowMs: 60 * 1000, maxRequests: 3 }
+  // login: { windowMs: 60 * 1000, maxRequests: 5 }
+  // I should probably use 'login' bucket or a new 'verify' bucket. 
+  // Let's use 'login' for verification attempts as it allows 5.
+  
+  const limit = await rateLimit(ip, "login"); 
+  if (!limit.allowed) {
+    return rateLimitResponse(limit.retryAfter);
+  }
   try {
     const { identifier, type, otp } = await request.json();
 

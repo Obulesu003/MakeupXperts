@@ -184,15 +184,15 @@ export async function POST(req: NextRequest) {
             // Calculate Discount
             if (activeFlashSale.discountType === "PERCENTAGE") {
               flashSaleDiscount =
-                finalAmount * (activeFlashSale.discountValue / 100);
+                finalAmount * (Number(activeFlashSale.discountValue) / 100);
               if (
                 activeFlashSale.maxDiscount &&
-                flashSaleDiscount > activeFlashSale.maxDiscount
+                flashSaleDiscount > Number(activeFlashSale.maxDiscount)
               ) {
-                flashSaleDiscount = activeFlashSale.maxDiscount;
+                flashSaleDiscount = Number(activeFlashSale.maxDiscount);
               }
             } else {
-              flashSaleDiscount = activeFlashSale.discountValue;
+              flashSaleDiscount = Number(activeFlashSale.discountValue);
             }
 
             finalAmount = finalAmount - flashSaleDiscount;
@@ -254,9 +254,9 @@ export async function POST(req: NextRequest) {
           if (tierEligible && serviceEligible) {
             if (activeCampaign.discountType === "PERCENTAGE") {
               campaignDiscount =
-                finalAmount * (activeCampaign.discountValue / 100);
+                finalAmount * (Number(activeCampaign.discountValue) / 100);
             } else {
-              campaignDiscount = activeCampaign.discountValue;
+              campaignDiscount = Number(activeCampaign.discountValue);
             }
 
             finalAmount = finalAmount - campaignDiscount;
@@ -379,7 +379,7 @@ export async function GET(request: NextRequest) {
     const status = searchParams.get("status");
 
     const page = parseInt(searchParams.get("page") || "1");
-    const limit = parseInt(searchParams.get("limit") || "10");
+    const limit = Math.min(parseInt(searchParams.get("limit") || "10"), 100); // Max 100
     const skip = (page - 1) * limit;
 
     const where: any = {};

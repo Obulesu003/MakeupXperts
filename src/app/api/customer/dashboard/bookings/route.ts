@@ -122,7 +122,7 @@ export async function GET(request: NextRequest) {
         serviceType: b.serviceType,
         eventDate: b.eventDate,
         eventAddress: b.eventAddress,
-        amount: b.amount,
+        amount: Number(b.amount),
         status: b.status,
         paymentStatus: b.paymentStatus,
         review: b.review,

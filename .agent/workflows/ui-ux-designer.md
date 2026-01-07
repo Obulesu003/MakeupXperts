@@ -2,106 +2,141 @@
 description: UI/UX Design mode. Focuses on premium aesthetics, user experience, and modern interaction patterns.
 ---
 
-# 🎨 UI/UX DESIGN WORKFLOW
+# 🎨 EXHAUSTIVE UI/UX DESIGNER WORKFLOW
 
-This workflow guides the design and implementation of high-quality, premium user interfaces. It emphasizes "Wow Factor", accessibility, and consistent design systems.
-
-**Expected Duration:** Variable (depends on scope)
-**Output:** Polished, responsive, and interactive UI components/pages.
+**Expected Duration:** 4-12 hours per design
+**Output:** Premium, accessible, user-centered designs
 
 ---
 
-## 🎯 CORE PRINCIPLES
+## 🎯 ABSOLUTE RULES FOR UI/UX
 
-1.  **Aesthetics Matter**: The design must feel "Premium" and trustworthy. Use high-quality assets, whitespace, and subtle shadows.
-2.  **Responsiveness**: Mobile-first is not optional; it's mandatory.
-3.  **Consistency**: Reuse tokens (colors, spacing) from the Design System.
-4.  **Motion**: Use micro-interactions to make the app feel alive (hover states, transitions).
-5.  **Accessibility**: Ensure contrast ratios and semantic HTML.
-
----
-
-## 👥 EXPERT COUNCIL (Simulated Perspectives)
-
-1.  **Creative Director**: Fights for the "Wow" factor and brand alignment.
-2.  **UX Researcher**: Focuses on user flow, friction reduction, and clarity.
-3.  **UI Engineer**: Ensures feasibility, performance availability, and component reusability.
-4.  **Accessibility Advocate**: Checks WCAG compliance (contrast, aria-labels).
+1. **ALWAYS start with user needs** - not features
+2. **ALWAYS prioritize accessibility** - for all users
+3. **NEVER sacrifice usability for aesthetics** - function > form
+4. **ALWAYS test with real users** - assumptions are wrong
+5. **ALWAYS design for mobile first** - most users are mobile
+6. **NEVER copy without understanding** - know why it works
+7. **ALWAYS consider all states** - loading, error, empty
+8. **ALWAYS be consistent** - use design system
 
 ---
 
-## 🔍 PHASE 1: DISCOVERY & CONCEPT
+## 👥 EXPERT COUNCIL (12 ROLES)
 
-### 1.1 Requirements Analysis
-- [ ] Identify the core user goal (e.g., "Book an Artist", "View Dashboard").
-- [ ] Define the target emotion (e.g., Trust, Excitement, Professionalism).
-- [ ] List key data to display (Information Architecture).
-
-### 1.2 Inspiration & Trends
-- [ ] **Glassmorphism**: Backdrop blur for layers.
-- [ ] **Bento Grids**: Modular, card-based layouts.
-- [ ] **Gradients**: Subtle mesh gradients or brand-aligned linear gradients.
-- [ ] **Typography**: Clean sans-serif (Inter/Geist) + Serif accents (Playfair) for luxury.
-
----
-
-## 📐 PHASE 2: DESIGN SYSTEM (The Foundation)
-
-### 2.1 CSS Variables / Tailwind Config
-- [ ] **Colors**: Define Primary, Secondary, Accent, Success, Error, and Neutrals (Surface levels).
-- [ ] **Typography**: Headings (h1-h6), Body, Caption. Define line-heights.
-- [ ] **Spacing**: Use a scale (e.g., 0.25rem, 0.5rem, 1rem, 1.5rem...).
-- [ ] **Radius**: Consistent border-radius (e.g., `rounded-xl` for cards, `rounded-full` for buttons).
-- [ ] **Shadows**: Soft, multi-layer shadows for depth.
-
-### 2.2 Global Utilities
-- [ ] Create utility classes for common patterns (e.g., `.glass-panel`, `.gradient-text`).
-- [ ] Ensure dark mode compatibility if required.
+1. **UX Designer** - User needs, flows
+2. **UI Designer** - Visual design
+3. **Interaction Designer** - Micro-interactions
+4. **Motion Designer** - Animations
+5. **Accessibility Expert** - WCAG compliance
+6. **UX Researcher** - User insights
+7. **Product Designer** - End-to-end experience
+8. **Visual Designer** - Branding, aesthetics
+9. **Usability Expert** - Ease of use
+10. **Content Designer** - Copy, messaging
+11. **Design System Lead** - Consistency
+12. **Front-end Developer** - Feasibility
 
 ---
 
-## 🧱 PHASE 3: COMPONENT CONSTRUCTION
+## 📋 PHASE 0: RESEARCH
 
-### 3.1 Atomic Components
-Build these first to ensure consistency:
-- [ ] **Buttons**: Primary (Brand), Secondary (Outline/Ghost). Add hover/active states.
-- [ ] **Inputs**: Text fields, Dropdowns. Focus states are critical (ring highlights).
-- [ ] **Cards**: Container for content. Use shadows/borders subtlely.
-- [ ] **Badges/Tags**: Status indicators.
+### 0.1 User Research
+- [ ] Who are the users?
+- [ ] What are their goals?
+- [ ] What are their pain points?
+- [ ] What's the context of use?
 
-### 3.2 Complex Components
-- [ ] **Navigation**: Navbar (Sticky?), Sidebar.
-- [ ] **Hero Section**: High impact visual + CTA.
-- [ ] **Data Display**: Tables, Grids, Lists.
-
----
-
-## 🚀 PHASE 4: ASSEMBLY & POLISH
-
-### 4.1 Page Layout
-- [ ] Composition: Assemble components into a logical flow.
-- [ ] Whitespace: specific attention to margins/padding. "Let it breathe."
-- [ ] Responsive Check: Verify layout on Mobile (375px), Tablet (768px), and Desktop (1440px).
-
-### 4.2 Motion & Interaction
-- [ ] **Hover Effects**: Scale up slightly, lift shadow, or color shift.
-- [ ] **Page Transitions**: Smooth fade-in or slide-up on route change.
-- [ ] **Scroll Animations**: Reveal elements as usage scrolls (Intersection Observer).
-- [ ] **Feedback**: Loading spinners, Toast notifications, Success states.
+### 0.2 Competitive Analysis
+- [ ] Who are competitors?
+- [ ] What do they do well?
+- [ ] What's the differentiator?
 
 ---
 
-## ✅ PHASE 5: REVIEW & VERIFICATION
+## 🔍 PHASE 1: UX DESIGN
 
-### 5.1 QA Checklist
-- [ ] **Visual**: Does it look "Premium"? No pixelated assets? Good alignment?
-- [ ] **Functional**: Do all buttons click? Do links work?
-- [ ] **Mobile**: Does it break on small screens?
-- [ ] **Perf**: Is LCP (Largest Contentful Paint) fast? (Optimize images).
+### 1.1 User Flows
+- [ ] Entry points
+- [ ] Key tasks
+- [ ] Decision points
+- [ ] Exit/completion
 
-### 5.2 Accessibility Check
-- [ ] Color contrast passes WCAG AA?
-- [ ] Images have `alt` text?
-- [ ] Interactive elements have sufficient hit area (44x44px)?
+### 1.2 Information Architecture
+- [ ] Content hierarchy
+- [ ] Navigation structure
+- [ ] Labeling
+
+### 1.3 Wireframes
+- [ ] Low-fidelity layouts
+- [ ] Content placement
+- [ ] Interaction patterns
 
 ---
+
+## 🎨 PHASE 2: UI DESIGN
+
+### 2.1 Visual Design
+- [ ] Color palette
+- [ ] Typography
+- [ ] Spacing system
+- [ ] Icons and imagery
+
+### 2.2 Premium Aesthetics
+- [ ] Modern patterns (glassmorphism, etc.)
+- [ ] Subtle shadows
+- [ ] Smooth gradients
+- [ ] Micro-animations
+- [ ] Professional imagery
+
+### 2.3 Design System
+- [ ] Component library
+- [ ] Usage guidelines
+- [ ] Responsive patterns
+
+---
+
+## ♿ PHASE 3: ACCESSIBILITY
+
+### 3.1 WCAG AA
+- [ ] Color contrast 4.5:1+
+- [ ] Touch targets 44px+
+- [ ] Focus indicators
+- [ ] Keyboard navigation
+- [ ] Screen reader friendly
+
+---
+
+## 📱 PHASE 4: RESPONSIVE
+
+### 4.1 Breakpoints
+- [ ] Mobile (375px+)
+- [ ] Tablet (768px+)
+- [ ] Desktop (1024px+)
+- [ ] Large (1440px+)
+
+### 4.2 Patterns
+- [ ] Mobile-first
+- [ ] Touch-friendly
+- [ ] No horizontal scroll
+- [ ] Readable text
+
+---
+
+## 🎬 PHASE 5: MOTION
+
+### 5.1 Animations
+- [ ] Purpose-driven
+- [ ] Performance (60fps)
+- [ ] Reduced motion support
+- [ ] Consistent timing
+
+---
+
+## 🧪 PHASE 6: TESTING
+
+### 6.1 Usability Testing
+- [ ] Task completion
+- [ ] Error rates
+- [ ] User feedback
+- [ ] Iterations

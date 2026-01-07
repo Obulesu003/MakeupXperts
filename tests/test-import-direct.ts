@@ -27,7 +27,7 @@ async function testImportLogic() {
 
   for (const txn of transactions) {
     // Find matches by amount (within ₹1 tolerance)
-    const found = pendingPayouts.filter(p => Math.abs(p.amount - txn.amount) < 1);
+    const found = pendingPayouts.filter(p => Math.abs(Number(p.amount) - txn.amount) < 1);
 
     if (found.length === 1) {
       matches.push({ transaction: txn, payout: found[0], confidence: 'HIGH' });

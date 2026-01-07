@@ -52,8 +52,8 @@ export async function GET(req: NextRequest) {
     });
 
     // A. Summary Metrics
-    const totalRevenue = bookings.reduce((sum, b) => sum + b.amount, 0);
-    const totalCommission = bookings.reduce((sum, b) => sum + b.commission, 0);
+    const totalRevenue = bookings.reduce((sum, b) => sum + Number(b.amount), 0);
+    const totalCommission = bookings.reduce((sum, b) => sum + Number(b.commission), 0);
     const totalBookings = bookings.length;
     const avgBookingValue =
       totalBookings > 0 ? totalRevenue / totalBookings : 0;
@@ -71,7 +71,7 @@ export async function GET(req: NextRequest) {
         trendMap.set(dateKey, { date: dateKey, revenue: 0, bookings: 0 });
       }
       const entry = trendMap.get(dateKey)!;
-      entry.revenue += b.amount;
+      entry.revenue += Number(b.amount);
       entry.bookings += 1;
     });
 
@@ -84,7 +84,7 @@ export async function GET(req: NextRequest) {
     const serviceMap = new Map<string, number>();
     bookings.forEach((b) => {
       const type = b.serviceType || "Unknown";
-      serviceMap.set(type, (serviceMap.get(type) || 0) + b.amount);
+      serviceMap.set(type, (serviceMap.get(type) || 0) + Number(b.amount));
     });
 
     const serviceMix = Array.from(serviceMap.entries())
@@ -117,7 +117,7 @@ export async function GET(req: NextRequest) {
           reviewCount: 0,
         };
       }
-      artistStats[b.artistId].revenue += b.amount;
+      artistStats[b.artistId].revenue += Number(b.amount);
       artistStats[b.artistId].count += 1;
 
       if (b.review) {
@@ -141,10 +141,10 @@ export async function GET(req: NextRequest) {
 
     // E. Advanced Insights
     const projectedRevenue = forecastBookings.reduce(
-      (sum, b) => sum + b.amount,
+      (sum, b) => sum + Number(b.amount),
       0,
     );
-    const lostRevenue = cancelledBookings.reduce((sum, b) => sum + b.amount, 0);
+    const lostRevenue = cancelledBookings.reduce((sum, b) => sum + Number(b.amount), 0);
 
     return NextResponse.json({
       summary: {

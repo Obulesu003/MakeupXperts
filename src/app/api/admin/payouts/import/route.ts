@@ -50,7 +50,7 @@ export async function POST(request: NextRequest) {
 
       // Find exact or close matches by amount
       const exactMatches = pendingPayouts.filter(
-        (p) => Math.abs(p.amount - txnAmount) < 1, // Within ₹1 tolerance
+        (p) => Math.abs(Number(p.amount) - txnAmount) < 1, // Within ₹1 tolerance
       );
 
       if (exactMatches.length === 1) {

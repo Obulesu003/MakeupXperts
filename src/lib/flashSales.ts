@@ -378,7 +378,7 @@ export async function getFlashSaleStats(flashSaleId: string) {
     }
 
     const totalRevenue = flashSale.flashSaleBookings.reduce(
-      (sum, booking) => sum + booking.discountApplied,
+      (sum, booking) => sum + Number(booking.discountApplied),
       0,
     );
 

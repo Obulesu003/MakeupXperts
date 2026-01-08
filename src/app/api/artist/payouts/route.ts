@@ -153,9 +153,9 @@ export async function POST(req: NextRequest) {
     // }
 
     // Check balance atomically
-    if (amount > artist.walletBalance) {
+    if (amount > Number(artist.walletBalance)) {
       return NextResponse.json(
-        { error: `Insufficient balance. Available: ₹${artist.walletBalance.toFixed(2)}` },
+        { error: `Insufficient balance. Available: ₹${Number(artist.walletBalance).toFixed(2)}` },
         { status: 400 },
       );
     }
@@ -182,7 +182,7 @@ export async function POST(req: NextRequest) {
         where: { id: artist.id },
       });
 
-      if (!currentArtist || currentArtist.walletBalance < amount) {
+      if (!currentArtist || Number(currentArtist.walletBalance) < amount) {
         throw new Error("Insufficient balance");
       }
 
@@ -211,8 +211,8 @@ export async function POST(req: NextRequest) {
       targetType: "payout",
       details: { 
         amount, 
-        previousBalance: artist.walletBalance,
-        newBalance: artist.walletBalance - amount,
+        previousBalance: Number(artist.walletBalance),
+        newBalance: Number(artist.walletBalance) - amount,
       },
       ip: getClientIp(req),
     });
@@ -226,7 +226,7 @@ export async function POST(req: NextRequest) {
         status: payout.status,
         requestedAt: payout.requestedAt,
       },
-      newBalance: artist.walletBalance - amount,
+      newBalance: Number(artist.walletBalance) - amount,
     });
   } catch (error) {
     if (error instanceof Error && error.message === "Insufficient balance") {

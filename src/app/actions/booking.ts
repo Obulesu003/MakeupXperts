@@ -182,7 +182,7 @@ export async function updateBookingStatus(bookingId: string, status: string) {
           `Booking ${status.charAt(0) + status.slice(1).toLowerCase()}`,
           statusMessages[status],
           "/customer/bookings",
-          true, // Send email
+          { email: true }, // Send email notification
         );
       }
 

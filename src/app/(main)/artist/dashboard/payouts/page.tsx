@@ -69,7 +69,7 @@ export default function ArtistPayoutsPage() {
       return;
     }
     if (amount > walletBalance) {
-      setToastMsg(`Amount exceeds wallet balance (₹${walletBalance.toFixed(2)})`);
+      setToastMsg(`Amount exceeds wallet balance (₹${Number(walletBalance).toFixed(2)})`);
       setShowToast(true);
       return;
     }

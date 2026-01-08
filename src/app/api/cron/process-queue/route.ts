@@ -5,6 +5,8 @@ import { logger } from "@/lib/logger";
 import { GET as runWeeklyPayouts } from "../weekly-payouts/route";
 import { redis } from "@/lib/redis";
 
+import { getClientIp } from "@/lib/rate-limit";
+
 /**
  * CRON: Process background SMS Queue
  * Call this every minute
@@ -23,7 +25,7 @@ export async function GET(request: NextRequest) {
 
   // Strict check
   if (authHeader !== `Bearer ${cronSecret}` && !isDev) {
-    logger.warn("[CRON] Unauthorized access attempt", { ip: request.ip }); 
+    logger.warn("[CRON] Unauthorized access attempt", { ip: getClientIp(request) }); 
     return new NextResponse("Unauthorized", { status: 401 });
   }
 

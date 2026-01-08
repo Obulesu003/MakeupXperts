@@ -45,9 +45,9 @@ export async function POST(request: NextRequest) {
     }
 
     // Check wallet balance
-    if (artist.walletBalance < amount) {
+    if (Number(artist.walletBalance) < amount) {
       return NextResponse.json(
-        { error: `Insufficient balance. Available: ₹${artist.walletBalance.toFixed(2)}` },
+        { error: `Insufficient balance. Available: ₹${Number(artist.walletBalance).toFixed(2)}` },
         { status: 400 }
       );
     }
@@ -83,7 +83,7 @@ export async function POST(request: NextRequest) {
     const payout = await prisma.$transaction(async (tx) => {
        // double check balance inside tx
        const currentArtist = await tx.artist.findUnique({ where: { id: artist.id } });
-       if (!currentArtist || currentArtist.walletBalance < amount) {
+       if (!currentArtist || Number(currentArtist.walletBalance) < amount) {
           throw new Error("Insufficient balance");
        }
 

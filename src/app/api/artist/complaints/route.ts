@@ -73,10 +73,10 @@ export async function POST(request: NextRequest) {
 
     // Audit Log
     auditArtistAction({
-      action: "complaint_filed",
+      action: "complaint_submitted",
       artistId: auth.artistId,
       targetId: result.alertId || customerId,
-      targetType: "reputation_alert",
+      targetType: "complaint",
       details: { type: complaintType, severity },
       ip: getClientIp(request),
     });

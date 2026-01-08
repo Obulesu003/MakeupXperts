@@ -56,22 +56,39 @@ export async function GET(req: NextRequest) {
     // 2. Batch Fetch Analytics Data
     const campaignIds = campaigns.map((c) => c.id);
     
+    // First, get campaign usages
     const usages = await prisma.campaignUsage.findMany({
       where: {
         campaignId: { in: campaignIds },
-        booking: { paymentStatus: "PAID" }
       },
       select: {
         campaignId: true,
-        booking: { select: { amount: true } }
+        bookingId: true,
       }
     });
+
+    // Then, get the paid bookings for these usages
+    const bookingIds = usages.map(u => u.bookingId).filter(Boolean);
+    const paidBookings = await prisma.booking.findMany({
+      where: {
+        id: { in: bookingIds },
+        paymentStatus: "PAID"
+      },
+      select: {
+        id: true,
+        amount: true
+      }
+    });
+    
+    // Create a map for quick lookup
+    const paidBookingMap = new Map(paidBookings.map(b => [b.id, b]));
 
     // 3. Aggregate in Memory
     const revenueMap: Record<string, number> = {};
     usages.forEach(u => {
-      if (u.booking && u.booking.amount) {
-        revenueMap[u.campaignId] = (revenueMap[u.campaignId] || 0) + Number(u.booking.amount);
+      const booking = paidBookingMap.get(u.bookingId);
+      if (booking && booking.amount) {
+        revenueMap[u.campaignId] = (revenueMap[u.campaignId] || 0) + Number(booking.amount);
       }
     });
 
@@ -201,9 +218,9 @@ export async function POST(req: NextRequest) {
     const campaign = await prisma.seasonalCampaign.create({
       data: {
         name: data.name,
-        description: data.description,
+        description: data.description || "",
         campaignType: data.campaignType as any,
-        occasion: data.occasion,
+        occasion: data.occasion || "CUSTOM",
         discountType: data.discountType,
         discountValue: data.discountValue,
         minBookingValue: data.minBookingValue,

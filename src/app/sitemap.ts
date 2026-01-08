@@ -21,17 +21,23 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   }));
 
   // Dynamic Artist Routes
-  const artists = await prisma.artist.findMany({
-    where: { status: "APPROVED" },
-    select: { id: true, updatedAt: true },
-  });
+  let artistRoutes: any[] = [];
+  try {
+    const artists = await prisma.artist.findMany({
+      where: { status: "APPROVED" },
+      select: { id: true, updatedAt: true },
+    });
 
-  const artistRoutes = artists.map((artist) => ({
-    url: `${baseUrl}/artists/${artist.id}`,
-    lastModified: artist.updatedAt,
-    changeFrequency: "weekly" as const,
-    priority: 0.7,
-  }));
+    artistRoutes = artists.map((artist) => ({
+      url: `${baseUrl}/artists/${artist.id}`,
+      lastModified: artist.updatedAt,
+      changeFrequency: "weekly" as const,
+      priority: 0.7,
+    }));
+  } catch (error) {
+    console.warn("Failed to fetch artists for sitemap:", error);
+    // Continue with static routes only
+  }
 
   return [...routes, ...artistRoutes];
 }

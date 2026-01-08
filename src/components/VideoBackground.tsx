@@ -21,6 +21,7 @@ export default function VideoBackground({
   useEffect(() => {
     // Only use video on desktop and with good connection
     const isDesktop = window.innerWidth > 1024;
+    const connection = (navigator as any).connection;
     const isGoodConnection = !connection || connection.effectiveType === "4g";
 
     setTimeout(() => {

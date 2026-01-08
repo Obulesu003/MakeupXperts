@@ -116,6 +116,7 @@ export type AdminAction =
   | "campaign_created"
   | "campaign_updated"
   | "campaign_deleted"
+  | "campaign_emails_sent"
   | "flash_sale_created"
   | "flash_sale_updated"
   | "flash_sale_deleted"

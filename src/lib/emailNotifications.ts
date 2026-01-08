@@ -29,7 +29,7 @@ async function sendWithBreaker(
   logLabel: string
 ) {
   // Check if credentials exist
-  if (!transporter.options.auth?.user || !transporter.options.auth?.pass) {
+  if (!(transporter as any).options.auth?.user || !(transporter as any).options.auth?.pass) {
     logger.warn(`[EMAIL] SMTP credentials missing. Would send ${logLabel}`, { to });
     return { success: false, error: "Email service not configured (Missing Credentials)" };
   }
@@ -800,7 +800,7 @@ export async function sendBulkCampaignEmails(
 
 export async function sendWelcomeEmail(email: string, name: string) {
   // Use shared transporter check
-  if (!transporter.options.auth?.user) {
+  if (!(transporter as any).options.auth?.user) {
     console.log(
       "[EMAIL] SMTP not configured. Would send welcome email to:",
       email,
@@ -909,7 +909,7 @@ export async function sendEmergencyPayoutEmail(
   rejectLink: string,
   // ... other details
 ) {
-  if (!transporter.options.auth?.user) {
+  if (!(transporter as any).options.auth?.user) {
     console.log(
       "[EMAIL] SMTP not configured. Would send emergency payout email to admins:",
       adminEmails,

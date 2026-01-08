@@ -363,7 +363,7 @@ export async function POST(req: NextRequest) {
       "New Booking Request",
       `You have a new ${serviceType} booking request for ${new Date(eventDate).toLocaleDateString()}.`,
       "/dashboard/bookings",
-      true, // Send email to artist
+      { email: true }, // Send email to artist
     );
 
     // Save Idempotency

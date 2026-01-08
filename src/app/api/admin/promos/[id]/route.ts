@@ -22,14 +22,9 @@ export async function GET(
           select: {
             id: true,
             createdAt: true,
-
-            // Actually, Booking usually has price/totalAmount. Checking schema...
-            // Booking has `artistEarning`, but strict total pricing might vary.
-            // Using flexible select for now.
-            userId: true,
-            user: { select: { name: true, email: true } },
-
-            discountApplied: true,
+            amount: true,
+            customerId: true,
+            customer: { select: { name: true, email: true } },
           },
           orderBy: { createdAt: "desc" },
           take: 50,

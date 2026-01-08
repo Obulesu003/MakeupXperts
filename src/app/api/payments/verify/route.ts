@@ -127,7 +127,7 @@ export async function POST(request: NextRequest) {
       "Payment Successful",
       `Your payment for the booking with ${booking.artist.fullName} has been confirmed. See you soon!`,
       "/customer/bookings",
-      true
+      { email: true }
     );
 
     // Notify Artist
@@ -137,7 +137,7 @@ export async function POST(request: NextRequest) {
       "Payment Received",
       `Payment confirmed for your booking with ${booking.customer.name || "a customer"}. Get ready!`,
       "/dashboard/bookings",
-      true
+      { email: true }
     );
 
     // Send Invoice Email

@@ -19,12 +19,12 @@ export const idSchema = z.string().cuid().or(z.string().uuid());
 
 export const updateArtistSchema = z.object({
   id: idSchema,
-  status: z.enum(["PENDING", "APPROVED", "SUSPENDED"]).optional(),
+  status: z.enum(["PENDING", "APPROVED", "SUSPENDED", "REJECTED"]).optional(),
   featured: z.boolean().optional(),
 });
 
 export const artistFilterSchema = z.object({
-  status: z.enum(["PENDING", "APPROVED", "SUSPENDED"]).optional(),
+  status: z.enum(["PENDING", "APPROVED", "SUSPENDED", "REJECTED"]).optional(),
   featured: z.enum(["true", "false"]).optional(),
   search: z.string().max(100).optional(),
 });

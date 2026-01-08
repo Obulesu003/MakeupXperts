@@ -917,9 +917,9 @@ export async function sendEmergencyPayoutEmail(
     return { success: false, error: "Email service not configured" };
   }
 
-  const subject = \`🚨 URGENT: Emergency Payout Request - ₹\${amount.toLocaleString("en-IN")} - \${artistName}\`;
+  const subject = `🚨 URGENT: Emergency Payout Request - ₹${amount.toLocaleString("en-IN")} - ${artistName}`;
   
-  const html = \`
+  const html = `
     <!DOCTYPE html>
     <html>
       <head>
@@ -951,43 +951,43 @@ export async function sendEmergencyPayoutEmail(
             <p>An artist has requested an <strong>emergency withdrawal</strong>. Please review and process manually.</p>
             
             <div class="amount-box">
-              <div class="amount">₹\${amount.toLocaleString("en-IN")}</div>
+              <div class="amount">₹${amount.toLocaleString("en-IN")}</div>
               <p style="margin: 5px 0 0;">Requested Amount</p>
             </div>
             
             <h3>👤 Artist Details</h3>
-            <p><strong>Name:</strong> \${artistName}</p>
-            <p><strong>Phone:</strong> \${artistPhone}</p>
+            <p><strong>Name:</strong> ${artistName}</p>
+            <p><strong>Phone:</strong> ${artistPhone}</p>
             
             <div class="reason-box">
               <strong>Reason for Emergency:</strong><br>
-              \${reason}
+              ${reason}
             </div>
             
             <h3>🏦 Bank Details (for manual transfer)</h3>
             <div class="bank-details">
               <div class="bank-row">
                 <span class="bank-label">Account Name:</span>
-                <span class="bank-value">\${bankDetails.accountHolderName}</span>
+                <span class="bank-value">${bankDetails.accountHolderName}</span>
               </div>
               <div class="bank-row">
                 <span class="bank-label">Account No:</span>
-                <span class="bank-value">\${bankDetails.accountNumber}</span>
+                <span class="bank-value">${bankDetails.accountNumber}</span>
               </div>
               <div class="bank-row">
                 <span class="bank-label">Bank Name:</span>
-                <span class="bank-value">\${bankDetails.bankName}</span>
+                <span class="bank-value">${bankDetails.bankName}</span>
               </div>
               <div class="bank-row">
                 <span class="bank-label">IFSC Code:</span>
-                <span class="bank-value">\${bankDetails.ifscCode}</span>
+                <span class="bank-value">${bankDetails.ifscCode}</span>
               </div>
-              \${bankDetails.upiId ? \`
+              ${bankDetails.upiId ? `
               <div class="bank-row">
                 <span class="bank-label">UPI ID:</span>
-                <span class="bank-value">\${bankDetails.upiId}</span>
+                <span class="bank-value">${bankDetails.upiId}</span>
               </div>
-              \` : ''}
+              ` : ''}
             </div>
             
             <p style="text-align: center; margin-top: 30px;">
@@ -995,8 +995,8 @@ export async function sendEmergencyPayoutEmail(
             </p>
             
             <div class="buttons">
-              <a href="\${approveLink}" class="btn btn-approve">✓ Approve (Done)</a>
-              <a href="\${rejectLink}" class="btn btn-reject">✗ Reject</a>
+              <a href="${approveLink}" class="btn btn-approve">✓ Approve (Done)</a>
+              <a href="${rejectLink}" class="btn btn-reject">✗ Reject</a>
             </div>
             
             <p style="text-align: center; color: #666; font-size: 12px; margin-top: 20px;">
@@ -1004,18 +1004,18 @@ export async function sendEmergencyPayoutEmail(
             </p>
           </div>
           <div class="footer">
-            <p>\${COMPANY_NAME} Admin System</p>
+            <p>${COMPANY_NAME} Admin System</p>
           </div>
         </div>
       </body>
     </html>
-  \`;
+  `;
 
   try {
     const results = await Promise.allSettled(
       adminEmails.map((email) =>
         transporter.sendMail({
-          from: \`"\${COMPANY_NAME}" <\${FROM_EMAIL}>\`,
+          from: `"${COMPANY_NAME}" <${FROM_EMAIL}>`,
           to: email,
           subject,
           html,

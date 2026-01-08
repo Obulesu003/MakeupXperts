@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import React, { useState } from "react";
 import Image from "next/image";
 
 interface PortfolioItem {
@@ -61,7 +61,6 @@ export default function PortfolioGallery({ portfolio }: PortfolioGalleryProps) {
 
   return (
     <div>
-      {/* Filters */}
       <div
         style={{
           display: "flex",

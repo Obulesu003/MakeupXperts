@@ -102,10 +102,11 @@ export default function PortfolioGallery({ portfolio }: PortfolioGalleryProps) {
         className="masonry-grid"
       >
         {filteredItems.map((item) => (
-          <button
+          <div
             key={item.id}
             onClick={() => openLightbox(item)}
-            type="button"
+            role="button"
+            tabIndex={0}
             aria-label={`View ${item.title || "portfolio item"}`}
             style={{
               breakInside: "avoid",
@@ -121,6 +122,11 @@ export default function PortfolioGallery({ portfolio }: PortfolioGalleryProps) {
               textAlign: "left"
             }}
             className="portfolio-item"
+            onKeyDown={(e) => {
+              if (e.key === 'Enter' || e.key === ' ') {
+                openLightbox(item);
+              }
+            }}
           >
             {item.type === "VIDEO" ? (
               <video

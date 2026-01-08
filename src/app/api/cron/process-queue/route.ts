@@ -2,6 +2,8 @@ import { NextRequest, NextResponse } from "next/server";
 import { processQueue } from "@/lib/queue";
 import { sendSMS } from "@/lib/smsNotifications";
 import { logger } from "@/lib/logger";
+import { GET as runWeeklyPayouts } from "../weekly-payouts/route";
+import { redis } from "@/lib/redis";
 
 /**
  * CRON: Process background SMS Queue
@@ -24,6 +26,23 @@ export async function GET(request: NextRequest) {
     logger.warn("[CRON] Unauthorized access attempt", { ip: request.ip }); 
     return new NextResponse("Unauthorized", { status: 401 });
   }
+
+  // --- Sub-Job: Weekly Payouts (Monday 9 AM) ---
+  const now = new Date();
+  // check if Monday (1) and Hour is 9 AM
+  if (now.getDay() === 1 && now.getHours() === 9) {
+    // Idempotency: Run only once per day
+    const payoutKey = `payout:run:${now.toISOString().split('T')[0]}`;
+    const alreadyRun = await redis.get(payoutKey);
+    
+    if (!alreadyRun) {
+      logger.info("[CRON] Triggering Weekly Payouts...");
+      await redis.set(payoutKey, "true", "EX", 86400); // Expires in 24h
+      // Fire and forget (don't block queue processing)
+      runWeeklyPayouts(request).catch(e => logger.error("[CRON] Payout failed", e));
+    }
+  }
+  // ---------------------------------------------
 
   try {
     const batchSize = 50; // Process 50 SMS per run

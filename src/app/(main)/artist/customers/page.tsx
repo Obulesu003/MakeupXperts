@@ -51,7 +51,7 @@ const STATUS_COLORS: Record<string, string> = {
 };
 
 export default function ArtistCustomersPage() {
-  const { data: session, status } = useSession();
+  const { status } = useSession();
   const router = useRouter();
   const [bookings, setBookings] = useState<Booking[]>([]);
   const [loading, setLoading] = useState(true);

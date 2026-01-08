@@ -19,7 +19,7 @@ export default function ForgotPasswordPage() {
     try {
       await new Promise((resolve) => setTimeout(resolve, 1500));
       setIsSubmitted(true);
-    } catch (err) {
+    } catch (_err) {
       setError("Failed to send reset email. Please try again.");
     } finally {
       setIsLoading(false);

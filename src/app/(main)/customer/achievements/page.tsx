@@ -36,7 +36,7 @@ interface AchievementsData {
 }
 
 export default function AchievementsPage() {
-  const { data: session, status } = useSession();
+  const { status } = useSession();
   const router = useRouter();
   const [activeTab, setActiveTab] = useState<"unlocked" | "locked">("unlocked");
   const [data, setData] = useState<AchievementsData | null>(null);

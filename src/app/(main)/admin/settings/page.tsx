@@ -7,7 +7,7 @@ import styles from "./page.module.css";
 import Toast from "@/components/Toast";
 
 export default function AdminSettings() {
-  const { data: session, status } = useSession();
+  const { status } = useSession();
   const router = useRouter();
   const [settings, setSettings] = useState({
     commissionRate: 20,

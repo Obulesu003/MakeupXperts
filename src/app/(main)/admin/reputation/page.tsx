@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState, useEffect, useCallback } from "react";
 import { useSession } from "next-auth/react";
 import { useRouter } from "next/navigation";
 import styles from "./page.module.css";
@@ -53,7 +53,7 @@ const STATUS_COLORS: Record<string, string> = {
 };
 
 export default function AdminReputationDashboard() {
-  const { data: session, status } = useSession();
+  const { status } = useSession();
   const router = useRouter();
   const [alerts, setAlerts] = useState<ReputationAlert[]>([]);
   const [stats, setStats] = useState<DashboardStats | null>(null);
@@ -72,11 +72,7 @@ export default function AdminReputationDashboard() {
     }
   }, [status, router]);
 
-  useEffect(() => {
-    fetchDashboardData();
-  }, [filter]);
-
-  const fetchDashboardData = async () => {
+  const fetchDashboardData = useCallback(async () => {
     setLoading(true);
     try {
       const res = await fetch(`/api/admin/reputation?filter=${filter}`);
@@ -90,7 +86,11 @@ export default function AdminReputationDashboard() {
     } finally {
       setLoading(false);
     }
-  };
+  }, [filter]);
+
+  useEffect(() => {
+    fetchDashboardData();
+  }, [fetchDashboardData]);
 
   const resolveAlert = async (alertId: string, action: string) => {
     setProcessing(alertId);

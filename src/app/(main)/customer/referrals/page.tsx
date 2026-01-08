@@ -16,7 +16,7 @@ interface ReferralData {
 }
 
 export default function ReferralsPage() {
-  const { data: session, status } = useSession();
+  const { status } = useSession();
   const router = useRouter();
   const [data, setData] = useState<ReferralData | null>(null);
   const [loading, setLoading] = useState(true);

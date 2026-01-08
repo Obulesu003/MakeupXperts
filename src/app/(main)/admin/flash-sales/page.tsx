@@ -29,7 +29,7 @@ interface FlashSale {
 const TIERS = ["BRONZE", "SILVER", "GOLD", "PLATINUM", "VIP"];
 
 export default function AdminFlashSalesPage() {
-  const { data: session, status } = useSession();
+  const { status } = useSession();
   const router = useRouter();
   const [flashSales, setFlashSales] = useState<FlashSale[]>([]);
   const [loading, setLoading] = useState(true);

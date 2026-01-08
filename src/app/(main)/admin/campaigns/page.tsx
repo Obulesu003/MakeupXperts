@@ -55,7 +55,7 @@ const OCCASION_ICONS: Record<string, string> = {
 };
 
 export default function AdminCampaignsPage() {
-  const { data: session, status } = useSession();
+  const { status } = useSession();
   const router = useRouter();
   const [campaigns, setCampaigns] = useState<Campaign[]>([]);
   const [loading, setLoading] = useState(true);

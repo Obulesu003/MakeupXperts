@@ -1,7 +1,6 @@
 "use client";
 
-import { useState, useEffect } from "react";
-import { format } from "date-fns";
+import { useState, useEffect, useCallback } from "react";
 import {
   BarChart,
   Bar,
@@ -10,8 +9,6 @@ import {
   CartesianGrid,
   Tooltip,
   ResponsiveContainer,
-  LineChart,
-  Line,
 } from "recharts";
 import {
   Megaphone,
@@ -73,14 +70,11 @@ export default function MarketingPage() {
 
   // Forms
   const [showCreateForm, setShowCreateForm] = useState(false);
-  const [formData, setFormData] = useState<any>({});
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  const [formData, setFormData] = useState<Record<string, any>>({});
   const [formSubmitting, setFormSubmitting] = useState(false);
 
-  useEffect(() => {
-    fetchData();
-  }, [activeTab]);
-
-  const fetchData = async () => {
+  const fetchData = useCallback(async () => {
     setLoading(true);
     try {
       if (activeTab === "campaigns") {
@@ -107,7 +101,13 @@ export default function MarketingPage() {
     } finally {
       setLoading(false);
     }
-  };
+  }, [activeTab]);
+
+  useEffect(() => {
+    fetchData();
+  }, [fetchData]);
+
+
 
   const handleCreate = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -140,7 +140,8 @@ export default function MarketingPage() {
     
     try {
       let url = "";
-      let body: any = { action };
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      const body: Record<string, any> = { action };
 
       if (activeTab === "campaigns") {
         url = "/api/admin/marketing/campaigns";
@@ -255,7 +256,7 @@ export default function MarketingPage() {
       {/* Charts Section */}
       <div className="bg-white p-6 rounded-2xl shadow-sm border border-gray-100 h-80">
         <h3 className="text-lg font-semibold mb-4">Revenue Performance</h3>
-        <ResponsiveContainer width="100%" height="100%">
+        <ResponsiveContainer width="100%" height="100%" minWidth={100} minHeight={100}>
           <BarChart data={chartData}>
             <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#E5E7EB" />
             <XAxis dataKey="name" stroke="#9CA3AF" tick={{ fontSize: 12 }} />

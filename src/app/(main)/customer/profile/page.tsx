@@ -25,7 +25,7 @@ interface ProfileData {
 }
 
 export default function CustomerProfilePage() {
-  const { data: session, status } = useSession();
+  const { status } = useSession();
   const router = useRouter();
   const [profile, setProfile] = useState<ProfileData | null>(null);
   const [bookings, setBookings] = useState<any[]>([]);

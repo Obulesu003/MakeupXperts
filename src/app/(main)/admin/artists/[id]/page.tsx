@@ -1,8 +1,7 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState, useEffect, useCallback } from "react";
 import { useParams, useRouter } from "next/navigation";
-import Link from "next/link";
 import styles from "../page.module.css"; // Reuse the list page CSS for consistency
 import { Icons } from "@/components/Icons";
 import Toast from "@/components/Toast";
@@ -17,7 +16,8 @@ export default function ArtistDetailPage() {
   const router = useRouter();
   const id = params.id as string;
 
-  const [data, setData] = useState<any>(null);
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  const [data, setData] = useState<Record<string, any> | null>(null);
   const [loading, setLoading] = useState(true);
   const [activeTab, setActiveTab] = useState("overview"); // overview, bookings, financial, reviews, insights
   const [showPayoutModal, setShowPayoutModal] = useState(false);
@@ -28,7 +28,7 @@ export default function ArtistDetailPage() {
   });
   const [processedMsg, setProcessedMsg] = useState("");
 
-  const fetchAnalytics = async () => {
+  const fetchAnalytics = useCallback(async () => {
     try {
       setLoading(true);
       const res = await fetch(`/api/admin/artists/${id}/analytics`);
@@ -37,17 +37,16 @@ export default function ArtistDetailPage() {
       } else {
         throw new Error("Failed to load data");
       }
-    } catch (e) {
-      console.error(e);
+    } catch (_e) {
       setProcessedMsg("Failed to load artist data");
     } finally {
       setLoading(false);
     }
-  };
+  }, [id]);
 
   useEffect(() => {
     fetchAnalytics();
-  }, [id, fetchAnalytics]);
+  }, [fetchAnalytics]);
 
   const handlePayout = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -65,7 +64,7 @@ export default function ArtistDetailPage() {
       } else {
         throw new Error("Failed");
       }
-    } catch (e) {
+    } catch (_e) {
       setProcessedMsg("Failed to record payout");
     }
   };
@@ -689,7 +688,14 @@ export default function ArtistDetailPage() {
   );
 }
 
-const MetricCard = ({ label, value, icon, color }: any) => (
+interface MetricCardProps {
+  label: string;
+  value: string | number;
+  icon: React.ReactNode;
+  color: string;
+}
+
+const MetricCard = ({ label, value, icon, color }: MetricCardProps) => (
   <div
     style={{
       padding: "20px",

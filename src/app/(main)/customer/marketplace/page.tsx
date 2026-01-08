@@ -49,7 +49,7 @@ interface RedemptionsData {
 }
 
 export default function MarketplacePage() {
-  const { data: session, status } = useSession();
+  const { status } = useSession();
   const router = useRouter();
   const [items, setItems] = useState<MarketplaceItem[]>([]);
   const [redemptions, setRedemptions] = useState<RedemptionsData | null>(null);

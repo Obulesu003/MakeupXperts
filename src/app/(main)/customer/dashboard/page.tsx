@@ -27,7 +27,7 @@ interface DashboardData {
 }
 
 export default function CustomerDashboard() {
-  const { data: session, status } = useSession();
+  const { status } = useSession();
   const router = useRouter();
   const [dashboardData, setDashboardData] = useState<DashboardData | null>(
     null,

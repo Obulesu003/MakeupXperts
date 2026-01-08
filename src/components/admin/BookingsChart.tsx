@@ -28,7 +28,7 @@ export default function BookingsChart({ data }: BookingsChartProps) {
 
   return (
     <div style={{ width: "100%", height: 300 }}>
-      <ResponsiveContainer>
+      <ResponsiveContainer width="100%" height="100%" minWidth={100} minHeight={100}>
         <BarChart
           data={chartData}
           margin={{

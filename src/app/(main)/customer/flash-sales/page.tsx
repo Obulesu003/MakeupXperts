@@ -25,7 +25,7 @@ interface FlashSale {
 }
 
 export default function FlashSalesPage() {
-  const { data: session, status } = useSession();
+  const { status } = useSession();
   const router = useRouter();
   const [activeSales, setActiveSales] = useState<FlashSale[]>([]);
   const [upcomingSales, setUpcomingSales] = useState<FlashSale[]>([]);

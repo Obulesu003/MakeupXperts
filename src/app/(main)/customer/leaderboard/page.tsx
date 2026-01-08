@@ -55,7 +55,7 @@ const TIER_ICONS: Record<string, string> = {
 };
 
 export default function LeaderboardPage() {
-  const { data: session, status } = useSession();
+  const { status } = useSession();
   const router = useRouter();
   const [category, setCategory] = useState("SPENDING");
   const [period, setPeriod] = useState("MONTHLY");

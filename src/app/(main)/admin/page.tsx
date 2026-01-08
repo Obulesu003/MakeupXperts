@@ -14,18 +14,25 @@ import ApplicationDetailModal from "@/components/admin/ApplicationDetailModal";
 
 // ... (keep mock data if needed for fallback, but main logic uses API)
 
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+interface AnalyticsData { [key: string]: any }
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+interface ArtistData { [key: string]: any }
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+interface BookingData { [key: string]: any }
+
 export default function AdminPage() {
   const [activeTab, setActiveTab] = useState<
     "overview" | "artists" | "bookings"
   >("overview");
-  const [analytics, setAnalytics] = useState<any>(null);
-  const [pendingArtists, setPendingArtists] = useState<any[]>([]);
-  const [allBookings, setAllBookings] = useState<any[]>([]);
+  const [analytics, setAnalytics] = useState<AnalyticsData | null>(null);
+  const [pendingArtists, setPendingArtists] = useState<ArtistData[]>([]);
+  const [allBookings, setAllBookings] = useState<BookingData[]>([]);
   const [loading, setLoading] = useState(true);
   const [showToast, setShowToast] = useState(false);
   const [toastMessage, setToastMessage] = useState("");
   const [toastType, setToastType] = useState<"success" | "error">("success");
-  const [selectedArtist, setSelectedArtist] = useState<any>(null);
+  const [selectedArtist, setSelectedArtist] = useState<ArtistData | null>(null);
 
   // Mock Data for Development
   const mockPendingArtists = [
@@ -115,6 +122,7 @@ export default function AdminPage() {
     } finally {
       setLoading(false);
     }
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   useEffect(() => {
@@ -138,7 +146,7 @@ export default function AdminPage() {
       } else {
         throw new Error("Failed");
       }
-    } catch (error) {
+    } catch (_error) {
       setToastMessage("Failed to approve artist");
       setToastType("error");
       setShowToast(true);
@@ -157,7 +165,7 @@ export default function AdminPage() {
         setToastType("success");
         setShowToast(true);
       }
-    } catch (error) {
+    } catch (_error) {
       setToastMessage("Failed to reject");
       setToastType("error");
       setShowToast(true);

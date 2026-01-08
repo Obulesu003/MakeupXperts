@@ -24,6 +24,17 @@ const ENDPOINT_LIMITS: Record<
   refund: { windowMs: 60 * 60 * 1000, maxRequests: 3 }, // 3 refunds per hour
   payout: { windowMs: 60 * 60 * 1000, maxRequests: 3 }, // 3 payouts per hour
   "user-update": { windowMs: 60 * 1000, maxRequests: 10 }, // 10 updates per minute
+  // Admin endpoints
+  "admin-read": { windowMs: 60 * 1000, maxRequests: 100 }, // 100 reads per minute
+  "admin-write": { windowMs: 60 * 1000, maxRequests: 30 }, // 30 writes per minute
+  "admin-delete": { windowMs: 60 * 1000, maxRequests: 10 }, // 10 deletes per minute
+  "admin-bulk": { windowMs: 60 * 1000, maxRequests: 5 }, // 5 bulk operations per minute
+  // Artist endpoints
+  "artist-read": { windowMs: 60 * 1000, maxRequests: 60 }, // 60 reads per minute
+  "artist-write": { windowMs: 60 * 1000, maxRequests: 20 }, // 20 writes per minute
+  "artist-delete": { windowMs: 60 * 1000, maxRequests: 5 }, // 5 deletes per minute
+  "artist-payout": { windowMs: 60 * 60 * 1000, maxRequests: 3 }, // 3 payouts per hour
+  "artist-sensitive": { windowMs: 60 * 1000, maxRequests: 10 }, // 10 sensitive ops per minute
 };
 
 // Helper to get client IP from request

@@ -1,14 +1,56 @@
 // Email Notification System
 
-import { Resend } from "resend";
+import nodemailer from "nodemailer";
+import { logger } from "@/lib/logger";
+import { CircuitBreaker } from "@/lib/circuit-breaker";
 
-// Initialize Resend client
-const resend = process.env.RESEND_API_KEY
-  ? new Resend(process.env.RESEND_API_KEY)
-  : null;
+// Initialize Nodemailer Transporter
+const transporter = nodemailer.createTransport({
+  service: "gmail",
+  auth: {
+    user: process.env.GMAIL_USER || process.env.SMTP_USER,
+    pass: process.env.GMAIL_APP_PASSWORD || process.env.SMTP_PASSWORD,
+  },
+});
 
-const FROM_EMAIL = process.env.FROM_EMAIL || "makeupxpert.in@gmail.com";
+const emailBreaker = new CircuitBreaker("Email_SMTP", {
+  failureThreshold: 5,
+  resetTimeout: 60000 // 1 minute
+});
+
+const FROM_EMAIL = process.env.FROM_EMAIL || process.env.GMAIL_USER || "makeupxpert.in@gmail.com";
 const COMPANY_NAME = "Makeup Xpert";
+
+// Helper: Send with Circuit Breaker & Logging
+async function sendWithBreaker(
+  to: string,
+  subject: string,
+  html: string,
+  logLabel: string
+) {
+  // Check if credentials exist
+  if (!transporter.options.auth?.user || !transporter.options.auth?.pass) {
+    logger.warn(`[EMAIL] SMTP credentials missing. Would send ${logLabel}`, { to });
+    return { success: false, error: "Email service not configured (Missing Credentials)" };
+  }
+
+  try {
+    return await emailBreaker.execute(async () => {
+      const result = await transporter.sendMail({
+        from: \`"\${COMPANY_NAME}" <\${FROM_EMAIL}>\`,
+        to,
+        subject,
+        html,
+      });
+      logger.info(`[EMAIL] ${logLabel} sent`, { messageId: result.messageId, to });
+      return { success: true, result };
+    });
+  } catch (error: any) {
+    logger.error(`[EMAIL] Failed to send ${logLabel}`, { error: error.message });
+    return { success: false, error: error.message };
+  }
+}
+
 
 // ============================================
 // EMAIL TEMPLATES
@@ -461,6 +503,133 @@ const TEMPLATES = {
       </html>
     `,
   }),
+
+  artistWelcome: (name: string) => ({
+    subject: `🎉 Welcome to the Makeup Xpert Team!`,
+    html: `
+      <!DOCTYPE html>
+      <html>
+        <head>
+          <style>
+            body { font-family: 'Inter', Arial, sans-serif; line-height: 1.6; color: #333; }
+            .container { max-width: 600px; margin: 0 auto; padding: 20px; }
+            .header { background: linear-gradient(135deg, #10b981, #059669); color: white; padding: 30px; text-align: center; border-radius: 10px 10px 0 0; }
+            .content { background: #fff; padding: 30px; border: 1px solid #eee; }
+            .footer { background: #f9fafb; padding: 20px; text-align: center; font-size: 12px; color: #666; border-radius: 0 0 10px 10px; }
+            .cta-button { display: inline-block; background: #10b981; color: white; padding: 15px 30px; border-radius: 25px; text-decoration: none; font-weight: bold; margin-top: 20px; }
+          </style>
+        </head>
+        <body>
+          <div class="container">
+            <div class="header">
+              <h1>You're Approved! 🎉</h1>
+            </div>
+            <div class="content">
+              <p>Hi ${name},</p>
+              <p>Great news! Your artist profile has been approved by our team.</p>
+              <p>You can now log in, manage your profile, and start accepting bookings from clients across Bangalore.</p>
+              <div style="background: #f0fdf4; padding: 15px; border-radius: 8px; margin: 20px 0;">
+                <strong>Next Steps:</strong>
+                <ul>
+                  <li>Complete your portfolio with your best work</li>
+                  <li>Set up your availability calendar</li>
+                  <li>Share your profile link on social media</li>
+                </ul>
+              </div>
+              <p style="text-align: center;">
+                <a href="${process.env.NEXT_PUBLIC_APP_URL}/artist/dashboard" class="cta-button">Go to Artist Dashboard</a>
+              </p>
+            </div>
+            <div class="footer">
+              <p>${COMPANY_NAME} | Artist Success Team</p>
+            </div>
+          </div>
+        </body>
+      </html>
+    `,
+  }),
+
+  artistRejection: (name: string, reason: string) => ({
+    subject: `Update on your Makeup Xpert Application`,
+    html: `
+      <!DOCTYPE html>
+      <html>
+        <head>
+          <style>
+            body { font-family: 'Inter', Arial, sans-serif; line-height: 1.6; color: #333; }
+            .container { max-width: 600px; margin: 0 auto; padding: 20px; }
+            .header { background: #666; color: white; padding: 30px; text-align: center; border-radius: 10px 10px 0 0; }
+            .content { background: #fff; padding: 30px; border: 1px solid #eee; }
+            .footer { background: #f9fafb; padding: 20px; text-align: center; font-size: 12px; color: #666; border-radius: 0 0 10px 10px; }
+            .feedback-box { background: #f3f4f6; padding: 15px; border-left: 4px solid #666; margin: 20px 0; }
+          </style>
+        </head>
+        <body>
+          <div class="container">
+            <div class="header">
+              <h1>Application Status</h1>
+            </div>
+            <div class="content">
+              <p>Hi ${name},</p>
+              <p>Thank you for your interest in joining Makeup Xpert.</p>
+              <p>Our team has reviewed your profile. Unfortunately, we cannot approve your application at this time.</p>
+              <div class="feedback-box">
+                <strong>Reason / Feedback:</strong><br>
+                ${reason || "Profile does not meet our current requirements."}
+              </div>
+              <p>You may update your profile and re-apply, or contact support if you believe this is an error.</p>
+            </div>
+            <div class="footer">
+              <p>${COMPANY_NAME} | Artist Support</p>
+            </div>
+          </div>
+        </body>
+      </html>
+    `,
+  }),
+
+  adminNewArtistAlert: (name: string, email: string, phone: string, city: string) => ({
+    subject: `🆕 New Artist Registration: ${name}`,
+    html: `
+      <!DOCTYPE html>
+      <html>
+        <head>
+          <style>
+            body { font-family: 'Inter', Arial, sans-serif; line-height: 1.6; color: #333; }
+            .container { max-width: 600px; margin: 0 auto; padding: 20px; }
+            .header { background: #3b82f6; color: white; padding: 30px; text-align: center; border-radius: 10px 10px 0 0; }
+            .content { background: #fff; padding: 30px; border: 1px solid #eee; }
+            .footer { background: #f9fafb; padding: 20px; text-align: center; font-size: 12px; color: #666; border-radius: 0 0 10px 10px; }
+            .info-box { background: #eff6ff; padding: 15px; border-radius: 8px; margin: 20px 0; }
+            .cta-button { display: inline-block; background: #3b82f6; color: white; padding: 15px 30px; border-radius: 25px; text-decoration: none; font-weight: bold; margin-top: 20px; }
+          </style>
+        </head>
+        <body>
+          <div class="container">
+            <div class="header">
+              <h1>🆕 New Artist Signup</h1>
+            </div>
+            <div class="content">
+              <p>A new artist has registered and is waiting for approval.</p>
+              <div class="info-box">
+                <p><strong>Name:</strong> ${name}</p>
+                <p><strong>Email:</strong> ${email}</p>
+                <p><strong>Phone:</strong> ${phone}</p>
+                <p><strong>Location:</strong> ${city}</p>
+              </div>
+              <p>Please review their profile and documents in the admin panel.</p>
+              <p style="text-align: center;">
+                <a href="${process.env.NEXT_PUBLIC_APP_URL}/admin/artists" class="cta-button">Review Artist</a>
+              </p>
+            </div>
+            <div class="footer">
+              <p>${COMPANY_NAME} Admin System</p>
+            </div>
+          </div>
+        </body>
+      </html>
+    `,
+  }),
 };
 
 // ============================================
@@ -474,29 +643,8 @@ export async function sendTierUpgradeEmail(
   newTier: string,
   benefits: string[],
 ) {
-  if (!resend) {
-    console.log(
-      "[EMAIL] Resend not configured. Would send tier upgrade email to:",
-      email,
-    );
-    return { success: false, error: "Email service not configured" };
-  }
-
-  try {
-    const template = TEMPLATES.tierUpgrade(name, oldTier, newTier, benefits);
-    const result = await resend.emails.send({
-      from: FROM_EMAIL,
-      to: email,
-      subject: template.subject,
-      html: template.html,
-    });
-
-    console.log("[EMAIL] Tier upgrade email sent:", result);
-    return { success: true, result };
-  } catch (error) {
-    console.error("[EMAIL] Error sending tier upgrade email:", error);
-    return { success: false, error };
-  }
+  const template = TEMPLATES.tierUpgrade(name, oldTier, newTier, benefits);
+  return sendWithBreaker(email, template.subject, template.html, "Tier Upgrade");
 }
 
 export async function sendAchievementEmail(
@@ -507,35 +655,14 @@ export async function sendAchievementEmail(
   pointsReward: number,
   discountReward?: number,
 ) {
-  if (!resend) {
-    console.log(
-      "[EMAIL] Resend not configured. Would send achievement email to:",
-      email,
-    );
-    return { success: false, error: "Email service not configured" };
-  }
-
-  try {
-    const template = TEMPLATES.achievementUnlocked(
+  const template = TEMPLATES.achievementUnlocked(
       name,
       achievementName,
       achievementIcon,
       pointsReward,
       discountReward,
     );
-    const result = await resend.emails.send({
-      from: FROM_EMAIL,
-      to: email,
-      subject: template.subject,
-      html: template.html,
-    });
-
-    console.log("[EMAIL] Achievement email sent:", result);
-    return { success: true, result };
-  } catch (error) {
-    console.error("[EMAIL] Error sending achievement email:", error);
-    return { success: false, error };
-  }
+  return sendWithBreaker(email, template.subject, template.html, "Achievement");
 }
 
 export async function sendFlashSaleEmail(
@@ -545,34 +672,13 @@ export async function sendFlashSaleEmail(
   discount: string,
   endsAt: string,
 ) {
-  if (!resend) {
-    console.log(
-      "[EMAIL] Resend not configured. Would send flash sale email to:",
-      email,
-    );
-    return { success: false, error: "Email service not configured" };
-  }
-
-  try {
-    const template = TEMPLATES.flashSaleNotification(
+  const template = TEMPLATES.flashSaleNotification(
       name,
       saleName,
       discount,
       endsAt,
     );
-    const result = await resend.emails.send({
-      from: FROM_EMAIL,
-      to: email,
-      subject: template.subject,
-      html: template.html,
-    });
-
-    console.log("[EMAIL] Flash sale email sent:", result);
-    return { success: true, result };
-  } catch (error) {
-    console.error("[EMAIL] Error sending flash sale email:", error);
-    return { success: false, error };
-  }
+  return sendWithBreaker(email, template.subject, template.html, "Flash Sale");
 }
 
 export async function sendReputationWarningEmail(
@@ -581,29 +687,8 @@ export async function sendReputationWarningEmail(
   currentScore: number,
   reason: string,
 ) {
-  if (!resend) {
-    console.log(
-      "[EMAIL] Resend not configured. Would send reputation warning to:",
-      email,
-    );
-    return { success: false, error: "Email service not configured" };
-  }
-
-  try {
-    const template = TEMPLATES.reputationWarning(name, currentScore, reason);
-    const result = await resend.emails.send({
-      from: FROM_EMAIL,
-      to: email,
-      subject: template.subject,
-      html: template.html,
-    });
-
-    console.log("[EMAIL] Reputation warning email sent:", result);
-    return { success: true, result };
-  } catch (error) {
-    console.error("[EMAIL] Error sending reputation warning email:", error);
-    return { success: false, error };
-  }
+  const template = TEMPLATES.reputationWarning(name, currentScore, reason);
+  return sendWithBreaker(email, template.subject, template.html, "Reputation Warning");
 }
 
 export async function sendVoucherEmail(
@@ -614,35 +699,14 @@ export async function sendVoucherEmail(
   voucherValue: number,
   expiresAt: string,
 ) {
-  if (!resend) {
-    console.log(
-      "[EMAIL] Resend not configured. Would send voucher email to:",
-      email,
-    );
-    return { success: false, error: "Email service not configured" };
-  }
-
-  try {
-    const template = TEMPLATES.voucherRedemption(
+  const template = TEMPLATES.voucherRedemption(
       name,
       itemName,
       voucherCode,
       voucherValue,
       expiresAt,
     );
-    const result = await resend.emails.send({
-      from: FROM_EMAIL,
-      to: email,
-      subject: template.subject,
-      html: template.html,
-    });
-
-    console.log("[EMAIL] Voucher email sent:", result);
-    return { success: true, result };
-  } catch (error) {
-    console.error("[EMAIL] Error sending voucher email:", error);
-    return { success: false, error };
-  }
+  return sendWithBreaker(email, template.subject, template.html, "Voucher");
 }
 
 export async function sendCampaignEmail(
@@ -652,34 +716,13 @@ export async function sendCampaignEmail(
   discount: string,
   endDate: string,
 ) {
-  if (!resend) {
-    console.log(
-      "[EMAIL] Resend not configured. Would send campaign email to:",
-      email,
-    );
-    return { success: false, error: "Email service not configured" };
-  }
-
-  try {
-    const template = TEMPLATES.campaignNotification(
+  const template = TEMPLATES.campaignNotification(
       name,
       campaignName,
       discount,
       endDate,
     );
-    const result = await resend.emails.send({
-      from: FROM_EMAIL,
-      to: email,
-      subject: template.subject,
-      html: template.html,
-    });
-
-    console.log("[EMAIL] Campaign email sent:", result);
-    return { success: true, result };
-  } catch (error) {
-    console.error("[EMAIL] Error sending campaign email:", error);
-    return { success: false, error };
-  }
+  return sendWithBreaker(email, template.subject, template.html, "Campaign");
 }
 
 export async function sendAdminAlertEmail(
@@ -689,62 +732,34 @@ export async function sendAdminAlertEmail(
   severity: string,
   details: string,
 ) {
-  if (!resend) {
-    console.log(
-      "[EMAIL] Resend not configured. Would send admin alert to:",
-      adminEmail,
-    );
-    return { success: false, error: "Email service not configured" };
-  }
-
-  try {
-    const template = TEMPLATES.adminAlert(
+  const template = TEMPLATES.adminAlert(
       alertType,
       customerName,
       severity,
       details,
     );
-    const result = await resend.emails.send({
-      from: FROM_EMAIL,
-      to: adminEmail,
-      subject: template.subject,
-      html: template.html,
-    });
-
-    console.log("[EMAIL] Admin alert email sent:", result);
-    return { success: true, result };
-  } catch (error) {
-    console.error("[EMAIL] Error sending admin alert email:", error);
-    return { success: false, error };
-  }
+  return sendWithBreaker(adminEmail, template.subject, template.html, "Admin Alert");
 }
 
 export async function sendOtpEmail(email: string, otp: string) {
-  if (!resend) {
-    console.log(
-      "[EMAIL] Resend not configured. Would send OTP to:",
-      email,
-      "Code:",
-      otp,
-    );
-    return { success: false, error: "Email service not configured" };
-  }
+  const template = TEMPLATES.otpVerification(otp);
+  return sendWithBreaker(email, template.subject, template.html, "OTP");
+}
 
-  try {
-    const template = TEMPLATES.otpVerification(otp);
-    const result = await resend.emails.send({
-      from: FROM_EMAIL,
-      to: email,
-      subject: template.subject,
-      html: template.html,
-    });
+export async function sendArtistWelcomeEmail(email: string, name: string) {
+  const template = TEMPLATES.artistWelcome(name);
+  return sendWithBreaker(email, template.subject, template.html, "Artist Welcome");
+}
 
-    console.log("[EMAIL] OTP email sent:", result);
-    return { success: true, result };
-  } catch (error) {
-    console.error("[EMAIL] Error sending OTP email:", error);
-    return { success: false, error };
-  }
+export async function sendArtistRejectionEmail(email: string, name: string, reason: string) {
+  const template = TEMPLATES.artistRejection(name, reason);
+  return sendWithBreaker(email, template.subject, template.html, "Artist Rejection");
+}
+
+export async function sendAdminNewArtistNotification(name: string, email: string, phone: string, city: string) {
+  const adminEmail = process.env.ADMIN_EMAIL || "makeupxpert.in@gmail.com";
+  const template = TEMPLATES.adminNewArtistAlert(name, email, phone, city);
+  return sendWithBreaker(adminEmail, template.subject, template.html, "Admin New Artist Alert");
 }
 
 // ============================================
@@ -758,29 +773,8 @@ export async function sendGeneralNotificationEmail(
   message: string,
   link?: string,
 ) {
-  if (!resend) {
-    console.log(
-      "[EMAIL] Resend not configured. Would send notification to:",
-      email,
-    );
-    return { success: false, error: "Email service not configured" };
-  }
-
-  try {
-    const template = TEMPLATES.generalNotification(name, title, message, link);
-    const result = await resend.emails.send({
-      from: FROM_EMAIL,
-      to: email,
-      subject: template.subject,
-      html: template.html,
-    });
-
-    console.log("[EMAIL] General notification email sent:", result);
-    return { success: true, result };
-  } catch (error) {
-    console.error("[EMAIL] Error sending general notification email:", error);
-    return { success: false, error };
-  }
+  const template = TEMPLATES.generalNotification(name, title, message, link);
+  return sendWithBreaker(email, template.subject, template.html, "General Notification");
 }
 
 export async function sendBulkCampaignEmails(
@@ -803,6 +797,73 @@ export async function sendBulkCampaignEmails(
   );
   return { successful, failed, total: recipients.length };
 }
+
+export async function sendWelcomeEmail(email: string, name: string) {
+  // Use shared transporter check
+  if (!transporter.options.auth?.user) {
+    console.log(
+      "[EMAIL] SMTP not configured. Would send welcome email to:",
+      email,
+    );
+    return { success: false, error: "Email service not configured" };
+  }
+
+  try {
+    const template = {
+      subject: `Welcome to ${COMPANY_NAME}!`,
+      html: `
+        <!DOCTYPE html>
+        <html>
+          <head>
+            <style>
+              body { font-family: 'Inter', Arial, sans-serif; line-height: 1.6; color: #333; }
+              .container { max-width: 600px; margin: 0 auto; padding: 20px; }
+              .header { background: linear-gradient(135deg, #e91e63, #9c27b0); color: white; padding: 30px; text-align: center; border-radius: 10px 10px 0 0; }
+              .content { background: #fff; padding: 30px; border: 1px solid #eee; }
+              .footer { background: #f9fafb; padding: 20px; text-align: center; font-size: 12px; color: #666; border-radius: 0 0 10px 10px; }
+              .cta-button { display: inline-block; background: linear-gradient(135deg, #e91e63, #9c27b0); color: white; padding: 15px 30px; border-radius: 25px; text-decoration: none; font-weight: bold; margin-top: 20px; }
+            </style>
+          </head>
+          <body>
+            <div class="container">
+              <div class="header">
+                <h1>Welcome to ${COMPANY_NAME}!</h1>
+              </div>
+              <div class="content">
+                <p>Hi ${name},</p>
+                <p>We are thrilled to have you join our community!</p>
+                <p>Explore our premium cleanup and makeup services, book your favorite artists, and start earning loyalty points with every booking.</p>
+                <p style="text-align: center;">
+                  <a href="${process.env.NEXT_PUBLIC_APP_URL}/customer/dashboard" class="cta-button">Explore Services</a>
+                </p>
+              </div>
+              <div class="footer">
+                <p>${COMPANY_NAME} | Your Beauty, Our Priority</p>
+              </div>
+            </div>
+          </body>
+        </html>
+      `
+    };
+
+    const result = await emailBreaker.execute(async () => {
+      return await transporter.sendMail({
+        from: \`"\${COMPANY_NAME}" <\${FROM_EMAIL}>\`,
+        to: email,
+        subject: template.subject,
+        html: template.html,
+      });
+    });
+
+    console.log("[EMAIL] Welcome email sent:", result.messageId);
+    return { success: true, result };
+  } catch (error) {
+    console.error("[EMAIL] Error sending welcome email:", error);
+    return { success: false, error };
+  }
+}
+
+
 
 export async function sendBulkFlashSaleEmails(
   recipients: Array<{ email: string; name: string }>,
@@ -846,22 +907,19 @@ export async function sendEmergencyPayoutEmail(
   bankDetails: BankDetailsForEmail,
   approveLink: string,
   rejectLink: string,
+  // ... other details
 ) {
-  if (!resend) {
+  if (!transporter.options.auth?.user) {
     console.log(
-      "[EMAIL] Resend not configured. Would send emergency payout email to admins:",
+      "[EMAIL] SMTP not configured. Would send emergency payout email to admins:",
       adminEmails,
     );
-    console.log(`[EMAIL] Artist: ${artistName}, Amount: ₹${amount}, Reason: ${reason}`);
-    console.log(`[EMAIL] Bank Details: ${JSON.stringify(bankDetails)}`);
-    console.log(`[EMAIL] Approve: ${approveLink}`);
-    console.log(`[EMAIL] Reject: ${rejectLink}`);
     return { success: false, error: "Email service not configured" };
   }
 
-  const subject = `🚨 URGENT: Emergency Payout Request - ₹${amount.toLocaleString("en-IN")} - ${artistName}`;
+  const subject = \`🚨 URGENT: Emergency Payout Request - ₹\${amount.toLocaleString("en-IN")} - \${artistName}\`;
   
-  const html = `
+  const html = \`
     <!DOCTYPE html>
     <html>
       <head>
@@ -893,43 +951,43 @@ export async function sendEmergencyPayoutEmail(
             <p>An artist has requested an <strong>emergency withdrawal</strong>. Please review and process manually.</p>
             
             <div class="amount-box">
-              <div class="amount">₹${amount.toLocaleString("en-IN")}</div>
+              <div class="amount">₹\${amount.toLocaleString("en-IN")}</div>
               <p style="margin: 5px 0 0;">Requested Amount</p>
             </div>
             
             <h3>👤 Artist Details</h3>
-            <p><strong>Name:</strong> ${artistName}</p>
-            <p><strong>Phone:</strong> ${artistPhone}</p>
+            <p><strong>Name:</strong> \${artistName}</p>
+            <p><strong>Phone:</strong> \${artistPhone}</p>
             
             <div class="reason-box">
               <strong>Reason for Emergency:</strong><br>
-              ${reason}
+              \${reason}
             </div>
             
             <h3>🏦 Bank Details (for manual transfer)</h3>
             <div class="bank-details">
               <div class="bank-row">
                 <span class="bank-label">Account Name:</span>
-                <span class="bank-value">${bankDetails.accountHolderName}</span>
+                <span class="bank-value">\${bankDetails.accountHolderName}</span>
               </div>
               <div class="bank-row">
                 <span class="bank-label">Account No:</span>
-                <span class="bank-value">${bankDetails.accountNumber}</span>
+                <span class="bank-value">\${bankDetails.accountNumber}</span>
               </div>
               <div class="bank-row">
                 <span class="bank-label">Bank Name:</span>
-                <span class="bank-value">${bankDetails.bankName}</span>
+                <span class="bank-value">\${bankDetails.bankName}</span>
               </div>
               <div class="bank-row">
                 <span class="bank-label">IFSC Code:</span>
-                <span class="bank-value">${bankDetails.ifscCode}</span>
+                <span class="bank-value">\${bankDetails.ifscCode}</span>
               </div>
-              ${bankDetails.upiId ? `
+              \${bankDetails.upiId ? \`
               <div class="bank-row">
                 <span class="bank-label">UPI ID:</span>
-                <span class="bank-value">${bankDetails.upiId}</span>
+                <span class="bank-value">\${bankDetails.upiId}</span>
               </div>
-              ` : ''}
+              \` : ''}
             </div>
             
             <p style="text-align: center; margin-top: 30px;">
@@ -937,8 +995,8 @@ export async function sendEmergencyPayoutEmail(
             </p>
             
             <div class="buttons">
-              <a href="${approveLink}" class="btn btn-approve">✓ Approve (Done)</a>
-              <a href="${rejectLink}" class="btn btn-reject">✗ Reject</a>
+              <a href="\${approveLink}" class="btn btn-approve">✓ Approve (Done)</a>
+              <a href="\${rejectLink}" class="btn btn-reject">✗ Reject</a>
             </div>
             
             <p style="text-align: center; color: #666; font-size: 12px; margin-top: 20px;">
@@ -946,18 +1004,18 @@ export async function sendEmergencyPayoutEmail(
             </p>
           </div>
           <div class="footer">
-            <p>${COMPANY_NAME} Admin System</p>
+            <p>\${COMPANY_NAME} Admin System</p>
           </div>
         </div>
       </body>
     </html>
-  `;
+  \`;
 
   try {
     const results = await Promise.allSettled(
       adminEmails.map((email) =>
-        resend.emails.send({
-          from: FROM_EMAIL,
+        transporter.sendMail({
+          from: \`"\${COMPANY_NAME}" <\${FROM_EMAIL}>\`,
           to: email,
           subject,
           html,
@@ -966,7 +1024,7 @@ export async function sendEmergencyPayoutEmail(
     );
 
     const successful = results.filter((r) => r.status === "fulfilled").length;
-    console.log(`[EMAIL] Emergency payout emails: ${successful}/${adminEmails.length} sent`);
+    console.log(\`[EMAIL] Emergency payout emails: \${successful}/\${adminEmails.length} sent\`);
     return { success: true, sent: successful };
   } catch (error) {
     console.error("[EMAIL] Error sending emergency payout email:", error);

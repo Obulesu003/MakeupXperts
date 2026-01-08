@@ -86,6 +86,45 @@ export const MARKETPLACE_ITEMS = [
     minTier: "GOLD",
     expiryDays: 180,
   },
+  {
+    name: "VIP Beauty Workshop Access",
+    description: "Access to exclusive online makeup masterclass",
+    pointsCost: 2500,
+    cashValue: 3000,
+    itemType: "PRODUCT",
+    itemDetails: JSON.stringify({ productType: "Workshop Ticket" }),
+    minTier: "SILVER",
+    expiryDays: 90,
+  },
+  {
+    name: "Luxury Beauty Kit",
+    description: "Curated set of premium makeup samples",
+    pointsCost: 3500,
+    cashValue: 4000,
+    itemType: "PRODUCT",
+    itemDetails: JSON.stringify({ productType: "Beauty Kit" }),
+    minTier: "GOLD",
+    expiryDays: 180,
+  },
+  {
+    name: "Personal Stylist Consultation",
+    description: "1-hour virtual session with a fashion expert",
+    pointsCost: 4000,
+    cashValue: 5000,
+    itemType: "FREE_SERVICE",
+    itemDetails: JSON.stringify({ serviceType: "Stylist Consultation" }),
+    minTier: "PLATINUM",
+    expiryDays: 180,
+  },
+  {
+    name: "Sponsor a Bride",
+    description: "Help fund bridal makeup for an underprivileged bride",
+    pointsCost: 5000,
+    cashValue: 5000,
+    itemType: "CHARITY",
+    itemDetails: JSON.stringify({ charity: "Beauty for All Foundation - Bridal Fund" }),
+    expiryDays: 365,
+  },
 ];
 
 // ============================================
@@ -158,48 +197,68 @@ export async function getMarketplaceItems(userId?: string) {
 
 export async function redeemPoints(userId: string, itemId: string) {
   try {
-    const user = await prisma.user.findUnique({
-      where: { id: userId },
-      select: { customerTier: true, email: true, name: true },
-    });
-
-    if (!user) {
-      return { success: false, error: "User not found" };
-    }
-
-    const item = await prisma.marketplaceItem.findUnique({
-      where: { id: itemId },
-    });
-
-    if (!item || !item.isActive) {
-      return { success: false, error: "Item not available" };
-    }
-
-    // Check tier eligibility
-    if (item.minTier && user.customerTier < item.minTier) {
-      return {
-        success: false,
-        error: `This item requires ${item.minTier} tier or higher`,
-      };
-    }
-
-    // Check points balance
-    const pointsBalance = await getLoyaltyPointsBalance(userId);
-    if (
-      !pointsBalance.success ||
-      (pointsBalance.total || 0) < item.pointsCost
-    ) {
-      return { success: false, error: "Insufficient points" };
-    }
-
-    // Check stock
-    if (item.availableStock !== null && item.availableStock <= 0) {
-      return { success: false, error: "Item out of stock" };
-    }
-
-    // Use transaction for atomic operation
+    // Use transaction for atomic operation and double-spend protection
     const result = await prisma.$transaction(async (tx) => {
-      // Deduct points
+      // 1. Fetch Item details
+      const item = await tx.marketplaceItem.findUnique({
+        where: { id: itemId },
+      });
+
+      if (!item || !item.isActive) {
+        throw new Error("Item not available");
+      }
+
+      // Check stock
+      if (item.availableStock !== null && item.availableStock <= 0) {
+        throw new Error("Item out of stock");
+      }
+
+      // 2. Fetch User & ATOMICALLY CHECK Balance in one query if possible
+      // Or select for update. Since we can't select for update easily in Prisma without raw query,
+      // We will perform the check in the application logic BUT rely on an atomic update which will FAIL if condition isn't met?
+      // No, Prisma update "where" is limited.
+      // Better approach: Read User fresh inside TX.
+      
+      const user = await tx.user.findUnique({
+        where: { id: userId },
+        select: { customerTier: true, loyaltyPointsBalance: true, email: true, name: true } 
+      });
+
+      if (!user) throw new Error("User not found");
+
+      // Check Tier
+      if (item.minTier && user.customerTier < item.minTier) {
+        throw new Error(`This item requires ${item.minTier} tier or higher`);
+      }
+
+      // Check Balance (DB value is truth source)
+      if (user.loyaltyPointsBalance < item.pointsCost) {
+        throw new Error("Insufficient points");
+      }
+
+      // 3. ATOMIC DEDUCTION
+      // We use `update` with `decrement`.
+      // To strictly prevent race between read (line 226) and write, 
+      // we can add a `where` clause condition! `loyaltyPointsBalance: { gte: item.pointsCost }`?
+      // Unique constraints are required for `where`. `id` is unique.
+      // We will just optimistically decrement, and verify result? 
+      // No, we can just assume that since we read `user` inside the TX, and standard isolation (Read Committed) 
+      // might allow non-repeatable reads. But Prisma + Postgres typically handles this well if we use the atomic update.
+      // The most robust way: `updateMany` allows filtering by non-unique fields? But we need to update by ID.
+      // Actually: Transaction ensures that if we DEDUCT here, and another TX DEDUCTS, they verify against the sequence.
+      // BUT if we just check `if (curr < cost)` then `update`, the `curr` might be stale.
+      // The Post-Update Check pattern (like Flash Sales) works here too!
+      
+      const updatedUser = await tx.user.update({
+        where: { id: userId },
+        data: { loyaltyPointsBalance: { decrement: item.pointsCost } }
+      });
+
+      if (updatedUser.loyaltyPointsBalance < 0) {
+          throw new Error("Insufficient points (double-spend prevented)");
+      }
+
+      // 4. Create Ledger Entry
       await tx.loyaltyPoint.create({
         data: {
           userId,
@@ -209,6 +268,7 @@ export async function redeemPoints(userId: string, itemId: string) {
         },
       });
 
+      // 5. Create Redemption Record
       // Generate voucher code if applicable
       let voucherCode = null;
       let voucherValue = null;
@@ -222,7 +282,6 @@ export async function redeemPoints(userId: string, itemId: string) {
         voucherValue = details.discountValue || details.value;
       }
 
-      // Create redemption record
       const redemption = await tx.pointRedemption.create({
         data: {
           userId,
@@ -236,7 +295,7 @@ export async function redeemPoints(userId: string, itemId: string) {
         },
       });
 
-      // Update stock if applicable
+      // Update item stock
       if (item.availableStock !== null) {
         await tx.marketplaceItem.update({
           where: { id: itemId },
@@ -244,25 +303,20 @@ export async function redeemPoints(userId: string, itemId: string) {
         });
       }
 
-      // Handle tier upgrade
-      if (item.itemType === "TIER_UPGRADE") {
-        const details = JSON.parse(item.itemDetails);
-        // TODO: Implement temporary tier upgrade logic
-      }
-
       return redemption;
     });
-
-    // TODO: Send confirmation email
 
     return {
       success: true,
       redemption: result,
       message: "Points redeemed successfully!",
     };
-  } catch (error) {
+  } catch (error: any) {
+    if (error.message.includes("Insufficient points") || error.message.includes("double-spend")) {
+         return { success: false, error: "Insufficient points" };
+    }
     console.error("Error redeeming points:", error);
-    return { success: false, error: "Error processing redemption" };
+    return { success: false, error: error.message || "Error processing redemption" };
   }
 }
 

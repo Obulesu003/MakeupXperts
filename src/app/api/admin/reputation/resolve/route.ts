@@ -1,37 +1,43 @@
 import { NextRequest, NextResponse } from "next/server";
-import { getServerSession } from "next-auth";
-import { authOptions } from "@/lib/auth";
 import prisma from "@/lib/prisma";
+import { 
+  verifyAdminAccess, 
+  auditLog, 
+  validationErrorResponse 
+} from "@/lib/admin-utils";
+import { resolveAlertSchema } from "@/lib/validations/admin";
+import { getClientIp } from "@/lib/rate-limit";
 
 // POST /api/admin/reputation/resolve
 export async function POST(request: NextRequest) {
+  const auth = await verifyAdminAccess(request, "admin-write");
+  if (!auth.success) return auth.response;
+
   try {
-    const session = await getServerSession(authOptions);
-
-    if (!session || !session.user) {
-      return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+    const body = await request.json();
+    
+    // Validate request
+    const validation = resolveAlertSchema.safeParse(body);
+    if (!validation.success) {
+      return validationErrorResponse(validation.error);
     }
+    
+    const { alertId, action, notes } = validation.data;
 
-    // Check if user is admin
-    const adminUser = await prisma.user.findUnique({
-      where: { id: session.user.id },
-      select: { role: true },
+    // Fetch alert to get user info for potential action
+    const alert = await prisma.reputationAlert.findUnique({
+      where: { id: alertId },
+      include: { user: { select: { id: true, name: true } } },
     });
 
-    if (adminUser?.role !== "ADMIN") {
-      return NextResponse.json(
-        { error: "Forbidden - Admin access required" },
-        { status: 403 },
-      );
+    if (!alert) {
+      return NextResponse.json({ error: "Alert not found" }, { status: 404 });
     }
 
-    const body = await request.json();
-    const { alertId, action, notes } = body;
-
-    if (!alertId) {
+    if (alert.isResolved) {
       return NextResponse.json(
-        { error: "Alert ID is required" },
-        { status: 400 },
+        { error: "Alert is already resolved" },
+        { status: 400 }
       );
     }
 
@@ -41,8 +47,46 @@ export async function POST(request: NextRequest) {
       data: {
         isResolved: true,
         resolvedAt: new Date(),
-        details: notes ? `Resolved by admin: ${notes}` : "Resolved by admin",
+        resolvedBy: auth.adminId,
+        resolutionNotes: notes || `Resolved by admin with action: ${action || "DISMISS"}`,
+        actionTaken: action || "DISMISS",
       },
+    });
+
+    // If action requires customer status update
+    if (action && action !== "DISMISS" && alert.userId) {
+      const statusMap: Record<string, string> = {
+        "WARN": "WARNING",
+        "RESTRICT": "RESTRICTED",
+        "SUSPEND": "SUSPENDED",
+        "BAN": "BANNED",
+      };
+
+      if (statusMap[action]) {
+        await prisma.user.update({
+          where: { id: alert.userId },
+          data: {
+            customerStatus: statusMap[action],
+            warningCount: action === "WARN" ? { increment: 1 } : undefined,
+            lastWarningDate: action === "WARN" ? new Date() : undefined,
+          },
+        });
+      }
+    }
+
+    // Audit log
+    auditLog({
+      action: "alert_resolved",
+      adminId: auth.adminId,
+      targetId: alertId,
+      targetType: "alert",
+      details: { 
+        alertType: alert.alertType,
+        action: action || "DISMISS",
+        userId: alert.userId,
+        userName: alert.user?.name,
+      },
+      ip: getClientIp(request),
     });
 
     return NextResponse.json({

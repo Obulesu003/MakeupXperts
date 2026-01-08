@@ -58,39 +58,19 @@ export default function LoginPage() {
         <GoogleSignInButton mode="signin" callbackUrl={callbackUrl} />
 
         {/* Divider */}
-        <div
-          style={{
-            display: "flex",
-            alignItems: "center",
-            gap: "16px",
-            margin: "24px 0",
-          }}
-        >
-          <div
-            style={{
-              flex: 1,
-              height: "1px",
-              background: "rgba(255,255,255,0.1)",
-            }}
-          />
-          <span style={{ color: "var(--color-white-muted)", fontSize: "14px" }}>
-            or continue with email
-          </span>
-          <div
-            style={{
-              flex: 1,
-              height: "1px",
-              background: "rgba(255,255,255,0.1)",
-            }}
-          />
+        <div className={styles.divider}>
+          <div className={styles.dividerLine} />
+          <span className={styles.dividerText}>or continue with email</span>
+          <div className={styles.dividerLine} />
         </div>
 
         <form onSubmit={handleSubmit} className={styles.form}>
-          {error && <div className={styles.error}>{error}</div>}
+          {error && <div className={styles.error} role="alert">{error}</div>}
 
           <div className={styles.formGroup}>
-            <label>Email</label>
+            <label htmlFor="email">Email</label>
             <input
+              id="email"
               type="email"
               placeholder="Enter your email"
               value={formData.email}
@@ -98,12 +78,14 @@ export default function LoginPage() {
                 setFormData({ ...formData, email: e.target.value })
               }
               required
+              aria-label="Email Address"
             />
           </div>
 
           <div className={styles.formGroup}>
-            <label>Password</label>
+            <label htmlFor="password">Password</label>
             <input
+              id="password"
               type="password"
               placeholder="Enter your password"
               value={formData.password}
@@ -111,7 +93,14 @@ export default function LoginPage() {
                 setFormData({ ...formData, password: e.target.value })
               }
               required
+              aria-label="Password"
             />
+          </div>
+
+          <div className={styles.forgotPassword}>
+            <Link href="/forgot-password" className={styles.forgotPasswordLink}>
+              Forgot Password?
+            </Link>
           </div>
 
           <button
@@ -123,9 +112,7 @@ export default function LoginPage() {
           </button>
         </form>
 
-
         {/* Registration link */}
-
         <div className={styles.footer}>
           <p>
             Don't have an account?{" "}

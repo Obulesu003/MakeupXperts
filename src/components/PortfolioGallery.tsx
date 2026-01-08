@@ -121,9 +121,11 @@ export default function PortfolioGallery({ portfolio }: PortfolioGalleryProps) {
         className="masonry-grid"
       >
         {filteredItems.map((item) => (
-          <div
+          <button
             key={item.id}
             onClick={() => openLightbox(item)}
+            type="button"
+            aria-label={`View ${item.title || "portfolio item"}`}
             style={{
               breakInside: "avoid",
               marginBottom: "1rem",
@@ -131,6 +133,11 @@ export default function PortfolioGallery({ portfolio }: PortfolioGalleryProps) {
               borderRadius: "12px",
               overflow: "hidden",
               cursor: "zoom-in",
+              width: "100%",
+              border: "none",
+              padding: 0,
+              background: "transparent",
+              textAlign: "left"
             }}
             className="portfolio-item"
           >
@@ -285,17 +292,19 @@ export default function PortfolioGallery({ portfolio }: PortfolioGalleryProps) {
                 }}
               />
             ) : (
-              <img
-                src={selectedImage.url}
-                alt={selectedImage.title || "Selected"}
-                style={{
-                  maxWidth: "100%",
-                  maxHeight: "80vh",
-                  objectFit: "contain",
-                  borderRadius: "8px",
-                  boxShadow: "0 0 50px rgba(0,0,0,0.5)",
-                }}
-              />
+              <div style={{ position: "relative", width: "100%", height: "80vh" }}>
+                <Image
+                  src={selectedImage.url}
+                  alt={selectedImage.title || "Selected"}
+                  fill
+                  style={{
+                    objectFit: "contain",
+                    borderRadius: "8px",
+                    filter: "drop-shadow(0 0 50px rgba(0,0,0,0.5))",
+                  }}
+                  priority
+                />
+              </div>
             )}
             <div style={{ marginTop: "1rem", textAlign: "center" }}>
               <h3 style={{ color: "white", margin: 0 }}>

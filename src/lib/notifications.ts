@@ -1,9 +1,11 @@
 import prisma from "@/lib/prisma";
+import { logger } from "@/lib/logger";
 
 export type NotificationType = "ARTIST_UPDATE" | "BOOKING_UPDATE" | "SYSTEM";
 
 /**
  * Creates a notification for a single user
+ * Supports Multi-Channel Delivery (In-App, Email, SMS)
  */
 export async function createNotification(
   userId: string,
@@ -11,7 +13,7 @@ export async function createNotification(
   title: string,
   message: string,
   link?: string,
-  sendEmail: boolean = false,
+  channels: { email?: boolean; sms?: boolean } = { email: false, sms: false }
 ) {
   try {
     const notification = await prisma.notification.create({
@@ -24,31 +26,43 @@ export async function createNotification(
       },
     });
 
-    if (sendEmail) {
-      // 1. Fetch user email
+    if (channels.email || channels.sms) {
+      // Fetch user details once
       const user = await prisma.user.findUnique({
         where: { id: userId },
-        select: { email: true, name: true },
+        select: { email: true, name: true, phone: true },
       });
 
-      if (user?.email) {
-        // 2. Send email (fire and forget to not block response significantly, or await if critical)
-        // Importing dynamically to avoid circular deps if any, though likely fine here
-        const { sendGeneralNotificationEmail } =
-          await import("@/lib/emailNotifications");
-        await sendGeneralNotificationEmail(
+      if (!user) {
+        logger.warn(`User ${userId} not found for notification delivery`);
+        return notification;
+    }
+
+      // Email Delivery
+      if (channels.email && user.email) {
+        const { sendGeneralNotificationEmail } = await import("@/lib/emailNotifications");
+        // Fire and forget (or await if critical - kept async for performance)
+        sendGeneralNotificationEmail(
           user.email,
           user.name || "User",
           title,
           message,
           link,
-        );
+        ).catch(err => logger.error("Async Email Error", err));
+      }
+
+      // SMS Delivery (NEW)
+      if (channels.sms && user.phone) {
+         const { sendSMS } = await import("@/lib/smsNotifications");
+         // Basic SMS content - might need shortening or template matching in future
+         const smsBody = `${title}: ${message} - Makeup Xpert`;
+         sendSMS(user.phone, smsBody).catch(err => logger.error("Async SMS Error", err));
       }
     }
 
     return notification;
   } catch (error) {
-    console.error("Error creating notification:", error);
+    logger.error("Error creating notification:", error);
     return null;
   }
 }

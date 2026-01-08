@@ -9,6 +9,26 @@ interface CachedResponse {
   body: any;
 }
 
+// ... imports
+
+// Add 'processing' state handling
+export async function lockIdempotency(key: string): Promise<boolean> {
+  if (!key) return false;
+  try {
+    // SETNX equivalent: set if not exists
+    // Value 'PROCESSING' indicates in-flight request
+    // Short TTL (e.g. 10s) to prevent deadlocks if server crashes
+    const result = await redis.set(`idempotency:${key}`, JSON.stringify({ status: 202, body: { status: "PROCESSING" } }), {
+      nx: true,
+      ex: 30 // 30 seconds to complete the request
+    });
+    return result === "OK" || result === 1; 
+  } catch (error) {
+    console.warn("Idempotency Lock Failed:", error);
+    return false; // Fail safe: assume locked? Or open? Safe: assume locked (deny)
+  }
+}
+
 export async function checkIdempotency(
   key: string,
 ): Promise<CachedResponse | null> {
@@ -16,10 +36,12 @@ export async function checkIdempotency(
   try {
     const cached = await redis.get(`idempotency:${key}`);
     if (cached) {
-      // Redis returns object if stored as JSON via Upstash
-      return (
-        typeof cached === "string" ? JSON.parse(cached) : cached
-      ) as CachedResponse;
+      const parsed = (typeof cached === "string" ? JSON.parse(cached) : cached) as CachedResponse;
+      
+      // If it's still processing, we should probably tell client to wait or conflict
+      // But purely for idempotency, returning the 'PROCESSING' status or 409 might be robust
+      // For this simple impl, we return what's there. 
+      return parsed;
     }
   } catch (error) {
     console.warn("Idempotency Check Failed:", error);
@@ -31,8 +53,7 @@ export async function checkIdempotency(
 export async function saveIdempotency(key: string, status: number, body: any) {
   if (!key) return;
   try {
-    // Only save successful or client error responses? Or all?
-    // Usually all final responses.
+    // Overwrite the 'PROCESSING' lock with the actual result
     await redis.set(`idempotency:${key}`, JSON.stringify({ status, body }), {
       ex: IDEMPOTENCY_TTL_SECONDS,
     });

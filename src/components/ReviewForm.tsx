@@ -57,6 +57,7 @@ export default function ReviewForm({
           <button
             key={star}
             type="button"
+            aria-label={`Rate ${star} stars`}
             className={`${styles.starBtn} ${(hoveredRating || rating) >= star ? styles.filled : ""}`}
             onMouseEnter={() => setHoveredRating(star)}
             onMouseLeave={() => setHoveredRating(0)}
@@ -78,6 +79,7 @@ export default function ReviewForm({
       <textarea
         className={styles.textarea}
         placeholder="Share details of your own experience..."
+        aria-label="Review comment"
         value={comment}
         onChange={(e) => setComment(e.target.value)}
         rows={4}

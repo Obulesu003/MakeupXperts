@@ -1,6 +1,47 @@
-// SMS Notification System using Twilio
+import { logger } from "@/lib/logger";
 
-import twilio from "twilio";
+// ... existing code ...
+
+async function sendSMS(
+  to: string,
+  message: string,
+  critical = false
+): Promise<{ success: boolean; error?: any; messageId?: string }> {
+  if (!twilioClient || !TWILIO_PHONE_NUMBER) {
+    logger.warn(
+      "[SMS] Twilio not configured. Would send SMS",
+      { to, message }
+    );
+    return { success: false, error: "SMS service not configured" };
+  }
+
+  // Validate phone number format
+  if (!to || !to.startsWith("+")) {
+    logger.warn("[SMS] Invalid phone number format", { to });
+    return { success: false, error: "Invalid phone number format" };
+  }
+
+  try {
+    // Retry logic for critical messages (OTP, Alerts)
+    const result = critical 
+      ? await retryWithBackoff(() => twilioClient.messages.create({
+          body: message,
+          from: TWILIO_PHONE_NUMBER,
+          to: to,
+        }))
+      : await twilioClient.messages.create({
+          body: message,
+          from: TWILIO_PHONE_NUMBER,
+          to: to,
+        });
+
+    logger.info("[SMS] Message sent", { sid: result.sid });
+    return { success: true, messageId: result.sid };
+  } catch (error: any) {
+    logger.error("[SMS] Error sending message", { error: error.message });
+    return { success: false, error: error.message };
+  }
+}
 
 // Initialize Twilio client
 const twilioClient =
@@ -66,37 +107,70 @@ const SMS_TEMPLATES = {
 // SEND SMS FUNCTIONS
 // ============================================
 
+// Helper: Retry with Exponential Backoff
+async function retryWithBackoff<T>(
+  fn: () => Promise<T>,
+  retries = 3,
+  delay = 1000
+): Promise<T> {
+  try {
+    return await fn();
+  } catch (error) {
+    if (retries === 0) throw error;
+    await new Promise((resolve) => setTimeout(resolve, delay));
+    return retryWithBackoff(fn, retries - 1, delay * 2);
+  }
+}
+
+import { CircuitBreaker } from "@/lib/circuit-breaker";
+
+// ... imports ...
+
+const smsBreaker = new CircuitBreaker("SMS_Twilio", {
+  failureThreshold: 5,
+  resetTimeout: 60000 // 1 minute
+});
+
+// ... retryWithBackoff ...
+
 async function sendSMS(
   to: string,
   message: string,
+  critical = false
 ): Promise<{ success: boolean; error?: any; messageId?: string }> {
+  // Config Validation (outside breaker)
   if (!twilioClient || !TWILIO_PHONE_NUMBER) {
-    console.log(
-      "[SMS] Twilio not configured. Would send to:",
-      to,
-      "Message:",
-      message,
-    );
+    logger.warn("[SMS] Twilio not configured. Would send SMS", { to, message });
     return { success: false, error: "SMS service not configured" };
   }
-
-  // Validate phone number format
   if (!to || !to.startsWith("+")) {
-    console.log("[SMS] Invalid phone number format:", to);
-    return { success: false, error: "Invalid phone number format" };
+     logger.warn("[SMS] Invalid phone number format", { to });
+     return { success: false, error: "Invalid phone number format" };
   }
 
+  // Wrap execution in Circuit Breaker
   try {
-    const result = await twilioClient.messages.create({
-      body: message,
-      from: TWILIO_PHONE_NUMBER,
-      to: to,
-    });
+    return await smsBreaker.execute(async () => {
+      // Retry logic for critical messages
+      const result = critical 
+        ? await retryWithBackoff(() => twilioClient.messages.create({
+            body: message,
+            from: TWILIO_PHONE_NUMBER,
+            to: to,
+          }))
+        : await twilioClient.messages.create({
+            body: message,
+            from: TWILIO_PHONE_NUMBER,
+            to: to,
+          });
 
-    console.log("[SMS] Message sent:", result.sid);
-    return { success: true, messageId: result.sid };
+      logger.info("[SMS] Message sent", { sid: result.sid });
+      return { success: true, messageId: result.sid };
+    });
   } catch (error: any) {
-    console.error("[SMS] Error sending message:", error.message);
+    // Logger already handled in Circuit Breaker for state changes
+    // But we still log the specific error here if needed, or rely on caller
+    logger.error("[SMS] Failed via Circuit Breaker", { error: error.message });
     return { success: false, error: error.message };
   }
 }
@@ -203,6 +277,36 @@ export async function sendBookingReminderSMS(
 // ADMIN NOTIFICATION FUNCTIONS
 // ============================================
 
+// Helper: Concurrency Limit (Simple p-limit)
+async function mapWithConcurrency<T, R>(
+  items: T[],
+  fn: (item: T) => Promise<R>,
+  concurrency = 5 // Safe default for Twilio
+): Promise<PromiseSettledResult<R>[]> {
+  const results: PromiseSettledResult<R>[] = [];
+  const queue = [...items];
+  
+  const worker = async () => {
+    while (queue.length > 0) {
+      const item = queue.shift();
+      if (!item) break;
+      try {
+        const value = await fn(item);
+        results.push({ status: "fulfilled", value });
+      } catch (reason) {
+        results.push({ status: "rejected", reason });
+      }
+    }
+  };
+
+  await Promise.all(Array.from({ length: Math.min(items.length, concurrency) }, worker));
+  return results;
+}
+
+// ============================================
+// ADMIN NOTIFICATION FUNCTIONS
+// ============================================
+
 export async function sendAdminCriticalAlertSMS(
   alertType: string,
   customerName: string,
@@ -213,31 +317,38 @@ export async function sendAdminCriticalAlertSMS(
   }
 
   const message = SMS_TEMPLATES.adminCriticalAlert(alertType, customerName);
-  return sendSMS(ADMIN_PHONE_NUMBER, message);
+  // Mark as critical for retry logic
+  return sendSMS(ADMIN_PHONE_NUMBER, message, true);
 }
 
 // ============================================
 // BULK SMS FUNCTIONS
 // ============================================
 
+import { enqueueJob } from "@/lib/queue";
+
+// ... prior code ...
+
 export async function sendBulkCampaignSMS(
   recipients: Array<{ phone: string; name: string }>,
   campaignName: string,
   discount: string,
 ) {
-  const results = await Promise.allSettled(
-    recipients
-      .filter((r) => r.phone && r.phone.startsWith("+"))
-      .map((r) => sendCampaignSMS(r.phone, r.name, campaignName, discount)),
-  );
+  const validRecipients = recipients.filter((r) => r.phone && r.phone.startsWith("+"));
+  
+  // NEW: Async Queue Implementation
+  let queued = 0;
+  
+  for (const r of validRecipients) {
+    const message = SMS_TEMPLATES.campaignStarted(r.name, campaignName, discount);
+    
+    // Enqueue job instead of sending immediately
+    await enqueueJob("SMS", { to: r.phone, message });
+    queued++;
+  }
 
-  const successful = results.filter(
-    (r) => r.status === "fulfilled" && (r as any).value?.success,
-  ).length;
-  const failed = results.length - successful;
-
-  console.log(`[SMS] Bulk campaign SMS: ${successful} sent, ${failed} failed`);
-  return { successful, failed, total: recipients.length };
+  logger.info(`[SMS] Campaign Queued`, { campaign: campaignName, count: queued });
+  return { success: true, queued, total: recipients.length };
 }
 
 export async function sendBulkFlashSaleSMS(
@@ -246,29 +357,24 @@ export async function sendBulkFlashSaleSMS(
   discount: string,
   hoursLeft: number,
 ) {
-  const results = await Promise.allSettled(
-    recipients
-      .filter((r) => r.phone && r.phone.startsWith("+"))
-      .map((r) =>
-        sendFlashSaleStartingSMS(
-          r.phone,
-          r.name,
-          saleName,
-          discount,
-          hoursLeft,
-        ),
-      ),
-  );
+  const validRecipients = recipients.filter((r) => r.phone && r.phone.startsWith("+"));
 
-  const successful = results.filter(
-    (r) => r.status === "fulfilled" && (r as any).value?.success,
-  ).length;
-  const failed = results.length - successful;
+  // NEW: Async Queue Implementation
+  let queued = 0;
 
-  console.log(
-    `[SMS] Bulk flash sale SMS: ${successful} sent, ${failed} failed`,
-  );
-  return { successful, failed, total: recipients.length };
+  for (const r of validRecipients) {
+     const message = SMS_TEMPLATES.flashSaleStarting(
+        r.name,
+        saleName,
+        discount,
+        hoursLeft,
+      );
+      await enqueueJob("SMS", { to: r.phone, message });
+      queued++;
+  }
+
+  logger.info(`[SMS] Flash Sale Queued`, { sale: saleName, count: queued });
+  return { success: true, queued, total: recipients.length };
 }
 
 // ============================================

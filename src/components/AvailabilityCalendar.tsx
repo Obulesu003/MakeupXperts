@@ -147,8 +147,9 @@ export default function AvailabilityCalendar({
       const isUnavailable = customAvail && !customAvail.isAvailable;
 
       days.push(
-        <div
+        <button
           key={day}
+          type="button"
           className={`
             ${styles.day} 
             ${isPast ? styles.disabled : ""} 
@@ -156,10 +157,14 @@ export default function AvailabilityCalendar({
             ${isUnavailable ? styles.unavailable : ""}
           `}
           onClick={() => !isPast && !isUnavailable && handleDateClick(day)}
+          disabled={isPast}
+          aria-label={`${date.toDateString()}${isUnavailable ? ", unavailable" : ""}`}
+          aria-selected={isSelected}
+          aria-disabled={isUnavailable}
         >
           {day}
           {isUnavailable && <span className={styles.dot}></span>}
-        </div>,
+        </button>,
       );
     }
 

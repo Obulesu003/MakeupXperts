@@ -1,19 +1,23 @@
 import { NextRequest, NextResponse } from "next/server";
-import { getServerSession } from "next-auth";
 import { prisma } from "@/lib/prisma";
-import { authOptions } from "@/lib/auth";
+import { 
+  verifyArtistAccess, 
+  auditArtistAction, 
+  artistValidationErrorResponse,
+  getClientIp
+} from "@/lib/artist-utils";
+import { bankDetailsSchema } from "@/lib/validations/artist";
+import { ZodError } from "zod";
 
 // GET - Get artist's bank details
-export async function GET() {
-  const session = await getServerSession(authOptions);
-
-  if (!session || session.user.role !== "ARTIST") {
-    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
-  }
-
+export async function GET(req: NextRequest) {
   try {
+    // Unified auth + rate limiting (sensitive data)
+    const auth = await verifyArtistAccess(req, "artist-sensitive");
+    if (!auth.success) return auth.response;
+
     const artist = await prisma.artist.findUnique({
-      where: { userId: session.user.id },
+      where: { userId: auth.userId },
       include: { bankDetails: true },
     });
 
@@ -21,9 +25,23 @@ export async function GET() {
       return NextResponse.json({ error: "Artist not found" }, { status: 404 });
     }
 
+    // Mask account number for security
+    let maskedDetails = null;
+    if (artist.bankDetails) {
+      const { accountNumber, ...rest } = artist.bankDetails;
+      maskedDetails = {
+        ...rest,
+        accountNumber: accountNumber ? 
+          "XXXX" + accountNumber.slice(-4) : 
+          null,
+        fullAccountNumberLength: accountNumber?.length || 0,
+      };
+    }
+
     return NextResponse.json({
-      bankDetails: artist.bankDetails,
+      bankDetails: maskedDetails,
       hasDetails: !!artist.bankDetails,
+      isVerified: artist.bankDetails?.isVerified || false,
     });
   } catch (error) {
     console.error("Error fetching bank details:", error);
@@ -35,45 +53,48 @@ export async function GET() {
 }
 
 // POST - Add/Update bank details
-export async function POST(request: NextRequest) {
-  const session = await getServerSession(authOptions);
-
-  if (!session || session.user.role !== "ARTIST") {
-    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
-  }
-
+export async function POST(req: NextRequest) {
   try {
-    const body = await request.json();
+    // Unified auth + rate limiting (sensitive operation)
+    const auth = await verifyArtistAccess(req, "artist-sensitive");
+    if (!auth.success) return auth.response;
+
+    const body = await req.json();
+
+    // Validate with Zod schema
+    let validatedData;
+    try {
+      validatedData = bankDetailsSchema.parse(body);
+    } catch (error) {
+      if (error instanceof ZodError) {
+        return artistValidationErrorResponse(error);
+      }
+      throw error;
+    }
+
     const {
       accountHolderName,
       accountNumber,
       bankName,
       ifscCode,
       branchName,
-      upiId,
-    } = body;
+      accountType,
+    } = validatedData;
 
-    // Basic validation
-    if (!accountHolderName || !accountNumber || !bankName || !ifscCode) {
-      return NextResponse.json(
-        {
-          error:
-            "Account holder name, account number, bank name, and IFSC are required",
-        },
-        { status: 400 },
-      );
-    }
-
-    // IFSC validation (basic format check)
-    if (!/^[A-Z]{4}0[A-Z0-9]{6}$/.test(ifscCode.toUpperCase())) {
-      return NextResponse.json(
-        { error: "Invalid IFSC code format" },
-        { status: 400 },
-      );
+    // Additional UPI validation if provided
+    let upiId = body.upiId;
+    if (upiId && typeof upiId === "string") {
+      // Basic UPI format: name@bank
+      if (!/^[\w.-]+@[\w]+$/.test(upiId)) {
+        return NextResponse.json(
+          { error: "Invalid UPI ID format" },
+          { status: 400 }
+        );
+      }
     }
 
     const artist = await prisma.artist.findUnique({
-      where: { userId: session.user.id },
+      where: { userId: auth.userId },
     });
 
     if (!artist) {
@@ -88,9 +109,10 @@ export async function POST(request: NextRequest) {
         accountNumber,
         bankName,
         ifscCode: ifscCode.toUpperCase(),
-        branchName,
-        upiId,
+        branchName: branchName || null,
+        upiId: upiId || null,
         isVerified: false, // Reset verification on update
+        updatedAt: new Date(),
       },
       create: {
         artistId: artist.id,
@@ -98,15 +120,37 @@ export async function POST(request: NextRequest) {
         accountNumber,
         bankName,
         ifscCode: ifscCode.toUpperCase(),
-        branchName,
-        upiId,
+        branchName: branchName || null,
+        upiId: upiId || null,
       },
     });
 
+    // Audit log the bank details update
+    auditArtistAction({
+      action: "bank_details_updated",
+      artistId: auth.artistId,
+      targetId: bankDetails.id,
+      targetType: "bank",
+      details: { 
+        bankName,
+        accountLast4: accountNumber.slice(-4),
+      },
+      ip: getClientIp(req),
+    });
+
+    // Return masked response
     return NextResponse.json({
       success: true,
-      message: "Bank details saved successfully",
-      bankDetails,
+      message: "Bank details saved successfully. Verification pending.",
+      bankDetails: {
+        id: bankDetails.id,
+        accountHolderName: bankDetails.accountHolderName,
+        accountNumber: "XXXX" + accountNumber.slice(-4),
+        bankName: bankDetails.bankName,
+        ifscCode: bankDetails.ifscCode,
+        branchName: bankDetails.branchName,
+        isVerified: bankDetails.isVerified,
+      },
     });
   } catch (error) {
     console.error("Error saving bank details:", error);

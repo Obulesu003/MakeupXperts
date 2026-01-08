@@ -1,30 +1,18 @@
 import { NextRequest, NextResponse } from "next/server";
-import { getServerSession } from "next-auth";
-import { authOptions } from "@/lib/auth";
-import prisma from "@/lib/prisma";
+import { prisma } from "@/lib/prisma";
 import { submitArtistComplaint } from "@/lib/artistProtection";
+import { 
+  verifyArtistAccess, 
+  auditArtistAction, 
+  getClientIp 
+} from "@/lib/artist-utils";
 
 // POST /api/artist/complaints
 export async function POST(request: NextRequest) {
+  const auth = await verifyArtistAccess(request, "artist-write");
+  if (!auth.success) return auth.response;
+
   try {
-    const session = await getServerSession(authOptions);
-
-    if (!session || !session.user) {
-      return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
-    }
-
-    // Verify user is an artist
-    const artist = await prisma.artist.findFirst({
-      where: { userId: session.user.id },
-    });
-
-    if (!artist) {
-      return NextResponse.json(
-        { error: "Forbidden - Artist access required" },
-        { status: 403 },
-      );
-    }
-
     const body = await request.json();
     const { customerId, bookingId, complaintType, description, severity } =
       body;
@@ -39,7 +27,7 @@ export async function POST(request: NextRequest) {
     // SECURITY: Verify the artist has a booking with this customer
     const hasBookingWithCustomer = await prisma.booking.findFirst({
       where: {
-        artistId: artist.id,
+        artistId: auth.artistId,
         customerId: customerId,
       },
     });
@@ -71,7 +59,7 @@ export async function POST(request: NextRequest) {
     }
 
     const result = await submitArtistComplaint({
-      artistId: artist.id,
+      artistId: auth.artistId,
       customerId,
       bookingId,
       complaintType,
@@ -82,6 +70,16 @@ export async function POST(request: NextRequest) {
     if (!result.success) {
       return NextResponse.json({ error: result.message }, { status: 400 });
     }
+
+    // Audit Log
+    auditArtistAction({
+      action: "complaint_filed",
+      artistId: auth.artistId,
+      targetId: result.alertId || customerId,
+      targetType: "reputation_alert",
+      details: { type: complaintType, severity },
+      ip: getClientIp(request),
+    });
 
     return NextResponse.json({
       success: true,
@@ -100,28 +98,13 @@ export async function POST(request: NextRequest) {
 // GET /api/artist/complaints
 // SECURITY FIX: Only show complaints about customers this artist has booked with
 export async function GET(request: NextRequest) {
+  const auth = await verifyArtistAccess(request, "artist-read");
+  if (!auth.success) return auth.response;
+
   try {
-    const session = await getServerSession(authOptions);
-
-    if (!session || !session.user) {
-      return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
-    }
-
-    // Verify user is an artist
-    const artist = await prisma.artist.findFirst({
-      where: { userId: session.user.id },
-    });
-
-    if (!artist) {
-      return NextResponse.json(
-        { error: "Forbidden - Artist access required" },
-        { status: 403 },
-      );
-    }
-
     // SECURITY FIX: Get only customer IDs that this artist has worked with
     const artistBookings = await prisma.booking.findMany({
-      where: { artistId: artist.id },
+      where: { artistId: auth.artistId },
       select: { customerId: true },
       distinct: ["customerId"],
     });

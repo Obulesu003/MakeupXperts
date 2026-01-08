@@ -1,16 +1,17 @@
 import { NextRequest, NextResponse } from "next/server";
-import { getServerSession } from "next-auth";
 import { prisma } from "@/lib/prisma";
-import { authOptions } from "@/lib/auth";
 import { randomBytes } from "crypto";
+import { 
+  verifyArtistAccess, 
+  auditArtistAction, 
+  getClientIp 
+} from "@/lib/artist-utils";
 
 // POST - Artist requests emergency withdrawal
 export async function POST(request: NextRequest) {
-  const session = await getServerSession(authOptions);
-
-  if (!session || session.user.role !== "ARTIST") {
-    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
-  }
+  // Unified Auth + Payout Rate Limiting (strict)
+  const auth = await verifyArtistAccess(request, "artist-payout");
+  if (!auth.success) return auth.response;
 
   try {
     const body = await request.json();
@@ -32,7 +33,7 @@ export async function POST(request: NextRequest) {
 
     // Get artist profile
     const artist = await prisma.artist.findUnique({
-      where: { userId: session.user.id },
+      where: { id: auth.artistId },
       include: { bankDetails: true },
     });
 
@@ -107,6 +108,16 @@ export async function POST(request: NextRequest) {
       });
     });
 
+    // Audit Log
+    auditArtistAction({
+      action: "payout_requested",
+      artistId: auth.artistId,
+      targetId: payout.id,
+      targetType: "payout",
+      details: { amount, type: "EMERGENCY", reason },
+      ip: getClientIp(request),
+    });
+
     // Get admin emails for notification
     const admins = await prisma.user.findMany({
       where: { role: "ADMIN" },
@@ -137,8 +148,6 @@ export async function POST(request: NextRequest) {
       rejectLink
     );
 
-    console.log(`[EMERGENCY PAYOUT] Artist ${artist.fullName} requested ₹${amount}. Token: ${approvalToken}`);
-
     return NextResponse.json({
       success: true,
       message: "Emergency withdrawal request submitted. Admin will review within 10 minutes.",
@@ -149,7 +158,14 @@ export async function POST(request: NextRequest) {
         requestedAt: payout.requestedAt,
       },
     });
-  } catch (error) {
+  } catch (error: any) {
+    // Handle specific transaction errors
+    if (error.message === "Insufficient balance") {
+      return NextResponse.json(
+        { error: "Insufficient balance during transaction" },
+        { status: 400 }
+      );
+    }
     console.error("Error creating emergency payout:", error);
     return NextResponse.json(
       { error: "Failed to create withdrawal request" },
@@ -160,15 +176,12 @@ export async function POST(request: NextRequest) {
 
 // GET - Get artist's payout history
 export async function GET(request: NextRequest) {
-  const session = await getServerSession(authOptions);
-
-  if (!session || session.user.role !== "ARTIST") {
-    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
-  }
+  const auth = await verifyArtistAccess(request, "artist-read");
+  if (!auth.success) return auth.response;
 
   try {
     const artist = await prisma.artist.findUnique({
-      where: { userId: session.user.id },
+      where: { id: auth.artistId },
     });
 
     if (!artist) {

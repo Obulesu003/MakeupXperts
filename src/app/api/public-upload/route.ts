@@ -3,12 +3,21 @@ import { writeFile, mkdir } from "fs/promises";
 import path from "path";
 import { fileTypeFromBuffer } from "file-type";
 
+import { rateLimit, getClientIp, rateLimitResponse } from "@/lib/rate-limit";
+
 /**
  * Public upload endpoint for artist registration (no auth required)
  * Files are stored in public/uploads/registration/{timestamp}-{random}
- * SECURED: Now validates File Magic Bytes to prevent Malware/Spoofing.
+ * SECURED: Validates File Magic Bytes & Enforces Rate Limits.
  */
 export async function POST(request: NextRequest) {
+  // 1. Rate Limit (Critical for public disk write)
+  const ip = getClientIp(request);
+  const limit = await rateLimit(ip, "public-upload"); // Shared key or specific
+  if (!limit.allowed) {
+    return rateLimitResponse(limit.retryAfter);
+  }
+
   try {
     const formData = await request.formData();
     const file = formData.get("file") as File;

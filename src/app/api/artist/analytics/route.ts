@@ -1,18 +1,21 @@
 import { NextRequest, NextResponse } from "next/server";
-import { getServerSession } from "next-auth";
-import { authOptions } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
+import { 
+  verifyArtistAccess,
+  getClientIp 
+} from "@/lib/artist-utils";
+import { rateLimit } from "@/lib/rate-limit";
+import { uuidOrCuidSchema } from "@/lib/validations/artist";
 
 // GET - Fetch artist analytics
 export async function GET(req: NextRequest) {
-  const session = await getServerSession(authOptions);
-  if (!session || session.user.role !== "ARTIST") {
-    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
-  }
-
   try {
+    // Unified auth + rate limiting
+    const auth = await verifyArtistAccess(req, "artist-read");
+    if (!auth.success) return auth.response;
+
     const artist = await prisma.artist.findUnique({
-      where: { userId: session.user.id },
+      where: { userId: auth.userId },
       select: {
         id: true,
         profileViews: true,
@@ -58,7 +61,7 @@ export async function GET(req: NextRequest) {
     );
     const isDaily = dayDiff <= 35;
 
-    // Fetch Recent Bookings in Range
+    // Fetch Recent Bookings in Range (limited)
     const recentBookings = await prisma.booking.findMany({
       where: {
         artistId: artist.id,
@@ -74,6 +77,7 @@ export async function GET(req: NextRequest) {
         amount: true,
       },
       orderBy: { createdAt: "desc" },
+      take: 500, // Cap data for performance
     });
 
     // Aggregate Trend
@@ -179,6 +183,7 @@ export async function GET(req: NextRequest) {
         status: true,
         serviceType: true,
       },
+      take: 1000, // Cap for performance
     });
 
     // Lead Time
@@ -248,7 +253,7 @@ export async function GET(req: NextRequest) {
       avgLeadTime,
       returningRate,
       topServices,
-      transactions: recentBookings.slice(0, 100),
+      transactions: recentBookings.slice(0, 50), // Limit for response size
     });
   } catch (error) {
     console.error("Error fetching analytics:", error);
@@ -262,13 +267,49 @@ export async function GET(req: NextRequest) {
 // POST - Increment view count (called when profile is viewed)
 export async function POST(req: NextRequest) {
   try {
+    // Specialized rate limiting to prevent view inflation
+    const ip = getClientIp(req);
+    const { allowed } = await rateLimit(ip, "artist-read");
+    if (!allowed) {
+      // Silently succeed to not reveal rate limiting
+      return NextResponse.json({ success: true });
+    }
+
     const { artistId, type } = await req.json();
 
+    // Validate artistId format
     if (!artistId) {
       return NextResponse.json(
         { error: "Artist ID required" },
         { status: 400 },
       );
+    }
+
+    try {
+      uuidOrCuidSchema.parse(artistId);
+    } catch {
+      return NextResponse.json(
+        { error: "Invalid artist ID format" },
+        { status: 400 }
+      );
+    }
+
+    // Validate type
+    if (!type || !["view", "inquiry"].includes(type)) {
+      return NextResponse.json(
+        { error: "Invalid tracking type" },
+        { status: 400 }
+      );
+    }
+
+    // Verify artist exists
+    const artist = await prisma.artist.findUnique({
+      where: { id: artistId },
+      select: { id: true },
+    });
+
+    if (!artist) {
+      return NextResponse.json({ success: true }); // Silent fail for non-existent
     }
 
     if (type === "view") {
@@ -285,6 +326,7 @@ export async function POST(req: NextRequest) {
 
     return NextResponse.json({ success: true });
   } catch (error) {
+    console.error("Error tracking analytics:", error);
     return NextResponse.json({ error: "Failed to track" }, { status: 500 });
   }
 }

@@ -3,6 +3,7 @@ import { BlobServiceClient } from "@azure/storage-blob";
 import { getServerSession } from "next-auth";
 import { authOptions } from "@/lib/auth";
 import { fileTypeFromBuffer } from "file-type";
+import { rateLimit, getClientIp, rateLimitResponse } from "@/lib/rate-limit";
 
 // Azure Storage Configuration - REQUIRED for production
 const connectionString = process.env.AZURE_STORAGE_CONNECTION_STRING;
@@ -20,6 +21,13 @@ export async function POST(request: NextRequest) {
 
   if (!session) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  }
+
+  // Rate Limiting (Cost Control)
+  const ip = getClientIp(request);
+  const limit = await rateLimit(ip, "azure-upload");
+  if (!limit.allowed) {
+    return rateLimitResponse(limit.retryAfter);
   }
 
   // PRODUCTION REQUIREMENT: Azure Storage must be configured

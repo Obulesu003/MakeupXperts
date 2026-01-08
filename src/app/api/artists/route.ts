@@ -109,9 +109,6 @@ export async function POST(request: NextRequest) {
         address: body.address,
         city: "Bangalore",
         area: body.area,
-        // location field might not exist in schema based on previous `view_file` of schema (Line 150 Artist model).
-        // Schema has: city, area. No "location".
-        // Removed `location: body.location` to avoid error.
 
         experience: parseInt(body.experience) || 0,
         expertise: Array.isArray(body.expertise)
@@ -154,6 +151,19 @@ export async function POST(request: NextRequest) {
             : null,
         status: "PENDING",
       },
+      include: {
+        user: true, // Fetch user to get email for notification
+      },
+    });
+
+    // Notify Admin
+    import("@/lib/emailNotifications").then(({ sendAdminNewArtistNotification }) => {
+      sendAdminNewArtistNotification(
+        artist.fullName,
+        artist.user.email,
+        artist.phone,
+        artist.city
+      ).catch(console.error);
     });
 
     return NextResponse.json(artist, { status: 201 });

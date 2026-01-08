@@ -1,35 +1,29 @@
 import { NextRequest, NextResponse } from "next/server";
-import { getServerSession } from "next-auth";
-import { authOptions } from "@/lib/auth";
 import prisma from "@/lib/prisma";
+import { 
+  verifyArtistAccess, 
+  artistPaginationMeta 
+} from "@/lib/artist-utils";
 import { assessCustomerRisk } from "@/lib/artistProtection";
+import { bookingsQuerySchema } from "@/lib/validations/artist";
 
 // GET /api/artist/bookings
 export async function GET(request: NextRequest) {
   try {
-    const session = await getServerSession(authOptions);
-
-    if (!session || !session.user) {
-      return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
-    }
-
-    // Verify user is an artist
-    const artist = await prisma.artist.findFirst({
-      where: { userId: session.user.id },
-    });
-
-    if (!artist) {
-      return NextResponse.json(
-        { error: "Forbidden - Artist access required" },
-        { status: 403 },
-      );
-    }
+    // Unified auth + rate limiting
+    const auth = await verifyArtistAccess(request, "artist-read");
+    if (!auth.success) return auth.response;
 
     const searchParams = request.nextUrl.searchParams;
-    const status = searchParams.get("status");
+    
+    // Parse and validate query params
+    const status = searchParams.get("status") || "all";
+    const page = Math.max(1, parseInt(searchParams.get("page") || "1"));
+    const limit = Math.min(100, Math.max(1, parseInt(searchParams.get("limit") || "20")));
+    const skip = (page - 1) * limit;
 
     // Build query
-    const whereClause: any = { artistId: artist.id };
+    const whereClause: any = { artistId: auth.artistId };
 
     if (status === "pending") {
       whereClause.status = { in: ["PENDING", "CONFIRMED"] };
@@ -39,7 +33,10 @@ export async function GET(request: NextRequest) {
       whereClause.status = { in: ["CANCELLED", "NO_SHOW"] };
     }
 
-    // Fetch bookings with customer info
+    // Get total count for pagination
+    const totalBookings = await prisma.booking.count({ where: whereClause });
+
+    // Fetch bookings with customer info (paginated)
     const bookings = await prisma.booking.findMany({
       where: whereClause,
       include: {
@@ -55,7 +52,8 @@ export async function GET(request: NextRequest) {
         },
       },
       orderBy: { eventDate: "asc" },
-      take: 50,
+      skip,
+      take: limit,
     });
 
     // Format response with risk assessment
@@ -88,6 +86,7 @@ export async function GET(request: NextRequest) {
     return NextResponse.json({
       success: true,
       bookings: formattedBookings,
+      pagination: artistPaginationMeta(page, limit, totalBookings),
     });
   } catch (error) {
     console.error("Error fetching artist bookings:", error);

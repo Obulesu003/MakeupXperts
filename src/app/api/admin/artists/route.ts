@@ -1,20 +1,42 @@
 import { NextRequest, NextResponse } from "next/server";
-import { getServerSession } from "next-auth";
-import { authOptions } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
+import { 
+  verifyAdminAccess, 
+  auditLog, 
+  paginationMeta,
+  validationErrorResponse,
+  isValidId,
+  invalidIdResponse 
+} from "@/lib/admin-utils";
+import { 
+  updateArtistSchema, 
+  artistFilterSchema,
+  paginationSchema 
+} from "@/lib/validations/admin";
+import { getClientIp } from "@/lib/rate-limit";
 
-// GET - Fetch all artists with filters
+// GET - Fetch all artists with filters and pagination
 export async function GET(req: NextRequest) {
-  const session = await getServerSession(authOptions);
-  if (!session || session.user.role !== "ADMIN") {
-    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
-  }
+  const auth = await verifyAdminAccess(req, "admin-read");
+  if (!auth.success) return auth.response;
 
   try {
     const { searchParams } = new URL(req.url);
-    const status = searchParams.get("status"); // PENDING, APPROVED, SUSPENDED
-    const search = searchParams.get("search");
-    const featured = searchParams.get("featured");
+    
+    // Parse and validate query params
+    const filters = artistFilterSchema.safeParse({
+      status: searchParams.get("status"),
+      featured: searchParams.get("featured"),
+      search: searchParams.get("search"),
+    });
+    
+    const pagination = paginationSchema.safeParse({
+      page: searchParams.get("page"),
+      limit: searchParams.get("limit"),
+    });
+    
+    const { page, limit } = pagination.success ? pagination.data : { page: 1, limit: 20 };
+    const { status, featured, search } = filters.success ? filters.data : {};
 
     const where: any = {};
 
@@ -34,19 +56,24 @@ export async function GET(req: NextRequest) {
       ];
     }
 
-    const artists = await prisma.artist.findMany({
-      where,
-      include: {
-        user: { select: { email: true, profilePicture: true } },
-        _count: { select: { bookings: true, reviews: true } },
-      },
-      orderBy: { createdAt: "desc" },
-    });
-    // Note: Default findMany returns all scalar fields (pricing, docs, etc.) so no need to explicitly select them unless we want to exclude.
-    // However, I want to ensure `user.profilePicture` is available if needed.
-    // And I should double check if `socialLinks` which is a stringified JSON is handled correctly by the frontend (yes, the modal handles parsing).
+    const [artists, total] = await Promise.all([
+      prisma.artist.findMany({
+        where,
+        include: {
+          user: { select: { email: true, profilePicture: true } },
+          _count: { select: { bookings: true, reviews: true } },
+        },
+        orderBy: { createdAt: "desc" },
+        skip: (page - 1) * limit,
+        take: limit,
+      }),
+      prisma.artist.count({ where }),
+    ]);
 
-    return NextResponse.json(artists);
+    return NextResponse.json({
+      data: artists,
+      pagination: paginationMeta(page, limit, total),
+    });
   } catch (error) {
     console.error("Error fetching artists:", error);
     return NextResponse.json(
@@ -58,33 +85,80 @@ export async function GET(req: NextRequest) {
 
 // PATCH - Update artist (status, featured)
 export async function PATCH(req: NextRequest) {
-  const session = await getServerSession(authOptions);
-  if (!session || session.user.role !== "ADMIN") {
-    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
-  }
+  const auth = await verifyAdminAccess(req, "admin-write");
+  if (!auth.success) return auth.response;
 
   try {
     const body = await req.json();
-    const { id, status, featured } = body;
-
-    if (!id) {
-      return NextResponse.json(
-        { error: "Artist ID required" },
-        { status: 400 },
-      );
+    
+    // Validate request body
+    const validation = updateArtistSchema.safeParse(body);
+    if (!validation.success) {
+      return validationErrorResponse(validation.error);
     }
+    
+    const { id, status, featured } = validation.data;
 
+    // Build update data
     const updateData: any = {};
     if (status !== undefined) updateData.status = status;
     if (featured !== undefined) updateData.featured = featured;
 
+    if (Object.keys(updateData).length === 0) {
+      return NextResponse.json(
+        { error: "No update fields provided" },
+        { status: 400 }
+      );
+    }
+
     const artist = await prisma.artist.update({
       where: { id },
       data: updateData,
+      include: {
+        user: true, // Fetch user to get email for notification
+      },
     });
 
-    return NextResponse.json(artist);
-  } catch (error) {
+    // Notify Artist on Status Change
+    if (status && artist.user?.email) {
+      import("@/lib/emailNotifications").then(
+        ({ sendArtistWelcomeEmail, sendArtistRejectionEmail }) => {
+          if (status === "APPROVED") {
+            sendArtistWelcomeEmail(artist.user.email, artist.fullName).catch(
+              console.error,
+            );
+          } else if (status === "REJECTED" || status === "SUSPENDED") {
+            const reason = "Profile does not meet criteria or violated terms."; // You might want to pass a specific reason in the body if available
+            sendArtistRejectionEmail(
+              artist.user.email,
+              artist.fullName,
+              reason,
+            ).catch(console.error);
+          }
+        },
+      );
+    }
+
+    // Audit log
+    const action = status === "APPROVED" ? "artist_approved" 
+      : status === "SUSPENDED" ? "artist_suspended"
+      : featured ? "artist_featured"
+      : "artist_approved"; // default
+      
+    auditLog({
+      action,
+      adminId: auth.adminId,
+      targetId: id,
+      targetType: "artist",
+      details: { status, featured },
+      ip: getClientIp(req),
+    });
+
+    return NextResponse.json({ success: true, artist });
+  } catch (error: any) {
+    if (error.code === "P2025") {
+      return NextResponse.json({ error: "Artist not found" }, { status: 404 });
+    }
     console.error("Error updating artist:", error);
     return NextResponse.json(
       { error: "Failed to update artist" },
@@ -95,27 +169,34 @@ export async function PATCH(req: NextRequest) {
 
 // DELETE - Remove artist
 export async function DELETE(req: NextRequest) {
-  const session = await getServerSession(authOptions);
-  if (!session || session.user.role !== "ADMIN") {
-    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
-  }
+  const auth = await verifyAdminAccess(req, "admin-delete");
+  if (!auth.success) return auth.response;
 
   try {
     const { searchParams } = new URL(req.url);
     const id = searchParams.get("id");
 
-    if (!id) {
-      return NextResponse.json(
-        { error: "Artist ID required" },
-        { status: 400 },
-      );
+    if (!isValidId(id)) {
+      return invalidIdResponse("Artist ID");
     }
 
     // Delete artist (cascades to user due to schema)
     await prisma.artist.delete({ where: { id } });
 
+    // Audit log
+    auditLog({
+      action: "artist_deleted",
+      adminId: auth.adminId,
+      targetId: id,
+      targetType: "artist",
+      ip: getClientIp(req),
+    });
+
     return NextResponse.json({ success: true });
-  } catch (error) {
+  } catch (error: any) {
+    if (error.code === "P2025") {
+      return NextResponse.json({ error: "Artist not found" }, { status: 404 });
+    }
     console.error("Error deleting artist:", error);
     return NextResponse.json(
       { error: "Failed to delete artist" },

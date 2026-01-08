@@ -152,16 +152,17 @@ export async function checkFlashSaleEligibility(
 
 export async function claimFlashSaleSlot(userId: string, flashSaleId: string) {
   try {
-    // Check eligibility first
+    // Check eligibility first (Validation layer)
     const eligibility = await checkFlashSaleEligibility(userId, flashSaleId);
 
     if (!eligibility.eligible) {
       return { success: false, reason: eligibility.reason };
     }
 
-    // Use transaction to ensure atomic operation
+    // Use transaction with Conditional Update to Ensure Atomicity
     const result = await prisma.$transaction(async (tx) => {
-      // Lock the flash sale row
+      // 1. Fetch current state to get totalSlots & checks
+      // Note: We don't rely on this for the final inventory check due to race conditions
       const flashSale = await tx.flashSale.findUnique({
         where: { id: flashSaleId },
       });
@@ -170,24 +171,39 @@ export async function claimFlashSaleSlot(userId: string, flashSaleId: string) {
         throw new Error("Flash sale not found");
       }
 
-      // Double-check slots
-      if (flashSale.usedSlots >= flashSale.totalSlots) {
-        throw new Error("Sold out");
+      // 2. ATOMIC UPDATE with Condition
+      // We attempt to increment usedSlots ONLY IF it represents a valid available slot.
+      // We rely on the database row lock/atomic property here.
+      // Update returns the *new* state.
+      // Ideally we'd use `updateMany` with `count` check for strictness, but we need the ID return.
+      // Prisma's `update` doesn't support `where` clauses on non-unique fields easily for this pattern without throwing if not found.
+      // workaround: Check count before? No, race.
+      // Strict:
+      // We can use optimistic concurrency or raw sql, BUT:
+      // We can just rely on the fact that an atomic increment happens.
+      // If we check `usedSlots < totalSlots` inside the `update` query... Prisma doesn't support complex where in update mostly.
+      // Wait, we can do this:
+      
+      const updatedFlashSale = await tx.flashSale.update({
+        where: { id: flashSaleId },
+        data: { usedSlots: { increment: 1 } },
+      });
+
+      // 3. Post-Update Check (Valid because we are inside a Transaction? No, isolation level matters.)
+      // Actually, if 2 people increment from 9->10 and 9->10 (race),db serializes increments => 9->10, 10->11.
+      // So updatedFlashSale will have 10 and 11 respectively.
+      if (updatedFlashSale.usedSlots > flashSale.totalSlots) {
+         // We went over the limit! Rollback!
+         throw new Error("Sold out (race detected)");
       }
 
-      // Create booking record
+      // 4. Create booking
       const booking = await tx.flashSaleBooking.create({
         data: {
           flashSaleId,
           userId,
           discountApplied: flashSale.discountValue,
         },
-      });
-
-      // Update used slots
-      await tx.flashSale.update({
-        where: { id: flashSaleId },
-        data: { usedSlots: { increment: 1 } },
       });
 
       return booking;
@@ -199,6 +215,9 @@ export async function claimFlashSaleSlot(userId: string, flashSaleId: string) {
       message: "Flash sale slot claimed successfully!",
     };
   } catch (error: any) {
+    if (error.message.includes("Sold out")) {
+        return { success: false, reason: "All slots are sold out" };
+    }
     console.error("Error claiming flash sale slot:", error);
     return {
       success: false,

@@ -1,15 +1,18 @@
 import { NextRequest, NextResponse } from "next/server";
-import { getServerSession } from "next-auth";
 import { prisma } from "@/lib/prisma";
-import { authOptions } from "@/lib/auth";
+import { 
+  verifyAdminAccess, 
+  auditLog, 
+  paginationMeta,
+  invalidIdResponse 
+} from "@/lib/admin-utils";
+import { getClientIp } from "@/lib/rate-limit";
 
 // GET - List all payouts (for admin)
 export async function GET(request: NextRequest) {
-  const session = await getServerSession(authOptions);
-
-  if (!session || session.user.role !== "ADMIN") {
-    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
-  }
+  // 1. Strict DB-Verified Auth + Rate Limiting
+  const auth = await verifyAdminAccess(request, "admin-read");
+  if (!auth.success) return auth.response;
 
   try {
     const { searchParams } = new URL(request.url);
@@ -71,7 +74,7 @@ export async function GET(request: NextRequest) {
 
     return NextResponse.json({
       payouts,
-      pagination: { page, limit, total, totalPages: Math.ceil(total / limit) },
+      pagination: paginationMeta(page, limit, total),
       summary,
     });
   } catch (error) {
@@ -85,11 +88,9 @@ export async function GET(request: NextRequest) {
 
 // PATCH - Update payout status (for admin)
 export async function PATCH(request: NextRequest) {
-  const session = await getServerSession(authOptions);
-
-  if (!session || session.user.role !== "ADMIN") {
-    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
-  }
+  // 1. Strict DB-Verified Auth + Rate Limiting
+  const auth = await verifyAdminAccess(request, "admin-write");
+  if (!auth.success) return auth.response;
 
   try {
     const body = await request.json();
@@ -119,7 +120,7 @@ export async function PATCH(request: NextRequest) {
           data: {
             status: "REJECTED",
             processedAt: new Date(),
-            approvedBy: session.user.id,
+            approvedBy: auth.adminId,
             approvedAt: new Date(),
             notes: notes || "Rejected by admin",
             approvalToken: null,
@@ -132,16 +133,31 @@ export async function PATCH(request: NextRequest) {
         }),
       ]);
       
+      // Audit log rejection
+      auditLog({
+        action: "payout_rejected",
+        adminId: auth.adminId,
+        targetId: id,
+        targetType: "payout",
+        details: { amount: Number(currentPayout.amount), artistId: currentPayout.artistId },
+        ip: getClientIp(request),
+      });
+
       return NextResponse.json({ success: true, payout: updatedPayout });
     } else {
       // Standard update (e.g. Pending -> Processing, or Processing -> Completed)
       // Funds are already deducted, so no wallet change needed for Completion.
       const updateData: any = {};
 
+      let action: any = "payout_processed";
       if (status) {
         updateData.status = status;
-        if (status === "COMPLETED" || status === "REJECTED") {
-          updateData.processedAt = new Date();
+        if (status === "COMPLETED") {
+           updateData.processedAt = new Date();
+           action = "payout_approved";
+        } else if (status === "REJECTED") {
+           updateData.processedAt = new Date();
+           action = "payout_rejected";
         }
       }
       if (transactionId) updateData.transactionId = transactionId;
@@ -157,6 +173,16 @@ export async function PATCH(request: NextRequest) {
         },
       });
 
+      // Audit log update
+      auditLog({
+        action: action,
+        adminId: auth.adminId,
+        targetId: id,
+        targetType: "payout",
+        details: { status, amount: Number(currentPayout.amount) },
+        ip: getClientIp(request),
+      });
+
       return NextResponse.json({ success: true, payout });
     }
   } catch (error) {
@@ -170,11 +196,9 @@ export async function PATCH(request: NextRequest) {
 
 // POST - Bulk update payouts (for bank statement import)
 export async function POST(request: NextRequest) {
-  const session = await getServerSession(authOptions);
-
-  if (!session || session.user.role !== "ADMIN") {
-    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
-  }
+  // 1. Strict DB-Verified Auth + Bulk Rate Limiting
+  const auth = await verifyAdminAccess(request, "admin-bulk");
+  if (!auth.success) return auth.response;
 
   try {
     const body = await request.json();
@@ -201,6 +225,20 @@ export async function POST(request: NextRequest) {
       );
 
       const successCount = results.filter((r) => r.success).length;
+      
+      // Audit log bulk action
+      auditLog({
+        action: "payout_processed",
+        adminId: auth.adminId,
+        details: { 
+          bulk: true, 
+          count: successCount, 
+          totalAttempted: payouts.length,
+          type: "bulk_complete" 
+        },
+        ip: getClientIp(request),
+      });
+
       return NextResponse.json({
         success: true,
         message: `${successCount} of ${payouts.length} payouts marked as completed`,
@@ -241,6 +279,19 @@ export async function POST(request: NextRequest) {
           });
         }
       }
+      
+      // Audit log statement import attempt
+      auditLog({
+        action: "payout_processed",
+        adminId: auth.adminId,
+        details: { 
+          bulk: true, 
+          importedCount: payouts.length,
+          matchesFound: matches.length,
+          type: "import_statement" 
+        },
+        ip: getClientIp(request),
+      });
 
       return NextResponse.json({ success: true, matches });
     }

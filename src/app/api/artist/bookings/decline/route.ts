@@ -1,7 +1,10 @@
 import { NextRequest, NextResponse } from "next/server";
-import { getServerSession } from "next-auth";
-import { authOptions } from "@/lib/auth";
-import prisma from "@/lib/prisma";
+import { prisma } from "@/lib/prisma";
+import { 
+  verifyArtistAccess, 
+  auditArtistAction, 
+  getClientIp 
+} from "@/lib/artist-utils";
 import {
   canArtistDeclineBooking,
   declineBookingDueToRisk,
@@ -9,25 +12,11 @@ import {
 
 // POST /api/artist/bookings/decline
 export async function POST(request: NextRequest) {
+  // Unified Auth + Rate Limiting
+  const auth = await verifyArtistAccess(request, "artist-write");
+  if (!auth.success) return auth.response;
+
   try {
-    const session = await getServerSession(authOptions);
-
-    if (!session || !session.user) {
-      return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
-    }
-
-    // Verify user is an artist
-    const artist = await prisma.artist.findFirst({
-      where: { userId: session.user.id },
-    });
-
-    if (!artist) {
-      return NextResponse.json(
-        { error: "Forbidden - Artist access required" },
-        { status: 403 },
-      );
-    }
-
     const body = await request.json();
     const { bookingId, reason } = body;
 
@@ -38,7 +27,7 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    // Get booking details
+    // Get booking details and verify ownership
     const booking = await prisma.booking.findUnique({
       where: { id: bookingId },
       include: { customer: true },
@@ -48,8 +37,8 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ error: "Booking not found" }, { status: 404 });
     }
 
-    // Verify this booking belongs to the artist
-    if (booking.artistId !== artist.id) {
+    // Verify this booking belongs to the artist (Double check, although verify checked user role)
+    if (booking.artistId !== auth.artistId) {
       return NextResponse.json(
         { error: "Forbidden - Not your booking" },
         { status: 403 },
@@ -58,7 +47,7 @@ export async function POST(request: NextRequest) {
 
     // Check if artist can decline
     const canDecline = await canArtistDeclineBooking(
-      artist.id,
+      auth.artistId,
       booking.customerId,
       bookingId,
     );
@@ -72,7 +61,7 @@ export async function POST(request: NextRequest) {
 
     // Decline the booking
     const result = await declineBookingDueToRisk(
-      artist.id,
+      auth.artistId,
       booking.customerId,
       bookingId,
       reason || canDecline.reason || "Artist declined",
@@ -81,6 +70,16 @@ export async function POST(request: NextRequest) {
     if (!result.success) {
       return NextResponse.json({ error: result.message }, { status: 400 });
     }
+
+    // Audit Log
+    auditArtistAction({
+      action: "booking_declined",
+      artistId: auth.artistId,
+      targetId: bookingId,
+      targetType: "booking",
+      details: { reason, autoDeclined: canDecline.autoDecline },
+      ip: getClientIp(request),
+    });
 
     return NextResponse.json({
       success: true,

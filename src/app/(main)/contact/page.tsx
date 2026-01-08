@@ -93,7 +93,7 @@ export default function ContactPage() {
             <span className={styles.filled}>US</span>
           </h1>
           <p className={styles.subtitle}>
-            Have We&apos;d love to hear from you!.
+            Have questions? We&apos;d love to hear from you!
           </p>
         </div>
       </section>

@@ -45,6 +45,8 @@
 }
 
 .day {
+  background: transparent;
+  border: none;
   aspect-ratio: 1;
   display: flex;
   align-items: center;

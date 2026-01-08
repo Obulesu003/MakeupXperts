@@ -1,28 +1,13 @@
 import { NextRequest, NextResponse } from "next/server";
-import { getServerSession } from "next-auth";
-import { authOptions } from "@/lib/auth";
 import prisma from "@/lib/prisma";
+import { verifyAdminAccess } from "@/lib/admin-utils";
 
 // GET /api/admin/analytics
 export async function GET(request: NextRequest) {
+  const auth = await verifyAdminAccess(request, "admin-read");
+  if (!auth.success) return auth.response;
+
   try {
-    const session = await getServerSession(authOptions);
-
-    if (!session || !session.user) {
-      return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
-    }
-
-    const user = await prisma.user.findUnique({
-      where: { id: session.user.id },
-      select: { role: true },
-    });
-
-    if (user?.role !== "ADMIN") {
-      return NextResponse.json(
-        { error: "Forbidden - Admin access required" },
-        { status: 403 },
-      );
-    }
 
     const searchParams = request.nextUrl.searchParams;
     const periodDays = parseInt(searchParams.get("period") || "30");

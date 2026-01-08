@@ -1,11 +1,10 @@
 import { NextRequest, NextResponse } from "next/server";
-import { getServerSession } from "next-auth";
-import { authOptions } from "@/lib/auth";
 import prisma from "@/lib/prisma";
 import {
   assessCustomerRisk,
   getCustomerHistoryForArtist,
 } from "@/lib/artistProtection";
+import { verifyArtistAccess } from "@/lib/artist-utils";
 
 // GET /api/artist/customer-risk/[customerId]
 export async function GET(
@@ -13,25 +12,12 @@ export async function GET(
   props: { params: Promise<{ customerId: string }> },
 ) {
   const params = await props.params;
+  
+  // Unified Auth (Use 'read' scope)
+  const auth = await verifyArtistAccess(request, "artist-read");
+  if (!auth.success) return auth.response;
+
   try {
-    const session = await getServerSession(authOptions);
-
-    if (!session || !session.user) {
-      return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
-    }
-
-    // Verify user is an artist
-    const artist = await prisma.artist.findFirst({
-      where: { userId: session.user.id },
-    });
-
-    if (!artist) {
-      return NextResponse.json(
-        { error: "Forbidden - Artist access required" },
-        { status: 403 },
-      );
-    }
-
     const { customerId } = params;
 
     // Get customer risk profile
@@ -40,9 +26,13 @@ export async function GET(
     // Get customer history for this artist
     const customerHistory = await getCustomerHistoryForArtist(
       customerId,
-      artist.id,
+      auth.artistId,
     );
 
+    // SECURITY: If artist has never booked this customer, and customer logic returns null,
+    // we should evaluate if we return 404.
+    // getCustomerHistoryForArtist checks bookings.
+    
     if (!customerHistory) {
       return NextResponse.json(
         { error: "Customer not found" },

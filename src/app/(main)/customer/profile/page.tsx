@@ -4,6 +4,7 @@ import { useState, useEffect } from "react";
 import { useSession } from "next-auth/react";
 import { useRouter } from "next/navigation";
 import styles from "./page.module.css";
+import ImageUpload from "@/components/ImageUpload";
 
 interface ProfileData {
   name: string;
@@ -20,6 +21,7 @@ interface ProfileData {
   nextTier?: string;
   memberSince: string;
   referralCode?: string;
+  profilePicture?: string;
 }
 
 export default function CustomerProfilePage() {
@@ -34,6 +36,7 @@ export default function CustomerProfilePage() {
     name: "",
     phone: "",
     dateOfBirth: "",
+    profilePicture: "",
   });
   const [saving, setSaving] = useState(false);
 
@@ -62,6 +65,7 @@ export default function CustomerProfilePage() {
             name: data.profile.name || "",
             phone: data.profile.phone || "",
             dateOfBirth: data.profile.dateOfBirth || "",
+            profilePicture: data.profile.profilePicture || "",
           });
         }
       }
@@ -148,13 +152,32 @@ export default function CustomerProfilePage() {
       <div className={styles.profileContent}>
         {/* Profile Header */}
         <div className={styles.header}>
+            <button 
+                onClick={() => router.push("/customer/dashboard")}
+                className={styles.backButtonAbsolute}
+                style={{ position: 'absolute', top: 20, left: 20, background: 'none', border: 'none', color: 'white', cursor: 'pointer', display: 'flex', alignItems: 'center', gap: '5px' }}
+            >
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" style={{width: 20, height: 20}}>
+                    <path d="M19 12H5M12 19l-7-7 7-7"/>
+                </svg>
+                Back
+            </button>
           <div className={styles.headerInfo}>
             <div className={styles.avatar}>
-              {profile?.name?.charAt(0).toUpperCase() || "U"}
+              {profile?.profilePicture ? (
+                  <img src={profile.profilePicture} alt={profile.name} style={{width: '100%', height: '100%', objectFit: 'cover', borderRadius: '50%'}} />
+              ) : (
+                  profile?.name?.charAt(0).toUpperCase() || "U"
+              )}
             </div>
             <div className={styles.headerText}>
               <h1 className={styles.name}>{profile?.name || "Customer"}</h1>
               <p className={styles.email}>{profile?.email}</p>
+              {profile?.referralCode && (
+                  <p className={styles.referralCode} style={{ fontSize: '0.9rem', color: 'var(--color-primary)', marginTop: '4px' }}>
+                      Referral Code: <strong>{profile.referralCode}</strong>
+                  </p>
+              )}
               {profile?.memberSince && (
                 <span className={styles.memberSince}>
                   <svg
@@ -357,7 +380,16 @@ export default function CustomerProfilePage() {
 
             {editing ? (
               <div className={styles.editForm}>
-                <div className={styles.formGroup}>
+                  <div className={styles.formGroup} style={{ marginBottom: '24px' }}>
+                     <label>Profile Picture</label>
+                     <ImageUpload
+                         label="Change Photo"
+                         currentImage={formData.profilePicture}
+                         onUpload={(url) => setFormData(prev => ({ ...prev, profilePicture: url }))}
+                         folder="profile-pictures"
+                     />
+                  </div>
+                  <div className={styles.formGroup}>
                   <label>Full Name</label>
                   <input
                     type="text"

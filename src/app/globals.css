@@ -40,6 +40,7 @@ body {
   --color-gold: #c9a962;
   --color-gold-light: #d4b978;
   --color-gold-dark: #a88c4f;
+  --color-gold-text: #8e7025; /* AA Compliant (4.5:1+) on White */
 
   /* Background Colors */
   --color-black: #0a0a0a;
@@ -159,6 +160,10 @@ body {
   --z-overlay: 300;
   --z-modal: 400;
   --z-toast: 500;
+
+  /* Header Heights */
+  --header-height-desktop: 120px;
+  --header-height-mobile: 80px;
 }
 
 /* =========================================
@@ -206,7 +211,7 @@ h6 {
 }
 
 .text-gold {
-  color: var(--color-gold);
+  color: var(--color-gold-text);
 }
 
 .text-muted {

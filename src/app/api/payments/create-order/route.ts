@@ -5,16 +5,39 @@ import { authOptions } from "@/lib/auth";
 import { rateLimit, getClientIp, rateLimitResponse } from "@/lib/rate-limit";
 import { logger } from "@/lib/logger";
 import Razorpay from "razorpay";
+import { checkIdempotency, saveIdempotency, idempotencyResponse, lockIdempotency } from "@/lib/idempotency";
 
 /**
  * POST - Create Razorpay order for booking payment
  * PRODUCTION MODE: Razorpay credentials required, no mock fallback
+ * SUPPORTS: Idempotency-Key header for safe retries
  */
 export async function POST(request: NextRequest) {
   const session = await getServerSession(authOptions);
 
   if (!session) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  }
+
+  // Idempotency Check (Before Rate Limit to save resources)
+  const idempotencyKey = request.headers.get("Idempotency-Key");
+  if (idempotencyKey) {
+    const cached = await checkIdempotency(idempotencyKey);
+    if (cached) {
+      if (cached.status === 202) {
+        // Still processing
+        return NextResponse.json({ error: "Request is currently being processed" }, { status: 409 });
+      }
+      return idempotencyResponse(cached);
+    }
+    
+    // Attempt to acquire lock
+    // If we can't lock, it means another request just started processing it (race condition won by other)
+    // imports need to be updated to include lockIdempotency
+    const locked = await lockIdempotency(idempotencyKey);
+    if (!locked) {
+       return NextResponse.json({ error: "Request check conflict. Please retry." }, { status: 409 });
+    }
   }
 
   // Rate Limiting
@@ -123,12 +146,19 @@ export async function POST(request: NextRequest) {
       orderId: order.id,
     });
 
-    return NextResponse.json({
+    const responseBody = {
       orderId: order.id,
       amount: order.amount,
       currency: order.currency,
       keyId: RAZORPAY_KEY_ID,
-    });
+    };
+
+    // Save Idempotency
+    if (idempotencyKey) {
+      await saveIdempotency(idempotencyKey, 200, responseBody);
+    }
+
+    return NextResponse.json(responseBody);
   } catch (error: any) {
     logger.error("[PAYMENT] Order creation error:", { error: error.message || error, bookingId });
     

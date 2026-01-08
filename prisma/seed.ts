@@ -14,18 +14,25 @@ async function main() {
   await prisma.user.deleteMany();
 
   const hashedPassword = await bcrypt.hash('password123', 10);
-
-  // Create Admin User
-  const admin = await prisma.user.create({
-    data: {
-      email: 'admin@makeupkxperts.com',
-      password: hashedPassword,
-      name: 'Admin User',
-      phone: '+919876543210',
+  
+  // Create Specific Admin User
+  const adminPassword = await bcrypt.hash('@ccesseR831', 10);
+  const admin = await prisma.user.upsert({
+    where: { email: 'makeupxpert.in@gmail.com' },
+    update: {
+      password: adminPassword,
+      role: 'ADMIN', // Ensure role is ADMIN
+      name: 'Super Admin',
+    },
+    create: {
+      email: 'makeupxpert.in@gmail.com',
+      password: adminPassword,
+      name: 'Super Admin',
+      phone: '+910000000000',
       role: 'ADMIN',
     },
   });
-  console.log('✅ Created Admin:', admin.email);
+  console.log('✅ Created/Updated Admin:', admin.email);
 
   // Create Customer Users
   const customers = await Promise.all([

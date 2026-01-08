@@ -101,6 +101,7 @@ model User {
   reviewVotes       ReviewVote[]
   transformations   TransformationGallery[]
   campaignUsage     CampaignUsage[]
+  campaignEmails    CampaignEmailHistory[]
 
   // Admin Internal
   adminNotes String? // For internal staff notes
@@ -881,6 +882,7 @@ model SeasonalCampaign {
   createdAt DateTime @default(now())
 
   campaignUsage CampaignUsage[]
+  emailHistory  CampaignEmailHistory[]
 
   @@index([isActive])
   @@index([startDate, endDate])
@@ -898,6 +900,19 @@ model CampaignUsage {
 
   createdAt DateTime @default(now())
 
+  @@index([campaignId])
+}
+
+model CampaignEmailHistory {
+  id         String           @id @default(cuid())
+  campaignId String
+  campaign   SeasonalCampaign @relation(fields: [campaignId], references: [id])
+  userId     String
+  user       User             @relation(fields: [userId], references: [id])
+
+  sentAt DateTime @default(now())
+
+  @@unique([campaignId, userId])
   @@index([campaignId])
 }
 

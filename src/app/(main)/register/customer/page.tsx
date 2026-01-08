@@ -2,7 +2,7 @@
 
 import { useState, useRef, useEffect } from "react";
 import { useRouter } from "next/navigation";
-import { useSession } from "next-auth/react";
+import { useSession, signIn } from "next-auth/react";
 import Link from "next/link";
 import styles from "./page.module.css";
 import { BANGALORE_LOCATIONS, OCCASIONS } from "@/lib/constants";
@@ -248,7 +248,19 @@ export default function CustomerRegisterPage() {
         const data = await res.json();
 
         if (res.ok) {
-          router.push("/login?registered=true");
+          // Auto-login after successful registration
+          const loginResult = await signIn("credentials", {
+            redirect: false,
+            email: formData.email,
+            password: formData.password,
+          });
+
+          if (loginResult?.ok) {
+            router.push("/customer/dashboard?welcome=true");
+          } else {
+            // Fallback if auto-login fails
+            router.push("/login?registered=true");
+          }
         } else {
           setError(data.error || "Registration failed");
         }

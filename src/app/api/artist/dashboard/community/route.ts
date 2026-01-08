@@ -1,17 +1,14 @@
 import { NextRequest, NextResponse } from "next/server";
-import { getServerSession } from "next-auth";
-import { authOptions } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
+import { verifyArtistAccess } from "@/lib/artist-utils";
 
 export async function GET(req: NextRequest) {
-  try {
-    const session = await getServerSession(authOptions);
-    if (!session || session.user.role !== "ARTIST") {
-      return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
-    }
+  const auth = await verifyArtistAccess(req, "artist-read");
+  if (!auth.success) return auth.response;
 
+  try {
     const artist = await prisma.artist.findUnique({
-      where: { userId: session.user.id },
+      where: { id: auth.artistId },
       include: {
         _count: {
           select: {

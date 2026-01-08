@@ -1,32 +1,32 @@
 import { NextRequest, NextResponse } from "next/server";
-import { getServerSession } from "next-auth";
-import { authOptions } from "@/lib/auth";
 import prisma from "@/lib/prisma";
+import { verifyAdminAccess, paginationMeta } from "@/lib/admin-utils";
+import { paginationSchema } from "@/lib/validations/admin";
+import { z } from "zod";
+
+const filterSchema = z.object({
+  filter: z.enum(["all", "unresolved", "critical", "high"]).default("unresolved"),
+});
 
 // GET /api/admin/reputation
 export async function GET(request: NextRequest) {
+  const auth = await verifyAdminAccess(request, "admin-read");
+  if (!auth.success) return auth.response;
+
   try {
-    const session = await getServerSession(authOptions);
-
-    if (!session || !session.user) {
-      return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
-    }
-
-    // Check if user is admin
-    const user = await prisma.user.findUnique({
-      where: { id: session.user.id },
-      select: { role: true },
-    });
-
-    if (user?.role !== "ADMIN") {
-      return NextResponse.json(
-        { error: "Forbidden - Admin access required" },
-        { status: 403 },
-      );
-    }
-
     const searchParams = request.nextUrl.searchParams;
-    const filter = searchParams.get("filter") || "unresolved";
+    
+    // Parse filters and pagination
+    const filterResult = filterSchema.safeParse({
+      filter: searchParams.get("filter"),
+    });
+    const filter = filterResult.success ? filterResult.data.filter : "unresolved";
+    
+    const pagination = paginationSchema.safeParse({
+      page: searchParams.get("page"),
+      limit: searchParams.get("limit"),
+    });
+    const { page, limit } = pagination.success ? pagination.data : { page: 1, limit: 50 };
 
     // Build query based on filter
     const whereClause: any = {};
@@ -34,37 +34,46 @@ export async function GET(request: NextRequest) {
       whereClause.isResolved = false;
     } else if (filter === "critical") {
       whereClause.severity = "CRITICAL";
+      whereClause.isResolved = false;
+    } else if (filter === "high") {
+      whereClause.severity = { in: ["CRITICAL", "HIGH"] };
+      whereClause.isResolved = false;
     }
 
     // Fetch alerts with user info
-    const alerts = await prisma.reputationAlert.findMany({
-      where: whereClause,
-      include: {
-        user: {
-          select: {
-            id: true,
-            name: true,
-            email: true,
-            phone: true,
-            customerTier: true,
-            customerStatus: true,
-            reputationScore: true,
-            totalBookings: true,
-            totalSpent: true,
+    const [alerts, total] = await Promise.all([
+      prisma.reputationAlert.findMany({
+        where: whereClause,
+        include: {
+          user: {
+            select: {
+              id: true,
+              name: true,
+              email: true,
+              phone: true,
+              customerTier: true,
+              customerStatus: true,
+              reputationScore: true,
+              totalBookings: true,
+              totalSpent: true,
+            },
           },
         },
-      },
-      orderBy: [{ severity: "desc" }, { createdAt: "desc" }],
-      take: 100,
-    });
+        orderBy: [{ severity: "desc" }, { createdAt: "desc" }],
+        skip: (page - 1) * limit,
+        take: limit,
+      }),
+      prisma.reputationAlert.count({ where: whereClause }),
+    ]);
 
     // Calculate stats
     const stats = await calculateDashboardStats();
 
     return NextResponse.json({
       success: true,
-      alerts,
+      data: alerts,
       stats,
+      pagination: paginationMeta(page, limit, total),
     });
   } catch (error) {
     console.error("Error fetching reputation data:", error);

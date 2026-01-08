@@ -320,11 +320,42 @@ export default function ArtistRegisterPage() {
     setError("");
 
     try {
+      let userId = "";
+
+      // 1. If Logged In (Google), use Session ID
+      if (session?.user?.id) {
+        userId = session.user.id;
+      } else {
+        // 2. If New User (Email), Create User First
+        const regRes = await fetch("/api/auth/register", {
+           method: "POST",
+           headers: { "Content-Type": "application/json" },
+           body: JSON.stringify({
+              fullName: formData.fullName,
+              email: formData.email,
+              password: formData.password,
+              phone: formData.phone,
+              location: formData.address,
+              area: formData.area
+           })
+        });
+        
+        const regData = await regRes.json();
+        if (!regRes.ok) {
+           throw new Error(regData.error || "Failed to create account");
+        }
+        userId = regData.userId;
+      }
+
+      if (!userId) throw new Error("User ID generation failed");
+
+      // 3. Create Artist Profile
       const res = await fetch("/api/artists", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           ...formData,
+          userId, // Pass the userId
           expertise: [...formData.expertise, ...formData.customExpertise].join(
             ", ",
           ),

@@ -4,8 +4,16 @@ import { authOptions } from "@/lib/auth";
 import prisma from "@/lib/prisma";
 import { artistProfileSchema } from "@/lib/validations/artist";
 import { z } from "zod";
+import { rateLimit, getClientIp, rateLimitResponse } from "@/lib/rate-limit";
 
 export async function POST(req: NextRequest) {
+  // Rate Limiting - Critical for profile creation
+  const ip = getClientIp(req);
+  const { allowed, retryAfter } = await rateLimit(ip, "write");
+  if (!allowed) {
+    return rateLimitResponse(retryAfter);
+  }
+
   try {
     const session = await getServerSession(authOptions);
 

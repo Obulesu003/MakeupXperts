@@ -325,15 +325,24 @@ export async function awardLoyaltyPoints(
       ? new Date(Date.now() + expiresInDays * 24 * 60 * 60 * 1000)
       : null;
 
-    await prisma.loyaltyPoint.create({
-      data: {
-        userId,
-        points,
-        reason,
-        type,
-        expiresAt,
-      },
-    });
+    // Use transaction to ensure Ledger and Balance stay in sync
+    await prisma.$transaction([
+      prisma.loyaltyPoint.create({
+        data: {
+          userId,
+          points,
+          reason,
+          type,
+          expiresAt,
+        },
+      }),
+      prisma.user.update({
+        where: { id: userId },
+        data: {
+          loyaltyPointsBalance: { increment: points },
+        },
+      }),
+    ]);
 
     return { success: true };
   } catch (error) {

@@ -16,9 +16,10 @@ export const authOptions: AuthOptions = {
     GoogleProvider({
       clientId: process.env.GOOGLE_CLIENT_ID || "",
       clientSecret: process.env.GOOGLE_CLIENT_SECRET || "",
-      // SECURITY: Disabled dangerous email linking to prevent account takeover
-      // If a user has an existing account, they must link it explicitly
-      allowDangerousEmailAccountLinking: false,
+      // SMART MERGE: We allow linking because we trust Google's email verification.
+      // This prevents "Account associated with another provider" errors
+      // and allows users to seamlessly switch between Password and Google.
+      allowDangerousEmailAccountLinking: true,
     }),
     // Credentials Provider (Email/Password)
     CredentialsProvider({

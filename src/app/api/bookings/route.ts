@@ -141,10 +141,36 @@ export async function POST(req: NextRequest) {
 
         // Increment usage count for standard promos
         if (promoId) {
-          await tx.promoCode.update({
-            where: { id: promoId },
-            data: { usedCount: { increment: 1 } },
-          });
+            // Fetch fresh promo data to get maxUses for atomic check
+            // (validatePromoCode doesn't return maxUses, and we need it for the condition)
+            const promo = await tx.promoCode.findUnique({
+                where: { id: promoId },
+                select: { maxUses: true, code: true }
+            });
+
+            if (promo) {
+                if (promo.maxUses !== null) {
+                    // ATOMIC CONDITIONAL UPDATE
+                    // Only increment if we are still below the limit
+                    const updateResult = await tx.promoCode.updateMany({
+                        where: { 
+                            id: promoId, 
+                            usedCount: { lt: promo.maxUses } 
+                        },
+                        data: { usedCount: { increment: 1 } },
+                    });
+
+                    if (updateResult.count === 0) {
+                        throw new Error(`Promo code ${promo.code} usage limit reached just now`);
+                    }
+                } else {
+                    // Unlimited usage, just increment
+                    await tx.promoCode.update({
+                        where: { id: promoId },
+                        data: { usedCount: { increment: 1 } },
+                    });
+                }
+            }
         }
       }
 

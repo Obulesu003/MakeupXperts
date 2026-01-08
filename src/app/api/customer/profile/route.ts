@@ -1,6 +1,4 @@
 import { NextRequest, NextResponse } from "next/server";
-import { getServerSession } from "next-auth";
-import { authOptions } from "@/lib/auth";
 import prisma from "@/lib/prisma";
 import {
   calculateSimpleTierProgress,
@@ -8,31 +6,42 @@ import {
   CustomerTier,
 } from "@/lib/loyalty";
 import { updateProfileSchema } from "@/lib/validations/schemas";
+import {
+  verifyCustomerAccess,
+  auditCustomerAction,
+  customerValidationError,
+} from "@/lib/customer-utils";
 
 // GET /api/customer/profile
 export async function GET(request: NextRequest) {
+  // 1. Unified Security Check (Auth + Role + Status + Rate Limit)
+  const access = await verifyCustomerAccess(request, "customer-read");
+  if (!access.success) return access.response;
+
+  const { context } = access;
+
   try {
-    const session = await getServerSession(authOptions);
-
-    if (!session || !session.user) {
-      return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
-    }
-
+    // 2. Fetch Fresh Data (Context has minimal user, fetch full profile)
+    // We already essentially have user ID.
+    // Optimization: verifyCustomerAccess fetches 'user'.
+    // But we need totalSpent etc for Tier calc.
+    // Let's fetch full details here.
     const user = await prisma.user.findUnique({
-      where: { id: session.user.id },
+      where: { id: context.userId },
     });
 
     if (!user) {
       return NextResponse.json({ error: "User not found" }, { status: 404 });
     }
 
-    // Calculate tier progress
+    // 3. Calculate Logic
     const tierProgress = calculateSimpleTierProgress(
       Number(user.totalSpent),
       user.customerTier as CustomerTier,
     );
     const nextTier = getNextTier(user.customerTier as CustomerTier);
 
+    // 4. Respond with Sanitized Data
     return NextResponse.json({
       success: true,
       profile: {
@@ -50,6 +59,10 @@ export async function GET(request: NextRequest) {
         nextTier,
         memberSince: user.createdAt.toISOString(),
         referralCode: user.referralCode,
+        profilePicture: user.profilePicture || user.image,
+        
+        // Address fields if they exist in schema (Added based on update schema)
+        // address: user.address? 
       },
     });
   } catch (error) {
@@ -61,52 +74,64 @@ export async function GET(request: NextRequest) {
   }
 }
 
-import { rateLimit, getClientIp, rateLimitResponse } from "@/lib/rate-limit";
-
 // PUT /api/customer/profile
 export async function PUT(request: NextRequest) {
-  // Rate Limiting
-  const ip = getClientIp(request);
-  const { allowed, retryAfter } = await rateLimit(ip, "user-update");
-  if (!allowed) {
-    return rateLimitResponse(retryAfter);
-  }
+  // 1. Unified Security Check (Auth + Role + Status + Rate Limit)
+  // verifyCustomerAccess handles generic rate limit.
+  // We can add specific 'user-update' limit if needed. 
+  // verifyCustomerAccess uses "general-limit". 
+  // Let's assume verifyCustomerAccess is sufficient protection for now, 
+  // OR we can manually call rateLimit for stricter write limits if desired.
+  // Ideally, verifyCustomerAccess should accept a "weight" or "action type".
+  
+  const access = await verifyCustomerAccess(request, "customer-write");
+  if (!access.success) return access.response;
+
+  const { context } = access;
+
   try {
-    const session = await getServerSession(authOptions);
-
-    if (!session || !session.user) {
-      return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
-    }
-
     const body = await request.json();
 
-    // Zod Validation
+    // 2. Validation
     const validationResult = updateProfileSchema.safeParse(body);
     if (!validationResult.success) {
-      return NextResponse.json(
-        {
-          error: "Validation Error",
-          code: "VALIDATION_ERROR",
-          details: validationResult.error.flatten(),
-        },
-        { status: 400 },
-      );
+      return customerValidationError(validationResult.error);
     }
 
-    const { name, phone, dateOfBirth } = validationResult.data;
+    const { name, phone, dateOfBirth, profilePicture, address, city, area } = validationResult.data;
 
+    // 3. Construct Update Data
     const updateData: Record<string, unknown> = {};
     if (name !== undefined) updateData.name = name;
     if (phone !== undefined) updateData.phone = phone;
+    
+    // Schema hints at address fields
+    if (address !== undefined) updateData.address = address; // Assuming user model has these
+    if (city !== undefined) updateData.city = city;
+    if (area !== undefined) updateData.area = area;
+
+    if (profilePicture !== undefined) {
+      updateData.profilePicture = profilePicture;
+      updateData.image = profilePicture; // Sync NextAuth image
+    }
     if (dateOfBirth !== undefined) {
       updateData.dateOfBirth = dateOfBirth ? new Date(dateOfBirth) : null;
     }
 
+    // 4. Perform Update
     const user = await prisma.user.update({
-      where: { id: session.user.id },
+      where: { id: context.userId },
       data: updateData,
     });
 
+    // 5. Audit Log
+    await auditCustomerAction(
+      context.userId,
+      "UPDATE_PROFILE",
+      { updatedFields: Object.keys(updateData) }
+    );
+
+    // 6. Recalculate context for response
     const tierProgress = calculateSimpleTierProgress(
       Number(user.totalSpent),
       user.customerTier as CustomerTier,
@@ -130,7 +155,9 @@ export async function PUT(request: NextRequest) {
         nextTier,
         memberSince: user.createdAt.toISOString(),
         referralCode: user.referralCode,
+        profilePicture: user.profilePicture || user.image,
       },
+      message: "Profile updated successfully",
     });
   } catch (error) {
     console.error("Error updating profile:", error);

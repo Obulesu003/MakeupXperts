@@ -7,11 +7,9 @@ import styles from "./ArtistEarnings.module.css";
 export default function ArtistEarnings() {
   const [data, setData] = useState<any>(null);
   const [loading, setLoading] = useState(true);
-  /*
   const [dateRange, setDateRange] = useState("this_year"); 
   const [customStart, setCustomStart] = useState("");
   const [customEnd, setCustomEnd] = useState("");
-  */
 
   useEffect(() => {
     // Fetch real earnings data

@@ -17,9 +17,9 @@ import ApplicationDetailModal from "@/components/admin/ApplicationDetailModal";
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 interface AnalyticsData { [key: string]: any }
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
-interface ArtistData { [key: string]: any }
+interface ArtistData { id: string; [key: string]: any }
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
-interface BookingData { [key: string]: any }
+interface BookingData { id: string; [key: string]: any }
 
 export default function AdminPage() {
   const [activeTab, setActiveTab] = useState<

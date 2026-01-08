@@ -8,7 +8,7 @@ import Toast from "@/components/Toast";
 import ImageUpload from "@/components/ImageUpload";
 
 export default function ArtistProfileEdit() {
-  const { status } = useSession();
+  const { data: session, status } = useSession();
   const router = useRouter();
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);

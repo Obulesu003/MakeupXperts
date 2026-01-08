@@ -7,7 +7,7 @@ import styles from "./page.module.css";
 import Toast from "@/components/Toast";
 
 export default function EarningsDashboard() {
-  const { status } = useSession();
+  const { data: session, status } = useSession();
   const router = useRouter();
   const [data, setData] = useState<any>(null);
   const [loading, setLoading] = useState(true);

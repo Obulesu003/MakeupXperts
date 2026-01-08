@@ -7,7 +7,7 @@ import AvailabilityCalendar from "@/components/AvailabilityCalendar";
 import styles from "./page.module.css";
 
 export default function ArtistAvailabilityPage() {
-  const { status } = useSession();
+  const { data: session, status } = useSession();
   const router = useRouter();
 
   useEffect(() => {

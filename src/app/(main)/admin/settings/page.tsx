@@ -2,12 +2,12 @@
 
 import { useSession } from "next-auth/react";
 import { useRouter } from "next/navigation";
-import { useEffect, useState } from "react";
+import { useEffect, useState, useCallback } from "react";
 import styles from "./page.module.css";
 import Toast from "@/components/Toast";
 
 export default function AdminSettings() {
-  const { status } = useSession();
+  const { data: session, status } = useSession();
   const router = useRouter();
   const [settings, setSettings] = useState({
     commissionRate: 20,
@@ -20,23 +20,24 @@ export default function AdminSettings() {
   const [showToast, setShowToast] = useState(false);
   const [toastMessage, setToastMessage] = useState("");
 
-  useEffect(() => {
-    if (status === "unauthenticated") router.push("/login");
-    if (session?.user.role === "ADMIN") fetchSettings();
-  }, [status, session]);
-
-  const fetchSettings = async () => {
+  const fetchSettings = useCallback(async () => {
     try {
       const res = await fetch("/api/admin/settings");
       if (res.ok) {
         setSettings(await res.json());
       }
-    } catch (error) {
+    } catch (_error) {
       console.error("Failed to fetch settings");
     } finally {
       setLoading(false);
     }
-  };
+  }, []);
+
+  useEffect(() => {
+    if (status === "unauthenticated") router.push("/login");
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    if ((session?.user as any)?.role === "ADMIN") fetchSettings();
+  }, [status, session, router, fetchSettings]);
 
   const handleSave = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -51,7 +52,7 @@ export default function AdminSettings() {
         setToastMessage("Settings saved successfully");
         setShowToast(true);
       }
-    } catch (error) {
+    } catch (_error) {
       setToastMessage("Failed to save settings");
       setShowToast(true);
     } finally {

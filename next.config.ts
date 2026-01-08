@@ -2,6 +2,8 @@ import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
   output: 'standalone',
+  // Turbopack is default in Next.js 16, add empty config to silence warning
+  turbopack: {},
   images: {
     remotePatterns: [
       {

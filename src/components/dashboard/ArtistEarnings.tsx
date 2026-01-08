@@ -7,86 +7,29 @@ import styles from "./ArtistEarnings.module.css";
 export default function ArtistEarnings() {
   const [data, setData] = useState<any>(null);
   const [loading, setLoading] = useState(true);
-  const [dateRange, setDateRange] = useState("this_year"); // 'this_year', 'last_month', 'custom'
-  // Mock custom dates for now, could be replaced with a date picker library
+  /*
+  const [dateRange, setDateRange] = useState("this_year"); 
   const [customStart, setCustomStart] = useState("");
   const [customEnd, setCustomEnd] = useState("");
-
-  // Mock Data
-  const mockData = {
-    summary: {
-      totalEarnings: 84500,
-      pendingPayout: 12500,
-      availablePayout: 72000,
-      completedBookings: 48,
-    },
-    chartData: [
-      { month: "Jan", amount: 15000 },
-      { month: "Feb", amount: 18500 },
-      { month: "Mar", amount: 12000 },
-      { month: "Apr", amount: 22000 },
-      { month: "May", amount: 28000 },
-      { month: "Jun", amount: 35000 },
-    ],
-    servicePerformance: [
-      { name: "Bridal Makeup", count: 18, amount: 45000 },
-      { name: "Party Glam", count: 15, amount: 22500 },
-      { name: "Hairstyling", count: 10, amount: 12000 },
-      { name: "Consultation", count: 5, amount: 5000 },
-    ],
-    transactions: [
-      {
-        id: 1,
-        date: "2025-06-15",
-        customer: "Alice Johnson",
-        service: "Bridal Makeup",
-        earnings: 15000,
-        paymentStatus: "PAID",
-      },
-      {
-        id: 2,
-        date: "2025-06-14",
-        customer: "Sarah Smith",
-        service: "Party Glam",
-        earnings: 3500,
-        paymentStatus: "PAID",
-      },
-      {
-        id: 3,
-        date: "2025-06-12",
-        customer: "Emma Wilson",
-        service: "Hairstyling",
-        earnings: 2000,
-        paymentStatus: "PENDING",
-      },
-      {
-        id: 4,
-        date: "2025-06-10",
-        customer: "Olivia Brown",
-        service: "Party Glam",
-        earnings: 3500,
-        paymentStatus: "PAID",
-      },
-      {
-        id: 5,
-        date: "2025-06-08",
-        customer: "Sophia Davis",
-        service: "Bridal Trial",
-        earnings: 5000,
-        paymentStatus: "PAID",
-      },
-    ],
-  };
+  */
 
   useEffect(() => {
-    // Simulate loading delay for realism
-    setTimeout(() => setLoading(true), 0);
-    const timer = setTimeout(() => {
-      setData(mockData);
-      setLoading(false);
-    }, 800);
-    return () => clearTimeout(timer);
-  }, [dateRange, customStart, customEnd]);
+    // Fetch real earnings data
+    const fetchEarnings = async () => {
+      try {
+        setLoading(true);
+        const res = await fetch("/api/artist/earnings");
+        const data = await res.json();
+        if (data.error) throw new Error(data.error);
+        setData(data);
+      } catch (error) {
+        console.error("Failed to fetch earnings:", error);
+      } finally {
+        setLoading(false);
+      }
+    };
+    fetchEarnings();
+  }, []);
 
   /* 
   // Real API Fetch (Disabled for now)

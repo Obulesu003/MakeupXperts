@@ -95,7 +95,7 @@
   box-shadow: 0 0 0 1px rgba(201, 169, 98, 0.1);
 }
 
-/* Custom scrollbar for datalist (browser dependent, mostly for custom dropdowns) */
+/* Custom scrollbar for datalist (browser dependent) */
 .autocompleteWrapper input::-webkit-calendar-picker-indicator {
   display: none !important;
 }
@@ -134,4 +134,46 @@
 .applyBtn:hover {
   transform: translateY(-2px);
   box-shadow: 0 4px 12px rgba(201, 169, 98, 0.2);
+}
+
+/* Mobile Responsive Styles */
+.mobileHeader {
+  display: none;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 16px;
+}
+
+.toggleBtn {
+  background: transparent;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  color: #fff;
+  padding: 6px 12px;
+  border-radius: 4px;
+  cursor: pointer;
+  font-size: 0.9rem;
+}
+
+@media (max-width: 1024px) {
+  .filters {
+    background: rgba(0, 0, 0, 0.3);
+  }
+
+  .mobileHeader {
+    display: flex;
+  }
+
+  .filterContent {
+    display: none;
+    animation: slideDown 0.3s ease-out;
+  }
+
+  .filterContent.show {
+    display: block;
+  }
+}
+
+@keyframes slideDown {
+  from { opacity: 0; transform: translateY(-10px); }
+  to { opacity: 1; transform: translateY(0); }
 }

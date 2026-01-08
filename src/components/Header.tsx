@@ -383,31 +383,39 @@ export default function Header() {
               Contact
             </Link>
             {!session && (
-              <>
+              <div className={styles.mobileAuthSection}>
                 <div className={styles.mobileDivider}></div>
-                <Link href="/register" onClick={closeMenu}>
-                  <svg
-                    viewBox="0 0 24 24"
-                    width="24"
-                    height="24"
-                    fill="currentColor"
+                <p className={styles.mobileAuthTitle}>Join Our Community</p>
+                <div className={styles.mobileAuthGrid}>
+                  <Link
+                    href="/register/artist"
+                    className={`${styles.mobileAuthBtn} ${styles.artistBtn}`}
+                    onClick={closeMenu}
                   >
-                    <path d="M15 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm-9-2V7H4v3H1v2h3v3h2v-3h3v-2H6zm9 4c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z" />
-                  </svg>
-                  Register as Artist
-                </Link>
-                <Link href="/login" onClick={closeMenu}>
-                  <svg
-                    viewBox="0 0 24 24"
-                    width="24"
-                    height="24"
-                    fill="currentColor"
+                    <span className={styles.btnIcon}>✨</span>
+                    <span className={styles.btnText}>
+                      <strong>Join as Artist</strong>
+                      <small>Grow your business</small>
+                    </span>
+                  </Link>
+                  
+                  <Link
+                    href="/register/customer"
+                    className={`${styles.mobileAuthBtn} ${styles.customerBtn}`}
+                    onClick={closeMenu}
                   >
-                    <path d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z" />
-                  </svg>
-                  Login
+                    <span className={styles.btnIcon}>💄</span>
+                    <span className={styles.btnText}>
+                      <strong>Join as Customer</strong>
+                      <small>Book top artists</small>
+                    </span>
+                  </Link>
+                </div>
+
+                <Link href="/login" className={styles.mobileLoginLink} onClick={closeMenu}>
+                  Already have an account? <strong>Login</strong>
                 </Link>
-              </>
+              </div>
             )}
           </nav>
         </div>

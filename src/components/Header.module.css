@@ -692,7 +692,105 @@
   .closeButton {
     top: var(--space-4);
     right: var(--space-4);
-    width: 44px;
     height: 44px;
   }
+}
+
+/* Mobile Auth Section Styles - Premium Redesign */
+.mobileAuthSection {
+  width: 100%;
+  padding: 0 var(--space-4);
+  margin-top: var(--space-2);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 100%;
+  max-width: 320px;
+}
+
+.mobileAuthTitle {
+  font-size: var(--text-xs);
+  text-transform: uppercase;
+  letter-spacing: 0.15em;
+  color: rgba(255, 255, 255, 0.5);
+  margin-bottom: var(--space-4);
+  font-weight: var(--font-semibold);
+}
+
+.mobileAuthGrid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: var(--space-3);
+  width: 100%;
+  margin-bottom: var(--space-6);
+}
+
+.mobileAuthBtn {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+  padding: var(--space-3) var(--space-4);
+  border-radius: 12px;
+  text-decoration: none;
+  transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+  position: relative;
+  overflow: hidden;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.artistBtn {
+  background: linear-gradient(135deg, rgba(201, 169, 98, 0.15) 0%, rgba(201, 169, 98, 0.05) 100%);
+  border-color: rgba(201, 169, 98, 0.3);
+}
+
+.customerBtn {
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.1) 0%, rgba(255, 255, 255, 0.02) 100%);
+}
+
+.mobileAuthBtn:active {
+  transform: scale(0.98);
+}
+
+.btnIcon {
+  font-size: 24px;
+  background: rgba(0, 0, 0, 0.2);
+  width: 40px;
+  height: 40px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+}
+
+.btnText {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.btnText strong {
+  color: var(--color-white);
+  font-size: var(--text-sm);
+  font-weight: var(--font-bold);
+}
+
+.btnText small {
+  color: rgba(255, 255, 255, 0.6);
+  font-size: 11px;
+}
+
+.artistBtn .btnText strong {
+  color: var(--color-gold);
+}
+
+.mobileLoginLink {
+  color: rgba(255, 255, 255, 0.6);
+  font-size: var(--text-sm);
+  text-decoration: none;
+  margin-top: var(--space-2);
+}
+
+.mobileLoginLink strong {
+  color: var(--color-white);
+  text-decoration: underline;
 }

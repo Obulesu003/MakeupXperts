@@ -16,6 +16,8 @@ export default function SearchFilters() {
     maxPrice: searchParams.get("maxPrice") || "",
   });
 
+  const [isOpen, setIsOpen] = useState(false); // Mobile toggle state
+
   const handleChange = (
     e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>,
   ) => {
@@ -36,9 +38,18 @@ export default function SearchFilters() {
 
   return (
     <aside className={styles.filters}>
-      <h3>Filters</h3>
+      <div className={styles.mobileHeader}>
+        <h3>Filters</h3>
+        <button 
+          className={styles.toggleBtn}
+          onClick={() => setIsOpen(!isOpen)}
+        >
+          {isOpen ? "Hide Check" : "Show Filters"}
+        </button>
+      </div>
 
-      <div className={styles.group}>
+      <div className={`${styles.filterContent} ${isOpen ? styles.show : ""}`}>
+        <div className={styles.group}>
         <label>Location</label>
         <div className={styles.autocompleteWrapper}>
           <input
@@ -118,6 +129,8 @@ export default function SearchFilters() {
       <button className={styles.applyBtn} onClick={applyFilters}>
         Apply Filters
       </button>
+
+      </div>
     </aside>
   );
 }

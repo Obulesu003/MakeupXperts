@@ -37,7 +37,7 @@ async function sendWithBreaker(
   try {
     return await emailBreaker.execute(async () => {
       const result = await transporter.sendMail({
-        from: \`"\${COMPANY_NAME}" <\${FROM_EMAIL}>\`,
+        from: `"${COMPANY_NAME}" <${FROM_EMAIL}>`,
         to,
         subject,
         html,

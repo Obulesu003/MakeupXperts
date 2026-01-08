@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import styles from "../(main)/login/page.module.css"; // Reuse login styles for consistency
+import styles from "../../(main)/login/page.module.css"; // Reuse login styles for consistency
 
 export default function ForgotPasswordPage() {
   const [email, setEmail] = useState("");

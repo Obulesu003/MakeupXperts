@@ -61,21 +61,6 @@ export default function PortfolioGallery({ portfolio }: PortfolioGalleryProps) {
 
   return (
     <div>
-      <style jsx>{`
-        @media (max-width: 1024px) {
-          .masonry-grid {
-            column-count: 2 !important;
-          }
-        }
-        @media (max-width: 640px) {
-          .masonry-grid {
-            column-count: 1 !important;
-          }
-        }
-        .portfolio-item:hover .overlay {
-          opacity: 1 !important;
-        }
-      `}</style>
       {/* Filters */}
       <div
         style={{
@@ -114,8 +99,6 @@ export default function PortfolioGallery({ portfolio }: PortfolioGalleryProps) {
       {/* Masonry Grid (CSS Columns) */}
       <div
         style={{
-          columnCount: 3,
-          columnGap: "1rem",
           width: "100%",
         }}
         className="masonry-grid"

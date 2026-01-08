@@ -70,24 +70,7 @@ export async function GET(request: NextRequest) {
           upiId: bankDetails.upiId,
         } : null,
       baseUrl: process.env.NEXTAUTH_URL || (process.env.VERCEL_URL ? `https://${process.env.VERCEL_URL}` : "http://localhost:3000"),
-    };
-    
-    // Send notification
-    await sendAdminAlertEmail(
-        "makeupxpert.in@gmail.com",
-        "Emergency Payout Request",
-        "High",
-        `
-        Payout ID: ${payout.id}
-        Artist: ${payout.artist.fullName} (${payout.artist.user.email})
-        Amount: ₹${payout.amount}
-        Reason: ${reason}
-        
-        Approve: ${emailContext.baseUrl}/api/admin/payouts/approve?token=${token}&action=approve
-        Reject: ${emailContext.baseUrl}/api/admin/payouts/approve?token=${token}&action=reject
-        `
-    );
-      });
+    }); // Properly close NextResponse.json
     }
 
     if (!["approve", "reject"].includes(action)) {

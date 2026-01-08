@@ -184,8 +184,9 @@
   }
 
   .heroHeadline {
-    font-size: clamp(2rem, 8vw, 3rem);
+    font-size: clamp(2rem, 10vw, 2.5rem);
     word-wrap: break-word;
+    overflow-wrap: break-word;
   }
 
   .heroSubheadline {

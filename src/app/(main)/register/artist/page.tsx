@@ -269,7 +269,7 @@ export default function ArtistRegisterPage() {
       if (!emailVerified) return "Please verify your email address with OTP.";
       if (!validatePassword(formData.password))
         return "Password must be at least 8 characters with 1 uppercase and 1 number.";
-      // Phone is optional - no validation required
+      if (!validatePhone(formData.phone)) return "Please enter a valid 10-digit phone number.";
     }
     if (stepNum === 2) {
       if (!formData.experience) return "Please enter your years of experience.";
@@ -615,7 +615,7 @@ export default function ArtistRegisterPage() {
                       )}
                   </div>
                   <div className={styles.formGroup}>
-                    <label>Phone (optional)</label>
+                    <label>Phone Number *</label>
                     <input
                       type="tel"
                       value={formData.phone}
@@ -628,14 +628,6 @@ export default function ArtistRegisterPage() {
                       placeholder="9876543210"
                       style={{ flex: 1 }}
                     />
-                    <span
-                      style={{
-                        fontSize: "12px",
-                        color: "var(--color-white-muted)",
-                      }}
-                    >
-                      Phone verification can be completed later
-                    </span>
                   </div>
                   <div className={`${styles.formGroup} ${styles.fullWidth}`}>
                     <label>Area in Bangalore</label>

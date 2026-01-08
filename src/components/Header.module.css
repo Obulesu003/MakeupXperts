@@ -658,7 +658,7 @@
 
   .logoText {
     font-size: var(--text-sm);
-    max-width: 80px;
+    max-width: none;
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;

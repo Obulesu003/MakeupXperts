@@ -533,6 +533,7 @@
 
   .topBarContainer {
     font-size: 10px;
+    justify-content: center;
   }
 
   .tagline {
@@ -540,39 +541,158 @@
   }
 
   .topBarLogin {
-    padding: var(--space-1) var(--space-2);
+    display: none;
   }
 
   .header {
-    top: 28px;
-    padding: var(--space-3) 0;
+    top: 24px;
+    padding: var(--space-2) 0;
+  }
+
+  .container {
+    padding: 0 var(--space-3);
+    gap: var(--space-3);
+  }
+
+  /* Logo smaller on mobile */
+  .logo img {
+    width: 50px !important;
+    height: 50px !important;
+  }
+
+  .logoText {
+    font-size: var(--text-base);
   }
 
   .searchBar {
     display: none;
   }
 
-  .ctaButton,
-  .loginButton {
+  /* Hide find artists CTA on mobile - it's in the menu */
+  .ctaButton {
     display: none;
   }
 
+  /* Keep login button visible on mobile but smaller */
+  .loginButton {
+    padding: var(--space-2) var(--space-3);
+    font-size: var(--text-xs);
+    border-radius: 6px;
+  }
+
+  /* Make profile button smaller on mobile */
+  .profileButton {
+    padding: 2px;
+  }
+
+  .avatar {
+    width: 32px;
+    height: 32px;
+    font-size: 10px;
+  }
+
+  .profileButton svg {
+    display: none;
+  }
+
+  /* Hide notification bell on mobile - too crowded */
+  .actions > *:nth-child(2) {
+    display: none;
+  }
+
+  /* Menu button - ALWAYS visible and prominent on mobile */
   .menuButton {
     display: flex;
+    width: 44px;
+    height: 44px;
+    background: rgba(255, 255, 255, 0.1);
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    border-radius: 8px;
+    margin-left: var(--space-2);
+  }
+
+  .menuButton:active {
+    background: rgba(255, 255, 255, 0.2);
+    transform: scale(0.95);
+  }
+
+  .menuButton span {
+    width: 22px;
+    height: 2.5px;
+    background: var(--color-gold);
+  }
+
+  /* Profile menu mobile adjustments */
+  .profileMenu {
+    position: fixed;
+    top: auto;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    min-width: auto;
+    width: 100%;
+    border-radius: 20px 20px 0 0;
+    max-height: 70vh;
+    overflow-y: auto;
   }
 }
 
 @media (max-width: 480px) {
-  .cityIndicator {
-    font-size: 9px;
+  .topBar {
+    display: none; /* Hide top bar completely on very small screens */
+  }
+
+  .header {
+    top: 0;
+    padding: var(--space-2) 0;
+  }
+
+  .container {
+    padding: 0 var(--space-2);
   }
 
   .logo img {
-    width: 120px !important;
-    height: 38px !important;
+    width: 42px !important;
+    height: 42px !important;
+  }
+
+  .logoText {
+    font-size: var(--text-sm);
+    max-width: 80px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .loginButton {
+    padding: 6px 10px;
+    font-size: 11px;
+  }
+
+  .avatar {
+    width: 28px;
+    height: 28px;
+  }
+
+  .menuButton {
+    width: 40px;
+    height: 40px;
   }
 
   .mobileNav a {
-    font-size: var(--text-xl);
+    font-size: var(--text-lg);
+    gap: var(--space-3);
+  }
+
+  .mobileNav svg {
+    width: 20px;
+    height: 20px;
+  }
+
+  .closeButton {
+    top: var(--space-4);
+    right: var(--space-4);
+    width: 44px;
+    height: 44px;
   }
 }

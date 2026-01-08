@@ -27,6 +27,10 @@ export const metadata: Metadata = {
       "Book verified makeup artists in Bangalore. Professional bridal, party, and event makeup services.",
     type: "website",
   },
+  icons: {
+    icon: "/icon.png",
+    apple: "/apple-icon.png",
+  },
 };
 
 export default function RootLayout({

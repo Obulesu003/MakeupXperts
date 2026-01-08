@@ -15,39 +15,8 @@ interface RecentActivityProps {
 }
 
 export default function RecentActivity({ activities }: RecentActivityProps) {
-  // Mock data if undefined
-  const activityList = activities || [
-    {
-      id: "1",
-      type: "booking",
-      message: "Sarah J. booked Anjali Rao",
-      time: "2 mins ago",
-    },
-    {
-      id: "2",
-      type: "user",
-      message: "New Artist application: Priya M.",
-      time: "15 mins ago",
-    },
-    {
-      id: "3",
-      type: "review",
-      message: "5-star review for Sarah Lee",
-      time: "1 hour ago",
-    },
-    {
-      id: "4",
-      type: "user",
-      message: "New Customer: Rahul K.",
-      time: "2 hours ago",
-    },
-    {
-      id: "5",
-      type: "booking",
-      message: "Booking #1234 confirmed",
-      time: "3 hours ago",
-    },
-  ];
+  // No mock data - use real data or empty
+  const activityList = activities || [];
 
   return (
     <div className={styles.container}>

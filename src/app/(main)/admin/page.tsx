@@ -34,65 +34,7 @@ export default function AdminPage() {
   const [toastType, setToastType] = useState<"success" | "error">("success");
   const [selectedArtist, setSelectedArtist] = useState<ArtistData | null>(null);
 
-  // Mock Data for Development
-  const mockPendingArtists = [
-    {
-      id: "mock-1",
-      fullName: "Aisha Sharma",
-      city: "Bangalore",
-      area: "Indiranagar",
-      phone: "+91 98765 43210",
-      experience: 5,
-      serviceType: "Freelancer",
-      status: "PENDING",
-      bio: "Professional bridal makeup artist with 5 years of experience. Certified by MAC and specialized in HD and Airbrush makeup. I believe in enhancing natural beauty.",
-      bridalHD: 25000,
-      partyPackage: 12000,
-      aadhaarNumber: "XXXX-XXXX-1234",
-      idProofUrl: "https://placehold.co/400x300?text=Aadhaar+Card",
-      certificationUrl: "https://placehold.co/400x300?text=MAC+Certificate",
-      videoIntroUrl: "https://www.w3schools.com/html/mov_bbb.mp4", // Sample video for testing
-      isBackgroundChecked: true,
-      socialLinks: JSON.stringify({
-        instagram: "https://instagram.com/aishamakeup",
-        facebook: "https://facebook.com/aishamakeup",
-      }),
-    },
-    {
-      id: "mock-2",
-      fullName: "Priya Verma",
-      city: "Bangalore",
-      area: "Koramangala",
-      phone: "+91 99887 76655",
-      experience: 8,
-      serviceType: "Studio Owner",
-      status: "PENDING",
-      bio: 'Owner of "Glamour Studio" in Koramangala. We offer a complete range of hair and makeup services. Specialized in South Indian bridal looks.',
-      bridalHD: 35000,
-      partyPackage: 15000,
-      aadhaarNumber: "XXXX-XXXX-5678",
-      idProofUrl: "https://placehold.co/400x300?text=ID+Proof",
-      certificationUrl: null,
-      isBackgroundChecked: false,
-      socialLinks: JSON.stringify({
-        instagram: "https://instagram.com/priyaglamour",
-      }),
-    },
-    {
-      id: "mock-3",
-      fullName: "Rohan Mehta",
-      city: "Bangalore",
-      area: "Jayanagar",
-      phone: "+91 88776 65544",
-      experience: 3,
-      serviceType: "Freelancer",
-      status: "PENDING",
-      bio: "Passionate self-taught makeup artist maximizing in editorial and fashion shoots. Looking to expand into bridal makeup.",
-      bridalHD: 18000,
-      partyPackage: 8000,
-      socialLinks: null,
-    },
-  ];
+  // Mock data removed in favor of real API data
 
   const fetchDashboardData = useCallback(async () => {
     try {
@@ -105,11 +47,7 @@ export default function AdminPage() {
       // Fetch Pending Artists
       const artistsRes = await fetch("/api/artists?status=PENDING");
       const artistsData = await artistsRes.json();
-      // Combine API data with Mock data
-      setPendingArtists([
-        ...(Array.isArray(artistsData) ? artistsData : []),
-        ...mockPendingArtists,
-      ]);
+      setPendingArtists(Array.isArray(artistsData) ? artistsData : []);
 
       // Fetch Bookings
       const bookingsRes = await fetch("/api/bookings?all=true");
@@ -117,8 +55,7 @@ export default function AdminPage() {
       setAllBookings(Array.isArray(bookingsData) ? bookingsData : []);
     } catch (error) {
       console.error("Error fetching dashboard data:", error);
-      // Fallback to purely mock data on error
-      setPendingArtists(mockPendingArtists);
+      setPendingArtists([]);
     } finally {
       setLoading(false);
     }

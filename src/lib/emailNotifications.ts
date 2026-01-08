@@ -1024,7 +1024,7 @@ export async function sendEmergencyPayoutEmail(
     );
 
     const successful = results.filter((r) => r.status === "fulfilled").length;
-    console.log(\`[EMAIL] Emergency payout emails: \${successful}/\${adminEmails.length} sent\`);
+    console.log(`[EMAIL] Emergency payout emails: ${successful}/${adminEmails.length} sent`);
     return { success: true, sent: successful };
   } catch (error) {
     console.error("[EMAIL] Error sending emergency payout email:", error);

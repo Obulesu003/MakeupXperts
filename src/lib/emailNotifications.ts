@@ -848,7 +848,7 @@ export async function sendWelcomeEmail(email: string, name: string) {
 
     const result = await emailBreaker.execute(async () => {
       return await transporter.sendMail({
-        from: \`"\${COMPANY_NAME}" <\${FROM_EMAIL}>\`,
+        from: `"${COMPANY_NAME}" <${FROM_EMAIL}>`,
         to: email,
         subject: template.subject,
         html: template.html,

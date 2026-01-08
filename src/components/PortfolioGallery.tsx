@@ -67,7 +67,6 @@ export default function PortfolioGallery({ portfolio }: PortfolioGalleryProps) {
           display: "flex",
           gap: "0.5rem",
           marginBottom: "2rem",
-          overflowX: "auto",
           paddingBottom: "0.5rem",
         }}
       >

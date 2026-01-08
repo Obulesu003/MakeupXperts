@@ -2,46 +2,7 @@ import { logger } from "@/lib/logger";
 
 // ... existing code ...
 
-async function sendSMS(
-  to: string,
-  message: string,
-  critical = false
-): Promise<{ success: boolean; error?: any; messageId?: string }> {
-  if (!twilioClient || !TWILIO_PHONE_NUMBER) {
-    logger.warn(
-      "[SMS] Twilio not configured. Would send SMS",
-      { to, message }
-    );
-    return { success: false, error: "SMS service not configured" };
-  }
-
-  // Validate phone number format
-  if (!to || !to.startsWith("+")) {
-    logger.warn("[SMS] Invalid phone number format", { to });
-    return { success: false, error: "Invalid phone number format" };
-  }
-
-  try {
-    // Retry logic for critical messages (OTP, Alerts)
-    const result = critical 
-      ? await retryWithBackoff(() => twilioClient.messages.create({
-          body: message,
-          from: TWILIO_PHONE_NUMBER,
-          to: to,
-        }))
-      : await twilioClient.messages.create({
-          body: message,
-          from: TWILIO_PHONE_NUMBER,
-          to: to,
-        });
-
-    logger.info("[SMS] Message sent", { sid: result.sid });
-    return { success: true, messageId: result.sid };
-  } catch (error: any) {
-    logger.error("[SMS] Error sending message", { error: error.message });
-    return { success: false, error: error.message };
-  }
-}
+// Duplicate declaration removed
 
 // Initialize Twilio client
 const twilioClient =

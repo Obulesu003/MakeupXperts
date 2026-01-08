@@ -621,6 +621,18 @@ a:hover {
   .btn {
     width: 100%;
   }
+
+  /* Nuclear option for horizontal overflow */
+  html, body {
+    overflow-x: hidden;
+    max-width: 100%;
+    width: 100%;
+  }
+
+  * {
+    max-width: 100vw;
+    box-sizing: border-box;
+  }
 }
 
 /* =========================================

@@ -12,7 +12,7 @@ export default function Footer() {
             <span className={styles.filled}>SHINE?</span>
           </h2>
           <p className={styles.ctaText}>
-            Whether you're a bride-to-be or a makeup artist looking to grow your
+            Whether you&apos;re a bride-to-be or a makeup artist looking to grow your
             career
           </p>
           <div className={styles.ctaButtons}>
@@ -20,7 +20,7 @@ export default function Footer() {
               Find an Artist
             </Link>
             <Link href="/register/artist" className={styles.btnOutline}>
-              Join as Artist — It's Free
+              Join as Artist — It&apos;s Free
             </Link>
           </div>
         </div>
@@ -37,7 +37,7 @@ export default function Footer() {
                 <span className={styles.logoAccent}>XPERT</span>
               </div>
               <p className={styles.tagline}>
-                Bangalore's premier platform for discovering exceptional makeup
+                Bangalore&apos;s premier platform for discovering exceptional makeup
                 artists.
               </p>
               <div className={styles.social}>

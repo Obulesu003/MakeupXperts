@@ -24,7 +24,7 @@ export default function RegistrationSuccess() {
               <span className={styles.stepNumber}>2</span>
               <div>
                 <h3>Approval Notification</h3>
-                <p>You'll receive an email once your profile is approved</p>
+                <p>You&apos;ll receive an email once your profile is approved</p>
               </div>
             </div>
             <div className={styles.step}>

@@ -45,7 +45,7 @@ export default function ForgotPasswordPage() {
                 marginBottom: "1.5rem",
               }}
             >
-              Check your email! We've sent password reset instructions to{" "}
+              Check your email! We&apos;ve sent password reset instructions to{" "}
               <strong>{email}</strong>
             </div>
             <Link href="/login" className={styles.submitBtn} style={{ display: 'block', textDecoration: 'none' }}>

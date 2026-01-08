@@ -80,7 +80,7 @@ export default function ArtistEarnings() {
 
   useEffect(() => {
     // Simulate loading delay for realism
-    setLoading(true);
+    setTimeout(() => setLoading(true), 0);
     const timer = setTimeout(() => {
       setData(mockData);
       setLoading(false);

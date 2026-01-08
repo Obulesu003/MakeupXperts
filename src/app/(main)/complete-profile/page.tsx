@@ -186,7 +186,7 @@ export default function CompleteProfilePage() {
             </div>
 
             <div className={styles.cardContent}>
-              <span className={styles.cardLabel}>I'm a professional</span>
+              <span className={styles.cardLabel}>I&apos;m a professional</span>
               <h2 className={styles.cardTitle}>Artist</h2>
               <p className={styles.cardDescription}>
                 Showcase your portfolio and grow your beauty business with us

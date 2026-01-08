@@ -135,12 +135,12 @@ export async function GET(
     let totalPaidOut = 0;
     let payoutHistory: any[] = [];
     try {
-      // @ts-ignore - Payout model might not be in generated client yet
+
       const payouts = await prisma.payout.findMany({
         where: { artistId: artistId },
         orderBy: { createdAt: "desc" },
       });
-      // @ts-ignore
+
       totalPaidOut = payouts
         .filter((p: any) => p.status === "COMPLETED")
         .reduce((sum: any, p: any) => sum + Number(p.amount), 0);
@@ -188,7 +188,7 @@ export async function GET(
 
     // Try to fetch bank details if available
     try {
-      // @ts-ignore
+
       const bankDetails = await prisma.artistBankDetails.findUnique({
         where: { artistId: artistId },
       });
@@ -202,7 +202,7 @@ export async function GET(
     // Let's add it to step 8 or 9 essentially.
     let bankDetails = null;
     try {
-      // @ts-ignore
+
       bankDetails = await prisma.artistBankDetails.findUnique({
         where: { artistId: artistId },
       });

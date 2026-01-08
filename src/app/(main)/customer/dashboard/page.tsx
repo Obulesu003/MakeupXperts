@@ -218,7 +218,7 @@ export default function CustomerDashboard() {
               Welcome back, <span>{user.name?.split(" ")[0] || "Guest"}</span>!
             </h1>
             <p className={styles.welcomeSubtitle}>
-              Here's your personalized beauty journey overview
+              Here&apos;s your personalized beauty journey overview
             </p>
             <div className={styles.welcomeStats}>
               <div className={styles.welcomeStat}>
@@ -481,7 +481,7 @@ export default function CustomerDashboard() {
                     <p>
                       {loyaltyStatus.progress.nextTier
                         ? `${loyaltyStatus.progress.spentToNextTier?.toLocaleString() || 0} more to ${loyaltyStatus.progress.nextTier}`
-                        : "You've reached the top tier!"}
+                        : "You&apos;ve reached the top tier!"}
                     </p>
                   </div>
                 </div>

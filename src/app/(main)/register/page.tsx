@@ -21,7 +21,7 @@ export default function RegisterLandingPage() {
           <span className={styles.badge}>Join Our Platform</span>
           <h1 className={styles.title}>Create Your Account</h1>
           <p className={styles.subtitle}>
-            Choose how you'd like to join Bangalore's premier makeup artist
+            Choose how you&apos;d like to join Bangalore&apos;s premier makeup artist
             platform
           </p>
         </div>

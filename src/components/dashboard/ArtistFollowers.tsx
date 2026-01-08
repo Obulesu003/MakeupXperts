@@ -336,7 +336,7 @@ export default function ArtistFollowers() {
                         lineHeight: 1.5,
                       }}
                     >
-                      "{review.text}"
+                      &quot;{review.text}&quot;
                     </p>
                   )}
                   <span

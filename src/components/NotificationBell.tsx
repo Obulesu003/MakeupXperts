@@ -12,29 +12,6 @@ export default function NotificationBell() {
   const [isOpen, setIsOpen] = useState(false);
   const dropdownRef = useRef<HTMLDivElement>(null);
 
-  useEffect(() => {
-    if (session) {
-      fetchNotifications();
-      // Poll every minute (optional, basic real-time simulation)
-      const interval = setInterval(fetchNotifications, 60000);
-      return () => clearInterval(interval);
-    }
-  }, [session]);
-
-  // Close on click outside
-  useEffect(() => {
-    const handleClickOutside = (event: MouseEvent) => {
-      if (
-        dropdownRef.current &&
-        !dropdownRef.current.contains(event.target as Node)
-      ) {
-        setIsOpen(false);
-      }
-    };
-    document.addEventListener("mousedown", handleClickOutside);
-    return () => document.removeEventListener("mousedown", handleClickOutside);
-  }, [dropdownRef]);
-
   const fetchNotifications = async () => {
     try {
       const res = await fetch("/api/user/notifications");
@@ -48,6 +25,15 @@ export default function NotificationBell() {
       console.warn("Unable to fetch notifications (retrying soon):", error);
     }
   };
+
+  useEffect(() => {
+    if (session) {
+      fetchNotifications();
+      // Poll every minute (optional, basic real-time simulation)
+      const interval = setInterval(fetchNotifications, 60000);
+      return () => clearInterval(interval);
+    }
+  }, [session]);
 
   const markAsRead = async () => {
     if (unreadCount > 0) {

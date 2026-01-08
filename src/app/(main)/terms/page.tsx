@@ -6,8 +6,8 @@ export default function TermsPage() {
 
       <h2>1. Introduction</h2>
       <p>
-        Welcome to Makeup Xperts ("Company", "we", "our", "us"). These Terms of
-        Service ("Terms") govern your use of our website and services.
+        Welcome to Makeup Xperts (&quot;Company&quot;, &quot;we&quot;, &quot;our&quot;, &quot;us&quot;). These Terms of
+        Service (&quot;Terms&quot;) govern your use of our website and services.
       </p>
 
       <h2>2. Booking & Payments</h2>

@@ -95,7 +95,7 @@ export default function GalleryPage() {
             <span className={styles.filled}>SHOWCASE</span>
           </h1>
           <p className={styles.heroText}>
-            Explore stunning transformations by Bangalore's finest makeup
+            Explore stunning transformations by Bangalore&apos;s finest makeup
             artists
           </p>
         </div>

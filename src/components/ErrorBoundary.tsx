@@ -34,7 +34,7 @@ export class ErrorBoundary extends Component<Props, State> {
             <div className={styles.errorIcon}>⚠️</div>
             <h2>Oops! Something went wrong</h2>
             <p>
-              We're sorry for the inconvenience. Please try refreshing the page.
+              We&apos;re sorry for the inconvenience. Please try refreshing the page.
             </p>
             <div className={styles.errorActions}>
               <button

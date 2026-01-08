@@ -79,7 +79,7 @@ export default function TestimonialCarousel() {
           ))}
         </div>
 
-        <p className={styles.quote}>"{current.quote}"</p>
+        <p className={styles.quote}>&quot;{current.quote}&quot;</p>
 
         <div className={styles.author}>
           <div className={styles.authorImage}>

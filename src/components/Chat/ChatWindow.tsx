@@ -48,7 +48,7 @@ export default function ChatWindow({ conversationId }: ChatWindowProps) {
 
   useEffect(() => {
     if (conversationId) {
-      fetchMessages();
+      setTimeout(() => fetchMessages(), 0);
       // Poll for new messages every 5 seconds (simulating realtime)
       const interval = setInterval(fetchMessages, 5000);
       return () => clearInterval(interval);

@@ -95,7 +95,7 @@ const smsBreaker = new CircuitBreaker("SMS_Twilio", {
 
 // ... retryWithBackoff ...
 
-async function sendSMS(
+export async function sendSMS(
   to: string,
   message: string,
   critical = false

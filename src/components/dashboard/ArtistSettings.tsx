@@ -485,7 +485,7 @@ export default function ArtistSettings({ onSuccess }: ArtistSettingsProps) {
                     fontStyle: "italic",
                   }}
                 >
-                  No custom services added yet. Click "+ Add Service" to list
+                  No custom services added yet. Click &quot;+ Add Service&quot; to list
                   additional offerings.
                 </p>
               </div>

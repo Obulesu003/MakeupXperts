@@ -22,13 +22,13 @@ export async function GET(
           select: {
             id: true,
             createdAt: true,
-            // @ts-ignore - Booking schema might not have totalAmount yet, assume rough structure or ignore check
+
             // Actually, Booking usually has price/totalAmount. Checking schema...
             // Booking has `artistEarning`, but strict total pricing might vary.
             // Using flexible select for now.
             userId: true,
             user: { select: { name: true, email: true } },
-            // @ts-ignore
+
             discountApplied: true,
           },
           orderBy: { createdAt: "desc" },

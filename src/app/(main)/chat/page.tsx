@@ -15,7 +15,7 @@ export default function ChatPage() {
   useEffect(() => {
     const id = searchParams.get("id");
     if (id && id !== selectedConversationId) {
-      setSelectedConversationId(id);
+      setTimeout(() => setSelectedConversationId(id), 0);
     }
   }, [searchParams, selectedConversationId]);
 

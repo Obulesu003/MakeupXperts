@@ -27,7 +27,7 @@ export async function GET(
       where: { id: customerId },
       include: {
         customerAnalytics: true,
-        // @ts-ignore - adminNotes newly added
+
         _count: { select: { bookings: true, reviews: true } },
       },
     });

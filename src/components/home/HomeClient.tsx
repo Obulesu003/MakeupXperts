@@ -58,7 +58,7 @@ export default function HomeClient({ featuredArtists }: HomeClientProps) {
               <span className={styles.heroAccent}>Elevated</span>
             </h1>
             <p className={styles.heroSubheadline}>
-              Connect with Bangalore's top-rated makeup artists. Professional
+              Connect with Bangalore&apos;s top-rated makeup artists. Professional
               bridal, party, and event makeup delivered to your doorstep.
             </p>
             <div className={styles.heroActions}>
@@ -349,7 +349,7 @@ export default function HomeClient({ featuredArtists }: HomeClientProps) {
               Grow Your <span className={styles.gold}>Business</span>
             </h2>
             <p className={styles.artistsText}>
-              Join Bangalore's premier makeup artist platform. Get discovered by
+              Join Bangalore&apos;s premier makeup artist platform. Get discovered by
               clients looking for exceptional talent like yours.
             </p>
             <ul className={styles.benefitsList}>
@@ -374,7 +374,7 @@ export default function HomeClient({ featuredArtists }: HomeClientProps) {
               </li>
             </ul>
             <Link href="/register" className={styles.btnPrimary}>
-              Register Now — It's Free
+              Register Now — It&apos;s Free
               <svg
                 viewBox="0 0 24 24"
                 width="20"

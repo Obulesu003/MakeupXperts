@@ -29,7 +29,7 @@ export async function POST(
       );
     }
 
-    // @ts-ignore - Payout model might not be in generated client yet
+
     const payout = await prisma.payout.create({
       data: {
         artistId,

@@ -125,8 +125,9 @@ export async function POST(request: NextRequest) {
     });
 
     // Send email notification to admins with bank details
-    const approveLink = `${process.env.NEXTAUTH_URL || 'http://localhost:3000'}/api/admin/payouts/approve?token=${approvalToken}&action=approve`;
-    const rejectLink = `${process.env.NEXTAUTH_URL || 'http://localhost:3000'}/api/admin/payouts/approve?token=${approvalToken}&action=reject`;
+    const baseUrl = process.env.NEXTAUTH_URL || (process.env.VERCEL_URL ? `https://${process.env.VERCEL_URL}` : "http://localhost:3000");
+    const approveLink = `${baseUrl}/api/admin/payouts/approve?token=${approvalToken}&action=approve`;
+    const rejectLink = `${baseUrl}/api/admin/payouts/approve?token=${approvalToken}&action=reject`;
     
     // Import sendEmergencyPayoutEmail dynamically to avoid circular deps
     const { sendEmergencyPayoutEmail } = await import("@/lib/emailNotifications");

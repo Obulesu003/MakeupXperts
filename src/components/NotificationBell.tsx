@@ -28,7 +28,10 @@ export default function NotificationBell() {
 
   useEffect(() => {
     if (session) {
-      fetchNotifications();
+      // Use queueMicrotask to defer initial fetch and avoid synchronous setState warning
+      queueMicrotask(() => {
+        fetchNotifications();
+      });
       // Poll every minute (optional, basic real-time simulation)
       const interval = setInterval(fetchNotifications, 60000);
       return () => clearInterval(interval);

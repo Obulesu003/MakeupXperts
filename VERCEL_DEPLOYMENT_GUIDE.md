@@ -55,8 +55,14 @@ When importing your project to Vercel, you **MUST** add the following Environmen
 ## 3. Important Configurations
 
 ### ✅ Cron Jobs (Queue Processing)
-I have configured `vercel.json` to run your queue processor (`/api/cron/process-queue`) every minute.
-- **Note**: Ensure you enable **Vercel Cron** in your project settings if asked.
+**Pro Tip**: Since Vercel Hobby limits cron jobs to 1/day, I added a **GitHub Action** to run your queue every 5 minutes for FREE.
+
+1.  Go to your GitHub Repo -> **Settings** -> **Secrets and variables** -> **Actions**.
+2.  Add:
+    *   `VERCEL_APP_URL`: Your deployed URL (e.g., `https://makeup-xpert.vercel.app`)
+    *   `CRON_SECRET`: The same random string you used in Vercel.
+
+This handles your Emails & Payouts automatically!
 
 ### ✅ Build Command
 Vercel should automatically detect:

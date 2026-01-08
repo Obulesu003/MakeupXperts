@@ -1,0 +1,14 @@
+name: Trigger Vercel Cron
+on:
+  schedule:
+    - cron: "*/5 * * * *" # Run every 5 minutes
+  workflow_dispatch: # Allow manual trigger
+
+jobs:
+  cron:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Call Vercel Cron Endpoint
+        run: |
+          curl -X GET ${{ secrets.VERCEL_APP_URL }}/api/cron/process-queue \
+          -H "Authorization: Bearer ${{ secrets.CRON_SECRET }}"

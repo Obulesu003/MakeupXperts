@@ -193,7 +193,34 @@
     font-size: 16px;
   }
 
+  .heroContainer {
+    padding: 0 1rem;
+  }
+
+  .heroHeadline {
+    font-size: clamp(1.8rem, 8vw, 2.5rem); /* Even smaller min size */
+  }
+
+  .heroSubheadline {
+    font-size: 15px;
+  }
+
   .heroActions {
+    justify-content: center;
+    gap: 12px;
+  }
+
+  .heroPrimaryBtn {
+    padding: 14px 24px;
+    font-size: 14px;
+    width: 100%; /* Full width buttons on mobile */
+    justify-content: center;
+  }
+
+  .heroSecondaryBtn {
+    padding: 14px 24px;
+    font-size: 14px;
+    width: 100%;
     justify-content: center;
   }
 }

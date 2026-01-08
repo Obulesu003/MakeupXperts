@@ -670,13 +670,13 @@
   }
 
   .avatar {
-    width: 28px;
-    height: 28px;
+    display: none; /* Hide avatar on very small screens to save space for Logo */
   }
 
   .menuButton {
-    width: 40px;
-    height: 40px;
+    width: 36px;
+    height: 36px;
+    margin-left: var(--space-2);
   }
 
   .mobileNav a {

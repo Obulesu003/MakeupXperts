@@ -5,6 +5,7 @@ import { useSession } from "next-auth/react";
 import { useRouter } from "next/navigation";
 import styles from "./page.module.css";
 import ImageUpload from "@/components/ImageUpload";
+import Toast from "@/components/Toast";
 
 interface ProfileData {
   name: string;
@@ -39,6 +40,7 @@ export default function CustomerProfilePage() {
     profilePicture: "",
   });
   const [saving, setSaving] = useState(false);
+  const [toast, setToast] = useState<{ message: string; type: "success" | "error" | "info" } | null>(null);
 
   useEffect(() => {
     if (status === "unauthenticated") {
@@ -93,12 +95,13 @@ export default function CustomerProfilePage() {
       if (data.success) {
         setProfile(data.profile);
         setEditing(false);
+        setToast({ message: "Profile updated successfully!", type: "success" });
       } else {
-        alert(data.error || "Failed to update profile");
+        setToast({ message: data.error || "Failed to update profile", type: "error" });
       }
     } catch (error) {
       console.error("Error updating profile:", error);
-      alert("Error updating profile");
+      setToast({ message: "Error updating profile", type: "error" });
     } finally {
       setSaving(false);
     }
@@ -149,6 +152,13 @@ export default function CustomerProfilePage() {
 
   return (
     <div className={styles.container}>
+      {toast && (
+        <Toast
+          message={toast.message}
+          type={toast.type}
+          onClose={() => setToast(null)}
+        />
+      )}
       <div className={styles.profileContent}>
         {/* Profile Header */}
         <div className={styles.header}>

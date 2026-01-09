@@ -382,7 +382,65 @@ export default function Header() {
               </svg>
               Contact
             </Link>
-            {!session && (
+            {session ? (
+              <div className={styles.mobileAuthSection}>
+                <div className={styles.mobileDivider}></div>
+                <div className={styles.mobileUserProfile}>
+                  <div className={styles.mobileUserAvatar}>
+                    {session.user.image ? (
+                      <Image
+                        src={session.user.image}
+                        alt={session.user.name || "User"}
+                        width={40}
+                        height={40}
+                        className={styles.avatarImage}
+                      />
+                    ) : (
+                      <div className={styles.avatarLarge}>
+                        {getUserInitials()}
+                      </div>
+                    )}
+                  </div>
+                  <div className={styles.mobileUserInfo}>
+                    <p className={styles.mobileUserName}>{session.user.name}</p>
+                    <p className={styles.mobileUserEmail}>{session.user.email}</p>
+                  </div>
+                </div>
+                
+                <div className={styles.mobileUserLinks}>
+                  <Link 
+                    href={getDashboardLink()} 
+                    className={styles.mobileUserLink}
+                    onClick={closeMenu}
+                  >
+                    <svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor">
+                      <path d="M3 13h8V3H3v10zm0 8h8v-6H3v6zm10 0h8V11h-8v10zm0-18v6h8V3h-8z" />
+                    </svg>
+                    Dashboard
+                  </Link>
+                  <Link 
+                    href={session.user.role === "CUSTOMER" ? "/customer/profile" : "/dashboard/profile"}
+                    className={styles.mobileUserLink}
+                    onClick={closeMenu}
+                  >
+                    <svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor">
+                      <path d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z" />
+                    </svg>
+                    My Profile
+                  </Link>
+                  <button 
+                    className={styles.mobileSignOutBtn}
+                    onClick={handleSignOut}
+                    disabled={isSigningOut}
+                  >
+                    <svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor">
+                       <path d="M17 7l-1.41 1.41L18.17 11H8v2h10.17l-2.58 2.58L17 17l5-5zM4 5h8V3H4c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h8v-2H4V5z" />
+                    </svg>
+                    {isSigningOut ? "Signing Out..." : "Sign Out"}
+                  </button>
+                </div>
+              </div>
+            ) : (
               <div className={styles.mobileAuthSection}>
                 <div className={styles.mobileDivider}></div>
                 <p className={styles.mobileAuthTitle}>Join Our Community</p>

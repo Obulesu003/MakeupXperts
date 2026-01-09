@@ -1,0 +1,412 @@
+/* =========================================
+   SERVICE CARDS - Global Release Premium Design
+   Inspired by luxury beauty brands
+   ========================================= */
+
+.services {
+  padding: 140px 0;
+  background: linear-gradient(180deg, #0a0a0a 0%, #0d0d0d 50%, #0a0a0a 100%);
+  position: relative;
+  overflow: hidden;
+}
+
+/* Subtle background glow */
+.services::before {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: 800px;
+  height: 800px;
+  background: radial-gradient(circle, rgba(27, 107, 77, 0.08) 0%, transparent 60%);
+  pointer-events: none;
+}
+
+.container {
+  max-width: 1300px;
+  margin: 0 auto;
+  padding: 0 24px;
+}
+
+/* =========================================
+   HEADER
+   ========================================= */
+.header {
+  text-align: center;
+  margin-bottom: 80px;
+}
+
+.eyebrow {
+  display: inline-block;
+  font-size: 11px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.25em;
+  color: #c9a962;
+  margin-bottom: 16px;
+}
+
+.title {
+  font-size: clamp(2.5rem, 5vw, 3.5rem);
+  font-weight: 300;
+  color: #fff;
+  margin-bottom: 16px;
+  letter-spacing: -0.02em;
+}
+
+.subtitle {
+  font-size: 16px;
+  color: rgba(255, 255, 255, 0.6);
+  font-weight: 400;
+  max-width: 400px;
+  margin: 0 auto;
+}
+
+/* =========================================
+   FEATURED CARD (Bridal)
+   ========================================= */
+.featured {
+  margin-bottom: 40px;
+}
+
+.featuredCard {
+  display: block;
+  position: relative;
+  height: 480px;
+  border-radius: 20px;
+  overflow: hidden;
+  text-decoration: none;
+  background: #111;
+  transition: transform 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.featuredCard:hover {
+  transform: scale(1.01);
+}
+
+.featuredImage {
+  position: absolute;
+  inset: 0;
+}
+
+.featuredImage img {
+  transition: transform 0.8s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.featuredCard:hover .featuredImage img {
+  transform: scale(1.08);
+}
+
+.featuredOverlay {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    90deg,
+    rgba(0, 0, 0, 0.85) 0%,
+    rgba(0, 0, 0, 0.6) 40%,
+    rgba(0, 0, 0, 0.2) 100%
+  );
+}
+
+.featuredContent {
+  position: relative;
+  z-index: 1;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding: 60px;
+  max-width: 500px;
+}
+
+.featuredBadge {
+  display: inline-block;
+  width: fit-content;
+  background: linear-gradient(135deg, #1b6b4d, #238c64);
+  color: #fff;
+  padding: 8px 18px;
+  font-size: 10px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.15em;
+  border-radius: 30px;
+  margin-bottom: 24px;
+}
+
+.featuredTitle {
+  font-size: clamp(3rem, 6vw, 4.5rem);
+  font-weight: 300;
+  color: #fff;
+  margin-bottom: 8px;
+  letter-spacing: -0.03em;
+  line-height: 1.1;
+}
+
+.featuredSubtitle {
+  font-size: 18px;
+  color: rgba(255, 255, 255, 0.7);
+  margin-bottom: 20px;
+  font-weight: 400;
+}
+
+.featuredDesc {
+  font-size: 14px;
+  color: rgba(255, 255, 255, 0.6);
+  margin-bottom: 32px;
+  line-height: 1.6;
+}
+
+.featuredFooter {
+  display: flex;
+  align-items: center;
+  gap: 40px;
+}
+
+.price {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.priceLabel {
+  font-size: 11px;
+  color: rgba(255, 255, 255, 0.5);
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+}
+
+.priceValue {
+  font-size: 28px;
+  font-weight: 500;
+  color: #fff;
+}
+
+.cta {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 13px;
+  font-weight: 600;
+  color: #c9a962;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  transition: gap 0.3s ease;
+}
+
+.featuredCard:hover .cta {
+  gap: 16px;
+}
+
+.cta svg {
+  transition: transform 0.3s ease;
+}
+
+.featuredCard:hover .cta svg {
+  transform: translateX(4px);
+}
+
+/* =========================================
+   SERVICE GRID
+   ========================================= */
+.grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 20px;
+}
+
+@media (max-width: 1024px) {
+  .grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@media (max-width: 640px) {
+  .grid {
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+  }
+}
+
+/* =========================================
+   SERVICE CARD
+   ========================================= */
+.card {
+  display: block;
+  position: relative;
+  height: 360px;
+  border-radius: 16px;
+  overflow: hidden;
+  text-decoration: none;
+  background: #111;
+  transition: transform 0.5s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.card:hover {
+  transform: translateY(-8px) scale(1.02);
+}
+
+.cardImage {
+  position: absolute;
+  inset: 0;
+}
+
+.cardImage img {
+  transition: transform 0.7s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.card:hover .cardImage img {
+  transform: scale(1.1);
+}
+
+.cardOverlay {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    180deg,
+    transparent 30%,
+    rgba(0, 0, 0, 0.9) 100%
+  );
+  transition: background 0.4s ease;
+}
+
+.card:hover .cardOverlay {
+  background: linear-gradient(
+    180deg,
+    rgba(27, 107, 77, 0.1) 0%,
+    rgba(0, 0, 0, 0.95) 100%
+  );
+}
+
+.cardContent {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  padding: 28px;
+  z-index: 1;
+}
+
+.cardTitle {
+  font-size: 22px;
+  font-weight: 500;
+  color: #fff;
+  margin-bottom: 4px;
+  letter-spacing: -0.01em;
+}
+
+.cardSubtitle {
+  font-size: 13px;
+  color: rgba(255, 255, 255, 0.6);
+  margin-bottom: 16px;
+}
+
+.cardPrice {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+}
+
+.cardPrice span {
+  font-size: 11px;
+  color: rgba(255, 255, 255, 0.4);
+  text-transform: uppercase;
+}
+
+.cardPrice strong {
+  font-size: 20px;
+  font-weight: 600;
+  background: linear-gradient(135deg, #1b6b4d, #c9a962);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+/* =========================================
+   FOOTER
+   ========================================= */
+.footer {
+  margin-top: 60px;
+  text-align: center;
+}
+
+.viewAll {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 16px 36px;
+  font-size: 13px;
+  font-weight: 600;
+  color: #fff;
+  text-decoration: none;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  border-radius: 50px;
+  transition: all 0.4s ease;
+}
+
+.viewAll:hover {
+  background: rgba(255, 255, 255, 0.05);
+  border-color: #c9a962;
+  color: #c9a962;
+  gap: 14px;
+}
+
+/* =========================================
+   RESPONSIVE
+   ========================================= */
+@media (max-width: 768px) {
+  .services {
+    padding: 100px 0;
+  }
+
+  .header {
+    margin-bottom: 48px;
+  }
+
+  .featuredCard {
+    height: 420px;
+  }
+
+  .featuredContent {
+    padding: 32px;
+    max-width: 100%;
+  }
+
+  .featuredTitle {
+    font-size: 2.5rem;
+  }
+
+  .featuredFooter {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 20px;
+  }
+
+  .card {
+    height: 280px;
+  }
+
+  .cardContent {
+    padding: 20px;
+  }
+
+  .cardTitle {
+    font-size: 18px;
+  }
+}
+
+@media (max-width: 480px) {
+  .featuredCard {
+    height: 380px;
+  }
+
+  .featuredTitle {
+    font-size: 2rem;
+  }
+
+  .card {
+    height: 240px;
+  }
+}

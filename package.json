@@ -33,7 +33,7 @@
     "bcryptjs": "^3.0.3",
     "date-fns": "^4.1.0",
     "file-type": "^21.3.0",
-    "framer-motion": "^12.23.26",
+    "framer-motion": "^12.25.0",
     "ioredis": "^5.9.0",
     "lucide-react": "^0.562.0",
     "next": "^16.1.1",

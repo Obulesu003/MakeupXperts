@@ -73,21 +73,6 @@ export default function CompleteArtistProfilePage() {
   const [isCustomArea, setIsCustomArea] = useState(false);
   const [newCustomExpertise, setNewCustomExpertise] = useState("");
 
-  // OTP States
-  const [otpSent, setOtpSent] = useState(false);
-  const [otp, setOtp] = useState("");
-  const [isPhoneVerified, setIsPhoneVerified] = useState(false);
-  const [timer, setTimer] = useState(0);
-
-  // Timer countdown
-  useEffect(() => {
-    let interval: NodeJS.Timeout;
-    if (timer > 0) {
-      interval = setInterval(() => setTimer((t) => t - 1), 1000);
-    }
-    return () => clearInterval(interval);
-  }, [timer]);
-
   // Session & Redirect checks
   useEffect(() => {
     if (status === "unauthenticated") {
@@ -102,71 +87,6 @@ export default function CompleteArtistProfilePage() {
       else router.push("/");
     }
   }, [session, status, router, formData.fullName]);
-
-  // --- OTP Logic ---
-  const handleSendOtp = async () => {
-    if (!validatePhone(formData.phone)) {
-      setError("Please enter a valid 10-digit phone number");
-      return;
-    }
-    setLoading(true);
-    setError("");
-    try {
-      const res = await fetch("/api/auth/send-otp", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          identifier: `+91${formData.phone}`,
-          type: "PHONE",
-        }),
-      });
-      const data = await res.json();
-      if (res.ok) {
-        setOtpSent(true);
-        setTimer(60);
-        alert("OTP sent successfully!");
-      } else {
-        setError(data.error || "Failed to send OTP");
-      }
-    } catch (err) {
-      setError("Failed to send OTP.");
-    } finally {
-      setLoading(false);
-    }
-  };
-
-  const handleVerifyOtp = async () => {
-    if (!otp || otp.length !== 6) {
-      setError("Please enter valid 6-digit OTP");
-      return;
-    }
-    setLoading(true);
-    setError("");
-    try {
-      const res = await fetch("/api/auth/verify-otp", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          identifier: `+91${formData.phone}`,
-          type: "PHONE",
-          otp,
-        }),
-      });
-      const data = await res.json();
-      if (res.ok) {
-        setIsPhoneVerified(true);
-        setOtpSent(false);
-        setOtp(""); // Clear OTP field
-        alert("Phone verified successfully!");
-      } else {
-        setError(data.error || "Invalid OTP");
-      }
-    } catch (err) {
-      setError("Verification failed");
-    } finally {
-      setLoading(false);
-    }
-  };
 
   // --- Helper Functions ---
   const updateFormData = (field: string, value: any) => {
@@ -214,7 +134,6 @@ export default function CompleteArtistProfilePage() {
     if (stepNum === 1) {
       if (!formData.fullName.trim()) return "Full name is required.";
       if (!validatePhone(formData.phone)) return "Valid phone number required.";
-      if (!isPhoneVerified) return "Please verify your phone number.";
       if (!formData.area) return "Please select your location.";
       if (!formData.address) return "Please enter your full address.";
     }
@@ -370,21 +289,16 @@ export default function CompleteArtistProfilePage() {
                 />
               </div>
 
-              {/* Phone + OTP */}
+              {/* Phone (No OTP) */}
               <div className={styles.formGroup}>
                 <label>
-                  Phone Number *{" "}
-                  {isPhoneVerified && (
-                    <span style={{ color: "#22c55e", fontSize: "12px" }}>
-                      ✓ Verified
-                    </span>
-                  )}
+                  Phone Number *
                 </label>
                 <div
                   style={{
                     display: "flex",
                     gap: "10px",
-                    alignItems: "flex-start",
+                    alignItems: "center",
                   }}
                 >
                   <div className={styles.phoneInput} style={{ flex: 1 }}>
@@ -392,76 +306,17 @@ export default function CompleteArtistProfilePage() {
                     <input
                       type="tel"
                       value={formData.phone}
-                      onChange={(e) => {
+                      onChange={(e) =>
                         updateFormData(
                           "phone",
                           e.target.value.replace(/\D/g, "").slice(0, 10),
-                        );
-                        if (isPhoneVerified) setIsPhoneVerified(false);
-                      }}
+                        )
+                      }
                       placeholder="10-digit number"
                       maxLength={10}
-                      disabled={isPhoneVerified}
                     />
                   </div>
-                  {!isPhoneVerified && (
-                    <button
-                      type="button"
-                      onClick={handleSendOtp}
-                      disabled={
-                        loading || formData.phone.length !== 10 || timer > 0
-                      }
-                      style={{
-                        padding: "0 20px",
-                        height: "50px",
-                        borderRadius: "8px",
-                        background: timer > 0 ? "#cbd5e1" : "#333",
-                        color: "white",
-                        border: "none",
-                        cursor: timer > 0 ? "not-allowed" : "pointer",
-                      }}
-                    >
-                      {timer > 0 ? `${timer}s` : "Send OTP"}
-                    </button>
-                  )}
                 </div>
-                {/* OTP Input */}
-                {otpSent && !isPhoneVerified && (
-                  <div
-                    style={{ display: "flex", gap: "10px", marginTop: "10px" }}
-                  >
-                    <input
-                      type="text"
-                      value={otp}
-                      onChange={(e) =>
-                        setOtp(e.target.value.replace(/\D/g, "").slice(0, 6))
-                      }
-                      placeholder="Enter 6-digit OTP"
-                      maxLength={6}
-                      style={{
-                        flex: 1,
-                        padding: "10px",
-                        borderRadius: "8px",
-                        border: "1px solid #ddd",
-                      }}
-                    />
-                    <button
-                      type="button"
-                      onClick={handleVerifyOtp}
-                      disabled={loading || otp.length !== 6}
-                      style={{
-                        padding: "10px 20px",
-                        background: "#0ea5e9",
-                        color: "white",
-                        border: "none",
-                        borderRadius: "8px",
-                        cursor: "pointer",
-                      }}
-                    >
-                      Verify
-                    </button>
-                  </div>
-                )}
               </div>
 
               <div className={styles.formGroup}>
@@ -591,64 +446,68 @@ export default function CompleteArtistProfilePage() {
                 />
               </div>
               <div className={styles.formGroup}>
-                <label>Profile Picture *</label>
+                <label>Profile Picture</label>
                 <ImageUpload
                   onUpload={(url) => updateFormData("profilePicture", url)}
                   currentImage={formData.profilePicture}
                   folder="profiles"
                   label="Upload Photo"
-                  usePublicApi={true}
                 />
               </div>
-              <div className={styles.formGroup}>
-                <label>Aadhaar Card Front *</label>
+              <div className={`${styles.formGroup} ${styles.fullWidth}`}>
+                <label>Aadhaar Card Front</label>
                 <ImageUpload
                   onUpload={(url) => updateFormData("aadhaarFrontUrl", url)}
                   currentImage={formData.aadhaarFrontUrl}
                   folder="verification"
-                  label="Upload Front"
-                  usePublicApi={true}
+                  label="Upload Front Side"
                 />
               </div>
-              <div className={styles.formGroup}>
-                <label>Aadhaar Card Back *</label>
+              <div className={`${styles.formGroup} ${styles.fullWidth}`}>
+                <label>Aadhaar Card Back</label>
                 <ImageUpload
                   onUpload={(url) => updateFormData("aadhaarBackUrl", url)}
                   currentImage={formData.aadhaarBackUrl}
                   folder="verification"
-                  label="Upload Back"
-                  usePublicApi={true}
+                  label="Upload Back Side"
                 />
               </div>
-              <div className={styles.formGroup}>
-                <label>PAN Card Image *</label>
+              <div className={`${styles.formGroup} ${styles.fullWidth}`}>
+                <label>PAN Card Image</label>
                 <ImageUpload
                   onUpload={(url) => updateFormData("panCardUrl", url)}
                   currentImage={formData.panCardUrl}
                   folder="verification"
-                  label="Upload PAN"
-                  usePublicApi={true}
+                  label="Upload PAN Card"
                 />
               </div>
-              <div className={styles.formGroup}>
-                <label>Certificate (Optional)</label>
+              <div className={`${styles.formGroup} ${styles.fullWidth}`}>
+                <label>Makeup Certification (Optional)</label>
                 <ImageUpload
                   onUpload={(url) => updateFormData("certificationUrl", url)}
                   currentImage={formData.certificationUrl}
                   folder="verification"
-                  label="Upload Certificate"
-                  usePublicApi={true}
+                  label="Select Certificate"
                 />
               </div>
-              <div className={styles.formGroup}>
-                <label>Video Intro (Optional)</label>
+              <div className={`${styles.formGroup} ${styles.fullWidth}`}>
+                <label>Video Introduction (Optional, 30-60 sec)</label>
+                <p
+                  style={{
+                    fontSize: "12px",
+                    color: "var(--color-white-muted)",
+                    marginBottom: "10px",
+                  }}
+                >
+                  A short video helps us verify your identity and showcases
+                  your personality to clients.
+                </p>
                 <ImageUpload
                   onUpload={(url) => updateFormData("videoIntroUrl", url)}
                   currentImage={formData.videoIntroUrl}
                   folder="verification"
                   label="Upload Video"
-                  accept="video/*"
-                  usePublicApi={true}
+                  accept="video/mp4,video/webm"
                 />
               </div>
             </div>

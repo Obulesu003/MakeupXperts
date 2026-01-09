@@ -1,21 +1,32 @@
 import { NextRequest, NextResponse } from "next/server";
-import { writeFile, mkdir } from "fs/promises";
-import path from "path";
+import { BlobServiceClient } from "@azure/storage-blob";
 import { fileTypeFromBuffer } from "file-type";
-
 import { rateLimit, getClientIp, rateLimitResponse } from "@/lib/rate-limit";
+
+const connectionString = process.env.AZURE_STORAGE_CONNECTION_STRING;
+const containerName =
+  process.env.AZURE_STORAGE_CONTAINER_NAME || "portfolio-images";
 
 /**
  * Public upload endpoint for artist registration (no auth required)
- * Files are stored in public/uploads/registration/{timestamp}-{random}
+ * Files are stored in Azure Blob Storage under the specified folder.
  * SECURED: Validates File Magic Bytes & Enforces Rate Limits.
  */
 export async function POST(request: NextRequest) {
-  // 1. Rate Limit (Critical for public disk write)
+  // 1. Rate Limit (Critical for public write)
   const ip = getClientIp(request);
-  const limit = await rateLimit(ip, "public-upload"); // Shared key or specific
+  const limit = await rateLimit(ip, "public-upload");
   if (!limit.allowed) {
     return rateLimitResponse(limit.retryAfter);
+  }
+
+  // PRODUCTION REQUIREMENT: Azure Storage must be configured
+  if (!connectionString) {
+    console.error("[PUBLIC_UPLOAD] Azure Connection String missing");
+    return NextResponse.json(
+      { error: "Storage configuration invalid. Contact support." },
+      { status: 503 }
+    );
   }
 
   try {
@@ -35,6 +46,7 @@ export async function POST(request: NextRequest) {
       "image/webp",
     ];
     const allowedVideoTypes = ["video/mp4", "video/webm", "video/quicktime"];
+    
     const isVideo = allowedVideoTypes.includes(file.type);
     const maxSize = isVideo ? 50 * 1024 * 1024 : 10 * 1024 * 1024; // 10MB / 50MB
 
@@ -66,36 +78,36 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    // 3. Generate Secure Filename (Ignore user filename)
+    // 3. Generate Secure Filename
     const timestamp = Date.now();
     const randomString = Math.random().toString(36).substring(7);
-    const extension = type.ext; // Use the REAL extension
+    const extension = type.ext;
     const filename = `${timestamp}-${randomString}.${extension}`;
 
-    // 4. Save to Disk
-    // Path Traversal Prevention: 'folder' is still from user input, but we prefix it firmly.
-    // Ideally sanitize 'folder' too.
+    // 4. Upload to Azure Blob Storage
     const safeFolder = folder.replace(/[^a-zA-Z0-9_-]/g, ""); // Alphanumeric only
-    const uploadDir = path.join(
-      process.cwd(),
-      "public",
-      "uploads",
-      "registration",
-      safeFolder,
-    );
+    
+    const blobServiceClient = BlobServiceClient.fromConnectionString(connectionString);
+    const containerClient = blobServiceClient.getContainerClient(containerName);
+    
+    // Create container if it doesn't exist
+    await containerClient.createIfNotExists({ access: "blob" });
 
-    await mkdir(uploadDir, { recursive: true });
+    // Path structure: folder/filename (No User ID available yet)
+    const blobName = `${safeFolder}/${filename}`;
+    const blockBlobClient = containerClient.getBlockBlobClient(blobName);
 
-    const filePath = path.join(uploadDir, filename);
-    await writeFile(filePath, buffer);
-
-    const publicUrl = `/uploads/registration/${safeFolder}/${filename}`;
+    await blockBlobClient.upload(buffer, buffer.length, {
+      blobHTTPHeaders: { blobContentType: type.mime },
+    });
 
     return NextResponse.json({
       success: true,
-      url: publicUrl,
-      filename: filename,
+      url: blockBlobClient.url,
+      filename: blobName,
+      provider: "azure",
     });
+
   } catch (error) {
     console.error("Public upload error:", error);
     return NextResponse.json(

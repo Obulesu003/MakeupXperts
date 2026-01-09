@@ -4,14 +4,15 @@ import { fileTypeFromBuffer } from "file-type";
 import { rateLimit, getClientIp, rateLimitResponse } from "@/lib/rate-limit";
 
 const getConnectionString = () => {
-  const connStr = process.env.AZURE_STORAGE_CONNECTION_STRING;
-  const accName = process.env.AZURE_STORAGE_ACCOUNT_NAME;
-  const accKey = process.env.AZURE_STORAGE_ACCOUNT_KEY;
+  const connStr = process.env.AZURE_STORAGE_CONNECTION_STRING?.trim();
+  const accName = process.env.AZURE_STORAGE_ACCOUNT_NAME?.trim();
+  const accKey = process.env.AZURE_STORAGE_ACCOUNT_KEY?.trim();
 
-  if (connStr) return connStr;
+  // Prefer split variables if available as they are more explicit in Vercel UI
   if (accName && accKey) {
     return `DefaultEndpointsProtocol=https;AccountName=${accName};AccountKey=${accKey};EndpointSuffix=core.windows.net`;
   }
+  if (connStr) return connStr;
   return null;
 };
 

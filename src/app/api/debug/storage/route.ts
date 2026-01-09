@@ -2,12 +2,14 @@ import { NextResponse } from "next/server";
 import { BlobServiceClient } from "@azure/storage-blob";
 
 export async function GET() {
-  const connectionString = process.env.AZURE_STORAGE_CONNECTION_STRING;
-  const accName = process.env.AZURE_STORAGE_ACCOUNT_NAME;
-  const accKey = process.env.AZURE_STORAGE_ACCOUNT_KEY;
-  const containerName = process.env.AZURE_STORAGE_CONTAINER_NAME || "portfolio-images";
+  const connectionString = process.env.AZURE_STORAGE_CONNECTION_STRING?.trim();
+  const accName = process.env.AZURE_STORAGE_ACCOUNT_NAME?.trim();
+  const accKey = process.env.AZURE_STORAGE_ACCOUNT_KEY?.trim();
+  const containerName = (process.env.AZURE_STORAGE_CONTAINER_NAME || "portfolio-images").trim();
 
-  const effectiveConnStr = connectionString || (accName && accKey ? `DefaultEndpointsProtocol=https;AccountName=${accName};AccountKey=${accKey};EndpointSuffix=core.windows.net` : null);
+  const effectiveConnStr = (accName && accKey) 
+    ? `DefaultEndpointsProtocol=https;AccountName=${accName};AccountKey=${accKey};EndpointSuffix=core.windows.net`
+    : connectionString;
 
   const results: any = {
     env_vars: {
@@ -15,8 +17,8 @@ export async function GET() {
       has_acc_name: !!accName,
       has_acc_key: !!accKey,
       container_name: containerName,
-      effective_method: connectionString ? "CONNECTION_STRING" : (accName && accKey ? "NAME_AND_KEY" : "NONE"),
-      connection_string_preview: effectiveConnStr ? `${effectiveConnStr.substring(0, 30)}...` : "MISSING"
+      effective_method: (accName && accKey) ? "NAME_AND_KEY (Priority)" : (connectionString ? "CONNECTION_STRING" : "NONE"),
+      connection_string_preview: effectiveConnStr ? `${effectiveConnStr.substring(0, 40)}...` : "MISSING"
     },
     azure_test: null
   };

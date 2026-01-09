@@ -156,6 +156,11 @@ export default function ArtistRegisterPage() {
     }
   }, [session, status]);
 
+  // Scroll to top when step changes
+  useEffect(() => {
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }, [step]);
+
   // Send Email OTP
   const sendEmailOtp = async () => {
     if (!validateEmail(formData.email)) {

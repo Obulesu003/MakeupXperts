@@ -90,6 +90,8 @@ export async function POST(request: NextRequest) {
     const safeFolder = folder.replace(/[^a-zA-Z0-9_-]/g, "");
 
     // 4. Upload to Azure Blob Storage
+    console.log(`[UPLOAD] Starting upload for user ${session.user.id}, file: ${filename}`);
+    
     const blobServiceClient =
       BlobServiceClient.fromConnectionString(connectionString);
     const containerClient =
@@ -101,20 +103,22 @@ export async function POST(request: NextRequest) {
     const blobName = `${safeFolder}/${session.user.id}/${filename}`;
     const blockBlobClient = containerClient.getBlockBlobClient(blobName);
 
+    console.log(`[UPLOAD] Uploading to blob: ${blobName}`);
     await blockBlobClient.upload(buffer, buffer.length, {
       blobHTTPHeaders: { blobContentType: type.mime },
     });
 
+    console.log(`[UPLOAD] Success: ${blockBlobClient.url}`);
     return NextResponse.json({
       success: true,
       url: blockBlobClient.url,
       filename: blobName,
       provider: "azure",
     });
-  } catch (error) {
+  } catch (error: any) {
     console.error("[UPLOAD] Azure upload error:", error);
     return NextResponse.json(
-      { error: "Failed to upload file. Please try again." },
+      { error: error.message || "Failed to upload file. Please try again." },
       { status: 500 }
     );
   }

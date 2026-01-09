@@ -89,12 +89,18 @@ export default function ImageUpload({
       const data = await response.json();
 
       if (!response.ok) {
-        throw new Error(data.error || "Upload failed");
+        console.error("Upload error detail:", data);
+        throw new Error(data.error || `Upload failed with status ${response.status}`);
+      }
+
+      if (!data.url) {
+        throw new Error("Server responded successfully but no URL was returned");
       }
 
       onUpload(data.url);
     } catch (err: any) {
-      setError(err.message || "Failed to upload file");
+      console.error("Frontend upload catch:", err);
+      setError(err.message || "Failed to upload file. Please check your internet connection.");
       setPreview(null);
     } finally {
       setCompressing(false);

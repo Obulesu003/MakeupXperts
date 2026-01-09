@@ -117,8 +117,8 @@ export default function CompleteCustomerProfilePage() {
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
 
-    if (!isPhoneVerified) {
-      setError("Please verify your phone number first");
+    if (!formData.phone || formData.phone.length !== 10) {
+      setError("Please enter a valid 10-digit phone number");
       return;
     }
 
@@ -142,7 +142,7 @@ export default function CompleteCustomerProfilePage() {
           referralSource: formData.referralSource,
         }),
       });
-      // ... rest of submit logic
+      
       const data = await res.json();
       if (res.ok) {
         await update();
@@ -172,7 +172,6 @@ export default function CompleteCustomerProfilePage() {
       <div className={styles.content}>
         <div className={styles.header}>
           <div className={styles.googleBadge}>
-            {/* ... SVG ... */}
             Signed in with Google
           </div>
           <h1 className={styles.title}>Complete Your Profile</h1>
@@ -198,122 +197,26 @@ export default function CompleteCustomerProfilePage() {
             </div>
           )}
 
-          {/* Phone Input with Verification */}
+          {/* Simple Phone Input */}
           <div className={styles.formGroup}>
             <label>Phone Number *</label>
-            <div
-              style={{ display: "flex", gap: "10px", alignItems: "flex-start" }}
-            >
-              <div className={styles.phoneInput} style={{ flex: 1 }}>
-                <span className={styles.countryCode}>+91</span>
-                <input
-                  type="tel"
-                  value={formData.phone}
-                  onChange={(e) => {
-                    setFormData({
-                      ...formData,
-                      phone: e.target.value.replace(/\D/g, "").slice(0, 10),
-                    });
-                    // Reset verification if phone changes
-                    if (isPhoneVerified) setIsPhoneVerified(false);
-                  }}
-                  placeholder="10-digit number"
-                  maxLength={10}
-                  required
-                  disabled={isPhoneVerified}
-                />
-              </div>
-              {!isPhoneVerified && (
-                <button
-                  type="button"
-                  onClick={handleSendOtp}
-                  disabled={
-                    loading || formData.phone.length !== 10 || timer > 0
-                  }
-                  style={{
-                    padding: "0 20px",
-                    height: "50px",
-                    borderRadius: "8px",
-                    background: timer > 0 ? "#cbd5e1" : "#333",
-                    color: "white",
-                    border: "none",
-                    cursor: timer > 0 ? "not-allowed" : "pointer",
-                    fontSize: "14px",
-                    fontWeight: 500,
-                  }}
-                >
-                  {timer > 0 ? `${timer}s` : "Send OTP"}
-                </button>
-              )}
-              {isPhoneVerified && (
-                <div
-                  style={{
-                    height: "50px",
-                    display: "flex",
-                    alignItems: "center",
-                    color: "#22c55e",
-                    fontWeight: 600,
-                    gap: "5px",
-                  }}
-                >
-                  <svg
-                    width="20"
-                    height="20"
-                    viewBox="0 0 20 20"
-                    fill="currentColor"
-                  >
-                    <path
-                      fillRule="evenodd"
-                      d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z"
-                      clipRule="evenodd"
-                    />
-                  </svg>
-                  Verified
-                </div>
-              )}
+            <div className={styles.phoneInput}>
+              <span className={styles.countryCode}>+91</span>
+              <input
+                type="tel"
+                value={formData.phone}
+                onChange={(e) => {
+                  setFormData({
+                    ...formData,
+                    phone: e.target.value.replace(/\D/g, "").slice(0, 10),
+                  });
+                }}
+                placeholder="10-digit number"
+                maxLength={10}
+                required
+              />
             </div>
           </div>
-
-          {/* OTP Input Field - Only show if sent and not verified */}
-          {otpSent && !isPhoneVerified && (
-            <div className={styles.formGroup} style={{ marginTop: "-15px" }}>
-              <label>Enter OTP</label>
-              <div style={{ display: "flex", gap: "10px" }}>
-                <input
-                  type="text"
-                  value={otp}
-                  onChange={(e) =>
-                    setOtp(e.target.value.replace(/\D/g, "").slice(0, 6))
-                  }
-                  placeholder="6-digit code"
-                  maxLength={6}
-                  style={{
-                    padding: "12px",
-                    borderRadius: "8px",
-                    border: "1px solid #e2e8f0",
-                    width: "100%",
-                    fontSize: "16px",
-                  }}
-                />
-                <button
-                  type="button"
-                  onClick={handleVerifyOtp}
-                  disabled={loading || otp.length !== 6}
-                  style={{
-                    padding: "0 24px",
-                    borderRadius: "8px",
-                    background: "#0ea5e9",
-                    color: "white",
-                    border: "none",
-                    cursor: "pointer",
-                    fontWeight: 600,
-                  }}
-                >
-                  Verify
-                </button>
-              </div>
-            </div>
-          )}
 
           <div className={styles.formGroup}>
             <label>Your Location in Bangalore *</label>

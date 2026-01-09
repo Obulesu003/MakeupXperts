@@ -85,6 +85,11 @@ export default function CustomerRegisterPage() {
     }
   }, [resendTimer]);
 
+  // Scroll to top when step changes
+  useEffect(() => {
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }, [currentStep]);
+
   const handleOtpChange = (index: number, value: string) => {
     const otpArray = [...emailOtp];
 

@@ -88,6 +88,11 @@ export default function CompleteArtistProfilePage() {
     }
   }, [session, status, router, formData.fullName]);
 
+  // Scroll to top when step changes
+  useEffect(() => {
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }, [step]);
+
   // --- Helper Functions ---
   const updateFormData = (field: string, value: any) => {
     setFormData((prev) => ({ ...prev, [field]: value }));

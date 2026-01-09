@@ -47,12 +47,16 @@ export default function AdminPage() {
       // Fetch Pending Artists
       const artistsRes = await fetch("/api/artists?status=PENDING");
       const artistsData = await artistsRes.json();
-      setPendingArtists(Array.isArray(artistsData) ? artistsData : []);
+      // API returns { artists: [...], pagination: {...} }
+      const artists = artistsData.artists || artistsData;
+      setPendingArtists(Array.isArray(artists) ? artists : []);
 
       // Fetch Bookings
       const bookingsRes = await fetch("/api/bookings?all=true");
       const bookingsData = await bookingsRes.json();
-      setAllBookings(Array.isArray(bookingsData) ? bookingsData : []);
+      // API may return { bookings: [...] } or array directly
+      const bookings = bookingsData.bookings || bookingsData;
+      setAllBookings(Array.isArray(bookings) ? bookings : []);
     } catch (error) {
       console.error("Error fetching dashboard data:", error);
       setPendingArtists([]);

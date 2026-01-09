@@ -58,7 +58,11 @@ export default function AdminArtistsPage() {
       if (params.toString()) url += `?${params}`;
 
       const res = await fetch(url);
-      if (res.ok) setArtists(await res.json());
+      if (res.ok) {
+        const json = await res.json();
+        // API returns { data: [...], pagination: {...} }
+        setArtists(json.data || json);
+      }
     } catch (e) {
       console.error(e);
       setToastMsg("Failed to load artists");

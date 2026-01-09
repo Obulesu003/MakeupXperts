@@ -11,14 +11,11 @@ export default function PageWrapper({ children }: PageWrapperProps) {
   const pathname = usePathname();
   const isHomePage = pathname === "/";
   
-  // Routes that manage their own layout/padding (Auth, Dashboards, Map views)
+  // Routes that manage their own layout/padding (Auth pages only)
   const isFullLayout = 
     pathname?.startsWith("/login") || 
     pathname?.startsWith("/register") || 
-    pathname?.startsWith("/forgot-password") ||
-    pathname?.startsWith("/dashboard") ||
-    pathname?.startsWith("/admin") ||
-    pathname?.startsWith("/customer");
+    pathname?.startsWith("/forgot-password");
 
   // Determine standard padding
   // We use CSS variables for consistency, but apply them inline for the dynamic logic

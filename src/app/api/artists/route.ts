@@ -13,13 +13,16 @@ export async function GET(request: NextRequest) {
     // const search = searchParams.get('search'); // Unused currently
     // const sort = searchParams.get('sort') || 'featured'; // Unused currently
 
+    // Allow admin to filter by status, default to APPROVED for public view
+    const status = searchParams.get("status");
+
     // Pagination params
     const page = parseInt(searchParams.get("page") || "1");
     const limit = parseInt(searchParams.get("limit") || "12");
     const skip = (page - 1) * limit;
 
     const where: any = {
-      status: "APPROVED",
+      status: status || "APPROVED", // Use provided status or default to APPROVED
     };
 
     if (location && location !== "") {

@@ -35,7 +35,11 @@ export default function AdminCustomersPage() {
       // Backend API needs to support status filter, currently it might not.
       // Assuming it does or we update it later.
       const res = await fetch(`${url}?${params.toString()}`);
-      if (res.ok) setCustomers(await res.json());
+      if (res.ok) {
+        const json = await res.json();
+        // API returns { data: [...], pagination: {...} }
+        setCustomers(json.data || json);
+      }
     } catch (e) {
       console.error(e);
     } finally {

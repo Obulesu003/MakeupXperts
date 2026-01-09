@@ -5,8 +5,18 @@ import { authOptions } from "@/lib/auth";
 import { fileTypeFromBuffer } from "file-type";
 import { rateLimit, getClientIp, rateLimitResponse } from "@/lib/rate-limit";
 
-// Azure Storage Configuration - REQUIRED for production
-const connectionString = process.env.AZURE_STORAGE_CONNECTION_STRING;
+const getConnectionString = () => {
+  const connStr = process.env.AZURE_STORAGE_CONNECTION_STRING;
+  const accName = process.env.AZURE_STORAGE_ACCOUNT_NAME;
+  const accKey = process.env.AZURE_STORAGE_ACCOUNT_KEY;
+
+  if (connStr) return connStr;
+  if (accName && accKey) {
+    return `DefaultEndpointsProtocol=https;AccountName=${accName};AccountKey=${accKey};EndpointSuffix=core.windows.net`;
+  }
+  return null;
+};
+
 const containerName =
   process.env.AZURE_STORAGE_CONTAINER_NAME || "portfolio-images";
 
@@ -31,6 +41,7 @@ export async function POST(request: NextRequest) {
   }
 
   // PRODUCTION REQUIREMENT: Azure Storage must be configured
+  const connectionString = getConnectionString();
   if (!connectionString) {
     console.error("[UPLOAD] AZURE_STORAGE_CONNECTION_STRING not configured!");
     return NextResponse.json(
@@ -136,6 +147,7 @@ export async function DELETE(request: NextRequest) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
 
+  const connectionString = getConnectionString();
   if (!connectionString) {
     return NextResponse.json(
       { error: "Storage not configured" },

@@ -3,7 +3,18 @@ import { BlobServiceClient } from "@azure/storage-blob";
 import { fileTypeFromBuffer } from "file-type";
 import { rateLimit, getClientIp, rateLimitResponse } from "@/lib/rate-limit";
 
-const connectionString = process.env.AZURE_STORAGE_CONNECTION_STRING;
+const getConnectionString = () => {
+  const connStr = process.env.AZURE_STORAGE_CONNECTION_STRING;
+  const accName = process.env.AZURE_STORAGE_ACCOUNT_NAME;
+  const accKey = process.env.AZURE_STORAGE_ACCOUNT_KEY;
+
+  if (connStr) return connStr;
+  if (accName && accKey) {
+    return `DefaultEndpointsProtocol=https;AccountName=${accName};AccountKey=${accKey};EndpointSuffix=core.windows.net`;
+  }
+  return null;
+};
+
 const containerName =
   process.env.AZURE_STORAGE_CONTAINER_NAME || "portfolio-images";
 
@@ -21,10 +32,11 @@ export async function POST(request: NextRequest) {
   }
 
   // PRODUCTION REQUIREMENT: Azure Storage must be configured
+  const connectionString = getConnectionString();
   if (!connectionString) {
-    console.error("[PUBLIC_UPLOAD] Azure Connection String missing");
+    console.error("[PUBLIC_UPLOAD] Azure Storage credentials missing (CONNECTION_STRING or NAME+KEY)");
     return NextResponse.json(
-      { error: "Storage configuration invalid. Contact support." },
+      { error: "Storage configuration missing. Contact support." },
       { status: 503 }
     );
   }

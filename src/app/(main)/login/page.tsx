@@ -12,7 +12,9 @@ export default function LoginPage() {
   const router = useRouter();
   const searchParams = useSearchParams();
   const { data: session, status } = useSession();
-  const callbackUrl = searchParams.get("callbackUrl") || "/";
+  
+  // Handle both 'from' (from middleware) and 'callbackUrl' (from next-auth) parameters
+  const callbackUrl = searchParams.get("callbackUrl") || searchParams.get("from") || "/";
 
   const [formData, setFormData] = useState({
     email: "",
@@ -20,6 +22,7 @@ export default function LoginPage() {
   });
   const [error, setError] = useState("");
   const [isLoading, setIsLoading] = useState(false);
+  const [isCheckingAuth, setIsCheckingAuth] = useState(true);
 
   // Redirect authenticated users to their dashboard
   useEffect(() => {
@@ -34,8 +37,19 @@ export default function LoginPage() {
       } else {
         router.replace(callbackUrl);
       }
+    } else if (status === "unauthenticated") {
+      // User is definitely not logged in, show the form
+      setIsCheckingAuth(false);
     }
   }, [status, session, router, callbackUrl]);
+
+  // Timeout to prevent infinite loading - show form after 3 seconds regardless
+  useEffect(() => {
+    const timeout = setTimeout(() => {
+      setIsCheckingAuth(false);
+    }, 3000);
+    return () => clearTimeout(timeout);
+  }, []);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -63,8 +77,8 @@ export default function LoginPage() {
     }
   };
 
-  // Show loading state while checking authentication
-  if (status === "loading" || (status === "authenticated" && session?.user)) {
+  // Show loading state while checking authentication (max 3 seconds)
+  if (isCheckingAuth && status === "loading") {
     return (
       <div className={styles.loginPage}>
         <div style={{ display: "flex", alignItems: "center", justifyContent: "center", minHeight: "50vh" }}>

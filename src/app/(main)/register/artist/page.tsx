@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import { useRouter } from "next/navigation";
 import { useSession } from "next-auth/react";
 import styles from "./page.module.css";
@@ -27,6 +27,7 @@ const EXPERTISE_OPTIONS = [
   "North Indian Bridal",
   "Muslim Bridal",
   "Christian Bridal",
+  "Other (Add Custom)",
 ];
 
 // Validation helpers
@@ -107,6 +108,7 @@ export default function ArtistRegisterPage() {
   const [error, setError] = useState("");
   const [isCustomArea, setIsCustomArea] = useState(false);
   const [newCustomExpertise, setNewCustomExpertise] = useState("");
+  const customExpertiseRef = useRef<HTMLInputElement>(null);
   const totalSteps = 4;
 
   // OTP Verification State - Email only
@@ -227,12 +229,21 @@ export default function ArtistRegisterPage() {
   };
 
   const handleExpertiseChange = (exp: string) => {
-    setFormData((prev) => ({
-      ...prev,
-      expertise: prev.expertise.includes(exp)
+    setFormData((prev) => {
+      const isSelected = prev.expertise.includes(exp);
+      const newExpertise = isSelected
         ? prev.expertise.filter((e) => e !== exp)
-        : [...prev.expertise, exp],
-    }));
+        : [...prev.expertise, exp];
+
+      // If selecting "Other", focus the custom input
+      if (!isSelected && exp === "Other (Add Custom)") {
+        setTimeout(() => {
+          customExpertiseRef.current?.focus();
+        }, 100);
+      }
+
+      return { ...prev, expertise: newExpertise };
+    });
   };
 
   const addCustomExpertise = () => {
@@ -256,7 +267,9 @@ export default function ArtistRegisterPage() {
   };
 
   // Dynamic pricing fields based on expertise
-  const allExpertise = [...formData.expertise, ...formData.customExpertise];
+  const allExpertise = [...formData.expertise, ...formData.customExpertise].filter(
+    (exp) => exp !== "Other (Add Custom)",
+  );
 
   const updatePricing = (service: string, price: string) => {
     setFormData((prev) => ({
@@ -713,17 +726,18 @@ export default function ArtistRegisterPage() {
                   <div className={`${styles.formGroup} ${styles.fullWidth}`}>
                     <label>Add Custom Services</label>
                     <div style={{ display: "flex", gap: "10px" }}>
-                      <input
-                        type="text"
-                        value={newCustomExpertise}
-                        onChange={(e) => setNewCustomExpertise(e.target.value)}
-                        placeholder="e.g., Fantasy Makeup, SFX Makeup"
-                        style={{ flex: 1 }}
-                        onKeyDown={(e) =>
-                          e.key === "Enter" &&
-                          (e.preventDefault(), addCustomExpertise())
-                        }
-                      />
+                        <input
+                          ref={customExpertiseRef}
+                          type="text"
+                          value={newCustomExpertise}
+                          onChange={(e) => setNewCustomExpertise(e.target.value)}
+                          placeholder="e.g., Fantasy Makeup, SFX Makeup"
+                          style={{ flex: 1 }}
+                          onKeyDown={(e) =>
+                            e.key === "Enter" &&
+                            (e.preventDefault(), addCustomExpertise())
+                          }
+                        />
                       <button
                         type="button"
                         onClick={addCustomExpertise}
@@ -853,6 +867,7 @@ export default function ArtistRegisterPage() {
                   <div className={`${styles.formGroup} ${styles.fullWidth}`}>
                     <label>Profile Picture *</label>
                     <ImageUpload
+                      key="profile-picture"
                       onUpload={(url) => updateFormData("profilePicture", url)}
                       currentImage={formData.profilePicture}
                       folder="profiles"
@@ -863,6 +878,7 @@ export default function ArtistRegisterPage() {
                   <div className={`${styles.formGroup} ${styles.fullWidth}`}>
                     <label>Aadhaar Card Front *</label>
                     <ImageUpload
+                      key="aadhaar-front"
                       onUpload={(url) => updateFormData("aadhaarFrontUrl", url)}
                       currentImage={formData.aadhaarFrontUrl}
                       folder="verification"
@@ -873,6 +889,7 @@ export default function ArtistRegisterPage() {
                   <div className={`${styles.formGroup} ${styles.fullWidth}`}>
                     <label>Aadhaar Card Back *</label>
                     <ImageUpload
+                      key="aadhaar-back"
                       onUpload={(url) => updateFormData("aadhaarBackUrl", url)}
                       currentImage={formData.aadhaarBackUrl}
                       folder="verification"
@@ -883,6 +900,7 @@ export default function ArtistRegisterPage() {
                   <div className={`${styles.formGroup} ${styles.fullWidth}`}>
                     <label>PAN Card Image *</label>
                     <ImageUpload
+                      key="pan-card"
                       onUpload={(url) => updateFormData("panCardUrl", url)}
                       currentImage={formData.panCardUrl}
                       folder="verification"
@@ -893,6 +911,7 @@ export default function ArtistRegisterPage() {
                   <div className={`${styles.formGroup} ${styles.fullWidth}`}>
                     <label>Makeup Certification (Optional)</label>
                     <ImageUpload
+                      key="certification"
                       onUpload={(url) =>
                         updateFormData("certificationUrl", url)
                       }
@@ -915,6 +934,7 @@ export default function ArtistRegisterPage() {
                       your personality to clients.
                     </p>
                     <ImageUpload
+                      key="video-intro"
                       onUpload={(url) => updateFormData("videoIntroUrl", url)}
                       currentImage={formData.videoIntroUrl}
                       folder="verification"

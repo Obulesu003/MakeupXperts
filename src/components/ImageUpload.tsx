@@ -27,6 +27,9 @@ export default function ImageUpload({
   const [error, setError] = useState<string | null>(null);
   const [isVideo, setIsVideo] = useState(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
+  
+  // Unique ID to prevent label collision when multiple components exist
+  const uniqueId = useRef(`file-upload-${Math.random().toString(36).substr(2, 9)}`);
 
   const handleFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const originalFile = e.target.files?.[0];
@@ -130,9 +133,9 @@ export default function ImageUpload({
           onChange={handleFileChange}
           disabled={uploading || compressing}
           className={styles.fileInput}
-          id="file-upload"
+          id={uniqueId.current}
         />
-        <label htmlFor="file-upload" className={styles.fileLabel}>
+        <label htmlFor={uniqueId.current} className={styles.fileLabel}>
           {compressing ? (
             <>
               <span className={styles.spinner}></span>

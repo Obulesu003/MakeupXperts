@@ -18,7 +18,8 @@ export default withAuth(
     }
 
     // 2. Artist Routes (including /dashboard which is the artist dashboard)
-    if (pathname.startsWith("/artist") || pathname.startsWith("/dashboard")) {
+    // EXCLUDE public /artists route explicitly (though startsWith '/artist' matches '/artists', we want to allow '/artists')
+    if ((pathname.startsWith("/artist") && !pathname.startsWith("/artists")) || pathname.startsWith("/dashboard")) {
       if (role !== "ARTIST") {
         if (role === "ADMIN") return NextResponse.redirect(new URL("/admin", req.url));
         if (role === "CUSTOMER") return NextResponse.redirect(new URL("/customer/dashboard", req.url));

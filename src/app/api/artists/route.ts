@@ -54,6 +54,8 @@ export async function GET(request: NextRequest) {
         reviews: {
           select: { rating: true },
         },
+        portfolio: true, // Include portfolio items
+        user: true, // Include user for email if needed by admin
       },
     });
 
@@ -159,6 +161,36 @@ export async function POST(request: NextRequest) {
         user: true, // Fetch user to get email for notification
       },
     });
+    
+    // 4. Process Service Portfolio Images
+    if (body.servicePortfolio && typeof body.servicePortfolio === "object") {
+       const portfolioPromises: any[] = [];
+       
+       Object.entries(body.servicePortfolio).forEach(([serviceName, urls]) => {
+          if (Array.isArray(urls)) {
+             urls.forEach((url: string) => {
+                if (url && typeof url === "string") {
+                   portfolioPromises.push(
+                      prisma.portfolioItem.create({
+                         data: {
+                            artistId: artist.id,
+                            type: "IMAGE",
+                            url: url,
+                            category: serviceName, // Use service name as category
+                            isRegistrationUpload: true,
+                            title: `${serviceName} Portfolio`,
+                         }
+                      })
+                   );
+                }
+             });
+          }
+       });
+       
+       if (portfolioPromises.length > 0) {
+          await Promise.allSettled(portfolioPromises);
+       }
+    }
 
     // Notify Admin & Artist
     import("@/lib/emailNotifications").then(({ sendAdminNewArtistNotification, sendArtistRegistrationEmail }) => {

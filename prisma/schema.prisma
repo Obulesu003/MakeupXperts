@@ -307,8 +307,9 @@ model PortfolioItem {
   beforeImage String? // For before/after transformations
   title       String?
   caption     String?
-  category    String   @default("BRIDAL") // BRIDAL, EDITORIAL, FASHION, FANTASY, PARTY, MEHNDI
+  category    String   @default("BRIDAL") // Service name for registration uploads
   featured    Boolean  @default(false)
+  isRegistrationUpload Boolean @default(false) // Flag for registration-time uploads
   createdAt   DateTime @default(now())
 }
 

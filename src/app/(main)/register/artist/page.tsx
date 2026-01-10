@@ -40,34 +40,13 @@ const validatePassword = (pwd: string) =>
 const validateAadhaar = (aadhaar: string) =>
   /^\d{12}$/.test(aadhaar.replace(/\s/g, ""));
 
-type FormData = {
-  fullName: string;
-  email: string;
-  password: string;
-  phone: string;
-  address: string;
-  city: string;
-  area: string;
-  experience: string;
-  expertise: string[];
-  customExpertise: string[];
-  bio: string;
-  aadhaarNumber: string;
-  panNumber: string;
-  aadhaarFrontUrl: string;
-  aadhaarBackUrl: string;
-  panCardUrl: string;
-  certificationUrl: string;
-  videoIntroUrl: string;
-  profilePicture: string;
-  pricing: Record<string, string>;
-  instagram: string;
-  facebook: string;
-  offersCourses: boolean;
-  ownsSalon: boolean;
+// ... (inside FormData type)
+  customServices: string[]; // Keeping compatibility
+  servicePortfolio: Record<string, string[]>; // New field: { "Bridal Makeup": ["url1", "url2"] }
 };
 
 const initialFormData: FormData = {
+  // ... (previous fields)
   fullName: "",
   email: "",
   password: "",
@@ -92,235 +71,10 @@ const initialFormData: FormData = {
   facebook: "",
   offersCourses: false,
   ownsSalon: false,
+  servicePortfolio: {},
 };
 
-const stepLabels = ["Details", "Profile", "Verification", "Pricing"];
-
-export default function ArtistRegisterPage() {
-  const router = useRouter();
-  // Session for Google SSO detection
-  const { data: session, status } = useSession();
-  const [isGoogleUser, setIsGoogleUser] = useState(false);
-
-  const [step, setStep] = useState(1);
-  const [formData, setFormData] = useState<FormData>(initialFormData);
-  const [isSubmitting, setIsSubmitting] = useState(false);
-  const [error, setError] = useState("");
-  const [isCustomArea, setIsCustomArea] = useState(false);
-  const [newCustomExpertise, setNewCustomExpertise] = useState("");
-  const customExpertiseRef = useRef<HTMLInputElement>(null);
-  const totalSteps = 4;
-
-  // OTP Verification State - Email only
-  const [emailOtp, setEmailOtp] = useState("");
-  const [emailVerified, setEmailVerified] = useState(false);
-  const [sendingEmailOtp, setSendingEmailOtp] = useState(false);
-  const [verifyingEmailOtp, setVerifyingEmailOtp] = useState(false);
-  const [otpMessage, setOtpMessage] = useState("");
-
-  // Detect Google SSO user - skip to Step 2 (Professional Profile)
-  // Also detect dev mode auth params from URL
-  useEffect(() => {
-    // Check for dev mode auth params in URL
-    const urlParams = new URLSearchParams(window.location.search);
-    const devAuth = urlParams.get("dev_auth");
-    const devEmail = urlParams.get("dev_user_email");
-    const devName = urlParams.get("dev_user_name");
-
-    if (devAuth === "google" && devEmail) {
-      // Dev mode Google auth - skip to Profile step
-      setIsGoogleUser(true);
-      setFormData((prev) => ({
-        ...prev,
-        fullName: devName || "",
-        email: devEmail,
-      }));
-      setEmailVerified(true);
-      setStep(2);
-      // Clean up URL
-      window.history.replaceState({}, "", "/register/artist");
-      return;
-    }
-
-    // Check real session auth
-    if (status === "authenticated" && session?.user) {
-      const authProvider = (session.user as any).authProvider;
-      if (authProvider === "google") {
-        setIsGoogleUser(true);
-        setFormData((prev) => ({
-          ...prev,
-          fullName: session.user?.name || "",
-          email: session.user?.email || "",
-        }));
-        setEmailVerified(true);
-        setStep(2);
-      }
-    }
-  }, [session, status]);
-
-  // Scroll to top when step changes
-  useEffect(() => {
-    window.scrollTo({ top: 0, behavior: "smooth" });
-  }, [step]);
-
-  // Send Email OTP
-  const sendEmailOtp = async () => {
-    if (!validateEmail(formData.email)) {
-      setError("Please enter a valid email first.");
-      return;
-    }
-    setSendingEmailOtp(true);
-    setOtpMessage("");
-    try {
-      const res = await fetch("/api/otp/email", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ email: formData.email, action: "send" }),
-      });
-      const data = await res.json();
-      if (res.ok) {
-        setOtpMessage(data.message || "OTP sent to your email!");
-        // Dev mode helper
-        if (data.devOtp) console.log("Dev Email OTP:", data.devOtp);
-      } else {
-        setError(data.error || "Failed to send OTP");
-      }
-    } catch (err) {
-      setError("Network error. Please try again.");
-    } finally {
-      setSendingEmailOtp(false);
-    }
-  };
-
-  // Verify Email OTP
-  const verifyEmailOtp = async () => {
-    if (!emailOtp || emailOtp.length !== 6) {
-      setError("Please enter the 6-digit OTP.");
-      return;
-    }
-    setVerifyingEmailOtp(true);
-    try {
-      const res = await fetch("/api/otp/email", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          email: formData.email,
-          action: "verify",
-          otp: emailOtp,
-        }),
-      });
-      const data = await res.json();
-      if (res.ok && data.verified) {
-        setEmailVerified(true);
-        setOtpMessage("Email verified successfully!");
-        setError("");
-      } else {
-        setError(data.error || "Invalid OTP");
-      }
-    } catch (err) {
-      setError("Network error. Please try again.");
-    } finally {
-      setVerifyingEmailOtp(false);
-    }
-  };
-
-  const updateFormData = (field: keyof FormData, value: any) => {
-    setFormData((prev) => ({ ...prev, [field]: value }));
-  };
-
-  const handleExpertiseChange = (exp: string) => {
-    setFormData((prev) => {
-      const isSelected = prev.expertise.includes(exp);
-      const newExpertise = isSelected
-        ? prev.expertise.filter((e) => e !== exp)
-        : [...prev.expertise, exp];
-
-      // If selecting "Other", focus the custom input
-      if (!isSelected && exp === "Other (Add Custom)") {
-        setTimeout(() => {
-          customExpertiseRef.current?.focus();
-        }, 100);
-      }
-
-      return { ...prev, expertise: newExpertise };
-    });
-  };
-
-  const addCustomExpertise = () => {
-    if (
-      newCustomExpertise.trim() &&
-      !formData.customExpertise.includes(newCustomExpertise.trim())
-    ) {
-      setFormData((prev) => ({
-        ...prev,
-        customExpertise: [...prev.customExpertise, newCustomExpertise.trim()],
-      }));
-      setNewCustomExpertise("");
-    }
-  };
-
-  const removeCustomExpertise = (exp: string) => {
-    setFormData((prev) => ({
-      ...prev,
-      customExpertise: prev.customExpertise.filter((e) => e !== exp),
-    }));
-  };
-
-  // Dynamic pricing fields based on expertise
-  const allExpertise = [...formData.expertise, ...formData.customExpertise].filter(
-    (exp) => exp !== "Other (Add Custom)",
-  );
-
-  const updatePricing = (service: string, price: string) => {
-    setFormData((prev) => ({
-      ...prev,
-      pricing: { ...prev.pricing, [service]: price },
-    }));
-  };
-
-  // Validation for each step
-  const validateStep = (stepNum: number): string | null => {
-    if (stepNum === 1) {
-      if (!formData.fullName.trim()) return "Full name is required.";
-      if (!validateEmail(formData.email))
-        return "Please enter a valid email address.";
-      if (!emailVerified) return "Please verify your email address with OTP.";
-      if (!validatePassword(formData.password))
-        return "Password must be at least 8 characters with 1 uppercase and 1 number.";
-      if (!validatePhone(formData.phone)) return "Please enter a valid 10-digit phone number.";
-    }
-    if (stepNum === 2) {
-      if (!formData.experience) return "Please enter your years of experience.";
-      if (
-        formData.expertise.length === 0 &&
-        formData.customExpertise.length === 0
-      ) {
-        return "Please select at least one area of expertise.";
-      }
-    }
-    if (stepNum === 3) {
-      if (!validateAadhaar(formData.aadhaarNumber))
-        return "Please enter a valid 12-digit Aadhaar number.";
-      if (!formData.profilePicture)
-        return "Please upload your profile picture.";
-      if (!formData.aadhaarFrontUrl || !formData.aadhaarBackUrl)
-        return "Please upload both sides of your Aadhaar card.";
-      if (!formData.panCardUrl) return "Please upload your PAN card.";
-    }
-    return null;
-  };
-
-  const nextStep = () => {
-    const validationError = validateStep(step);
-    if (validationError) {
-      setError(validationError);
-      return;
-    }
-    setError("");
-    setStep((prev) => Math.min(prev + 1, totalSteps));
-  };
-
-  const prevStep = () => setStep((prev) => Math.max(prev - 1, 1));
+// ...
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -392,6 +146,7 @@ export default function ArtistRegisterPage() {
           }),
           // Pass the robust list of all services
           customServices: JSON.stringify(customServices),
+          servicePortfolio: formData.servicePortfolio, // Pass portfolio mapping
           
           // Keep legacy fields for backward compatibility/sorting
           bridalHD:
@@ -1005,16 +760,93 @@ export default function ArtistRegisterPage() {
                   <div className={styles.grid}>
                     {allExpertise.map((exp) => (
                       <div key={exp} className={styles.priceGroup}>
-                        <h3>{exp}</h3>
+                        <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "12px" }}>
+                          <h3>{exp}</h3>
+                          {formData.servicePortfolio[exp]?.length > 0 && (
+                            <span style={{ fontSize: "12px", color: "#22c55e" }}>
+                              ✓ {formData.servicePortfolio[exp].length} photos added
+                            </span>
+                          )}
+                        </div>
+                        
                         <div className={styles.priceInput}>
                           <span>₹</span>
                           <input
                             type="number"
                             value={formData.pricing[exp] || ""}
                             onChange={(e) => updatePricing(exp, e.target.value)}
-                            placeholder="Enter price"
+                            placeholder="Price (INR)"
                             min="0"
                           />
+                        </div>
+
+                        {/* Portfolio Upload per Service */}
+                        <div style={{ marginTop: "16px", borderTop: "1px solid rgba(255,255,255,0.1)", paddingTop: "12px" }}>
+                           <p style={{ fontSize: "12px", color: "var(--color-white-muted)", marginBottom: "8px" }}>
+                              Add photos for {exp} (Optional, Max 5)
+                           </p>
+                           <ImageUpload
+                              key={`portfolio-${exp}`}
+                              onUpload={(url) => {
+                                 setFormData(prev => {
+                                    const current = prev.servicePortfolio[exp] || [];
+                                    if (current.length >= 5) return prev;
+                                    return {
+                                       ...prev,
+                                       servicePortfolio: {
+                                          ...prev.servicePortfolio,
+                                          [exp]: [...current, url]
+                                       }
+                                    };
+                                 });
+                              }}
+                              currentImage="" // We don't show a single image preview here, we show the list below
+                              folder="portfolio"
+                              label="+ Add Photo"
+                              usePublicApi={true}
+                              showPreview={false} // Custom preview list below
+                           />
+                           
+                           {/* Mini Gallery for this service */}
+                           {formData.servicePortfolio[exp] && formData.servicePortfolio[exp].length > 0 && (
+                              <div style={{ display: "flex", flexWrap: "wrap", gap: "8px", marginTop: "8px" }}>
+                                 {formData.servicePortfolio[exp].map((url, idx) => (
+                                    <div key={idx} style={{ position: "relative", width: "60px", height: "60px" }}>
+                                       <img src={url} alt="Portfolio" style={{ width: "100%", height: "100%", objectFit: "cover", borderRadius: "4px" }} />
+                                       <button
+                                          type="button"
+                                          onClick={() => {
+                                             setFormData(prev => ({
+                                                ...prev,
+                                                servicePortfolio: {
+                                                   ...prev.servicePortfolio,
+                                                   [exp]: prev.servicePortfolio[exp].filter((_, i) => i !== idx)
+                                                }
+                                             }));
+                                          }}
+                                          style={{
+                                             position: "absolute",
+                                             top: "-5px",
+                                             right: "-5px",
+                                             background: "red",
+                                             color: "white",
+                                             borderRadius: "50%",
+                                             width: "16px",
+                                             height: "16px",
+                                             display: "flex", // center content
+                                             alignItems: "center",
+                                             justifyContent: "center",
+                                             fontSize: "10px",
+                                             border: "none",
+                                             cursor: "pointer"
+                                          }}
+                                       >
+                                          ×
+                                       </button>
+                                    </div>
+                                 ))}
+                              </div>
+                           )}
                         </div>
                       </div>
                     ))}

@@ -34,7 +34,7 @@ export default function ArtistCard({
   const moreCount = expertiseTags.length - 2;
 
   return (
-    <Link href={`/artist/${id}`} className={styles.card}>
+    <Link href={`/artists/${id}`} className={styles.card}>
       <div className={styles.imageWrapper}>
         {image ? (
           <img src={image} alt={name} className={styles.image} />

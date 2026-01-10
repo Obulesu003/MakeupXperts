@@ -7,26 +7,19 @@ import ImageUpload from "@/components/ImageUpload";
 interface PortfolioManagerProps {
   artistId: string;
   onItemAdded?: () => void;
+  services: string[];
 }
-
-const CATEGORIES = [
-  "BRIDAL",
-  "PARTY",
-  "EDITORIAL",
-  "FASHION",
-  "MEHNDI",
-  "OTHER",
-];
 
 export default function PortfolioManager({
   artistId,
   onItemAdded,
+  services,
 }: PortfolioManagerProps) {
   const { data: session } = useSession();
   const [isOpen, setIsOpen] = useState(false);
   const [url, setUrl] = useState("");
   const [title, setTitle] = useState("");
-  const [category, setCategory] = useState("BRIDAL");
+  const [category, setCategory] = useState(services[0] || "General");
   const [type, setType] = useState<"IMAGE" | "VIDEO">("IMAGE");
   const [isSubmitting, setIsSubmitting] = useState(false);
 
@@ -52,7 +45,8 @@ export default function PortfolioManager({
       if (res.ok) {
         setUrl("");
         setTitle("");
-        setCategory("BRIDAL");
+        // Reset to first service or keep current
+        setCategory(services[0] || "General");
         setIsOpen(false);
         if (onItemAdded) onItemAdded();
       } else {
@@ -206,7 +200,7 @@ export default function PortfolioManager({
                 color: "white",
               }}
             >
-              {CATEGORIES.map((cat) => (
+              {services.map((cat) => (
                 <option key={cat} value={cat}>
                   {cat}
                 </option>

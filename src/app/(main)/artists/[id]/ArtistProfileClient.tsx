@@ -88,7 +88,27 @@ export default function ArtistProfileClient({ id }: { id: string }) {
 
   const social = artist.socialLinks || {};
 
-  // ... (inside ArtistProfileClient)
+  // Group portfolio by category for easy lookup
+  const portfolioByType = (artist.portfolio || []).reduce((acc: any, item: any) => {
+    if (!acc[item.category]) acc[item.category] = [];
+    acc[item.category].push(item);
+    return acc;
+  }, {});
+
+  const renderServiceThumbnails = (serviceName: string) => {
+    const items = portfolioByType[serviceName] || [];
+    if (items.length === 0) return null;
+    
+    return (
+      <div style={{ display: "flex", gap: "6px", marginTop: "8px", overflowX: "auto", paddingBottom: "4px" }}>
+        {items.slice(0,5).map((item: any) => (
+          <div key={item.id} style={{ flexShrink: 0, width: "50px", height: "50px", borderRadius: "4px", overflow: "hidden", border: "1px solid rgba(255,255,255,0.1)" }}>
+             <Image src={item.url} alt={serviceName} width={50} height={50} style={{ objectFit: "cover", width: "100%", height: "100%" }} />
+          </div>
+        ))}
+      </div>
+    );
+  };
 
   // If editing, show management interface
   if (isEditing) {
@@ -168,6 +188,10 @@ export default function ArtistProfileClient({ id }: { id: string }) {
               <PortfolioManager
                 artistId={artist.id}
                 onItemAdded={fetchArtist}
+                services={[
+                  ...artist.expertise.split(", "),
+                  ...(artist.customServices || []).map((s: any) => s.name)
+                ]}
               />
               <div style={{ marginTop: "2rem" }}>
                 <h4>Current Portfolio</h4>
@@ -184,7 +208,7 @@ export default function ArtistProfileClient({ id }: { id: string }) {
 
   return (
     <div className={styles.page}>
-      {/* ... Hero Section (unchanged) ... */}
+      {/* Hero Section */}
       <section className={styles.hero}>
         <div className={styles.container}>
           <div className={styles.heroGrid}>
@@ -228,7 +252,6 @@ export default function ArtistProfileClient({ id }: { id: string }) {
                 {artist.certifiedBy && <span>🎓 {artist.certifiedBy}</span>}
               </div>
               <div className={styles.expertise}>
-                {/* ... (in component) */}
                 {artist.expertise.split(", ").map((exp: string) => (
                   <span key={exp} className={styles.tag}>
                     {formatExpertise(exp)}
@@ -339,48 +362,63 @@ export default function ArtistProfileClient({ id }: { id: string }) {
                 <h3>Service Pricing</h3>
                 <div className={styles.priceCategory}>
                   <h4>Bridal Services</h4>
-                  <div className={styles.priceRow}>
-                    <span>Bridal Makeup Package</span>
-                    <strong>
-                      {artist.bridalPackage
-                        ? `₹${artist.bridalPackage.toLocaleString()}`
-                        : "Ask"}
-                    </strong>
+                  <div className={styles.priceRow} style={{ flexDirection: "column", alignItems: "flex-start" }}>
+                    <div style={{ display: "flex", justifyContent: "space-between", width: "100%" }}>
+                        <span>Bridal Makeup Package</span>
+                        <strong>
+                        {artist.bridalPackage
+                            ? `₹${artist.bridalPackage.toLocaleString()}`
+                            : "Ask"}
+                        </strong>
+                    </div>
+                    {renderServiceThumbnails("Bridal Makeup")}
                   </div>
-                  <div className={styles.priceRow}>
-                    <span>Bridal HD Makeup</span>
-                    <strong>
-                      {artist.bridalHD
-                        ? `₹${artist.bridalHD.toLocaleString()}`
-                        : "Ask"}
-                    </strong>
+                  <div className={styles.priceRow} style={{ flexDirection: "column", alignItems: "flex-start" }}>
+                    <div style={{ display: "flex", justifyContent: "space-between", width: "100%" }}>
+                        <span>Bridal HD Makeup</span>
+                        <strong>
+                        {artist.bridalHD
+                            ? `₹${artist.bridalHD.toLocaleString()}`
+                            : "Ask"}
+                        </strong>
+                    </div>
+                     {renderServiceThumbnails("HD Makeup")}
                   </div>
-                  <div className={styles.priceRow}>
-                    <span>Bridal Airbrush Makeup</span>
-                    <strong>
-                      {artist.bridalAirbrush
-                        ? `₹${artist.bridalAirbrush.toLocaleString()}`
-                        : "Ask"}
-                    </strong>
+                  <div className={styles.priceRow} style={{ flexDirection: "column", alignItems: "flex-start" }}>
+                    <div style={{ display: "flex", justifyContent: "space-between", width: "100%" }}>
+                        <span>Bridal Airbrush Makeup</span>
+                        <strong>
+                        {artist.bridalAirbrush
+                            ? `₹${artist.bridalAirbrush.toLocaleString()}`
+                            : "Ask"}
+                        </strong>
+                    </div>
+                    {renderServiceThumbnails("Airbrush Makeup")}
                   </div>
                 </div>
                 <div className={styles.priceCategory}>
                   <h4>Party & Other</h4>
-                  <div className={styles.priceRow}>
-                    <span>Party Makeup</span>
-                    <strong>
-                      {artist.partyPackage
-                        ? `₹${artist.partyPackage.toLocaleString()}`
-                        : "Ask"}
-                    </strong>
+                  <div className={styles.priceRow} style={{ flexDirection: "column", alignItems: "flex-start" }}>
+                    <div style={{ display: "flex", justifyContent: "space-between", width: "100%" }}>
+                        <span>Party Makeup</span>
+                        <strong>
+                        {artist.partyPackage
+                            ? `₹${artist.partyPackage.toLocaleString()}`
+                            : "Ask"}
+                        </strong>
+                    </div>
+                    {renderServiceThumbnails("Party Makeup")}
                   </div>
-                  <div className={styles.priceRow}>
-                    <span>Guest Makeup</span>
-                    <strong>
-                      {artist.guestMakeup
-                        ? `₹${artist.guestMakeup.toLocaleString()}`
-                        : "Ask"}
-                    </strong>
+                  <div className={styles.priceRow} style={{ flexDirection: "column", alignItems: "flex-start" }}>
+                    <div style={{ display: "flex", justifyContent: "space-between", width: "100%" }}>
+                        <span>Guest Makeup</span>
+                        <strong>
+                        {artist.guestMakeup
+                            ? `₹${artist.guestMakeup.toLocaleString()}`
+                            : "Ask"}
+                        </strong>
+                    </div>
+                    {renderServiceThumbnails("Guest Makeup")}
                   </div>
                 </div>
 
@@ -396,22 +434,25 @@ export default function ArtistProfileClient({ id }: { id: string }) {
                   >
                     <h4>Special Services</h4>
                     {artist.customServices.map((service: any, idx: number) => (
-                      <div key={idx} className={styles.priceRow}>
-                        <span>
-                          {service.name}
-                          {service.description && (
-                            <small
-                              style={{
-                                display: "block",
-                                fontSize: "0.7em",
-                                color: "rgba(255,255,255,0.5)",
-                              }}
-                            >
-                              {service.description}
-                            </small>
-                          )}
-                        </span>
-                        <strong>₹{service.price.toLocaleString()}</strong>
+                      <div key={idx} className={styles.priceRow} style={{ flexDirection: "column", alignItems: "flex-start" }}>
+                        <div style={{ display: "flex", justifyContent: "space-between", width: "100%" }}>
+                            <span>
+                            {service.name}
+                            {service.description && (
+                                <small
+                                style={{
+                                    display: "block",
+                                    fontSize: "0.7em",
+                                    color: "rgba(255,255,255,0.5)",
+                                }}
+                                >
+                                {service.description}
+                                </small>
+                            )}
+                            </span>
+                            <strong>₹{service.price.toLocaleString()}</strong>
+                        </div>
+                         {renderServiceThumbnails(service.name)}
                       </div>
                     ))}
                   </div>

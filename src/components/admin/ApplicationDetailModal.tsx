@@ -477,6 +477,55 @@ export default function ApplicationDetailModal({
               </p>
             </div>
 
+            {/* Portfolio Review */}
+            {artist.portfolio && artist.portfolio.length > 0 && (
+               <div>
+                  <h3
+                     style={{
+                        fontSize: "14px",
+                        fontWeight: "600",
+                        color: "var(--color-white-muted)",
+                        marginBottom: "12px",
+                        textTransform: "uppercase",
+                     }}
+                  >
+                     Service Portfolio
+                  </h3>
+                  <div style={{ display: "flex", flexDirection: "column", gap: "16px" }}>
+                     {Object.entries(
+                        artist.portfolio.reduce((acc: any, item: any) => {
+                           if (!acc[item.category]) acc[item.category] = [];
+                           acc[item.category].push(item);
+                           return acc;
+                        }, {})
+                     ).map(([category, items]: [string, any]) => (
+                        <div key={category} style={{ background: "rgba(255,255,255,0.02)", padding: "12px", borderRadius: "8px" }}>
+                           <h4 style={{ fontSize: "13px", color: "var(--color-gold)", marginBottom: "8px" }}>{category}</h4>
+                           <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(80px, 1fr))", gap: "8px" }}>
+                              {items.map((item: any) => (
+                                 <a 
+                                    key={item.id} 
+                                    href={item.url} 
+                                    target="_blank" 
+                                    rel="noopener noreferrer"
+                                    style={{ display: "block", aspectRatio: "1", borderRadius: "4px", overflow: "hidden", border: "1px solid rgba(255,255,255,0.1)" }}
+                                 >
+                                    <img 
+                                       src={item.url} 
+                                       alt={category} 
+                                       style={{ width: "100%", height: "100%", objectFit: "cover", transition: "transform 0.2s" }} 
+                                       onMouseOver={e => e.currentTarget.style.transform = "scale(1.1)"}
+                                       onMouseOut={e => e.currentTarget.style.transform = "scale(1)"}
+                                    />
+                                 </a>
+                              ))}
+                           </div>
+                        </div>
+                     ))}
+                  </div>
+               </div>
+            )}
+
             {/* Verification Documents */}
             <div
               style={{

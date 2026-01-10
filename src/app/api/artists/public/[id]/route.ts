@@ -77,6 +77,7 @@ export async function GET(
       avgRating,
       reviewCount: artist._count.reviews,
       certifiedBy: artist.certifiedBy, // Public credential
+      userId: artist.userId, // Required for client-side ownership check
     };
 
     return NextResponse.json(publicProfile);

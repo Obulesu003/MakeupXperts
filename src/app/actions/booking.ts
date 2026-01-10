@@ -102,7 +102,7 @@ export async function updateBookingStatus(bookingId: string, status: string) {
     }
 
     // Only the assigned artist or admin can update
-    const isArtist = existingBooking.artist?.userId === session.user.id;
+    const isArtist = !!session.user.id && existingBooking.artist?.userId === session.user.id;
     const isAdmin = session.user.role === "ADMIN";
 
     if (!isArtist && !isAdmin) {

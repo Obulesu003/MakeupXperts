@@ -265,7 +265,7 @@ export default function ArtistProfileClient({ id }: { id: string }) {
                 </span>
               </div>
               <div className={styles.actions}>
-                {session?.user?.id === artist.userId ? (
+                {session?.user?.id && session.user.id === artist.userId ? (
                   <button
                     onClick={() => setIsEditing(true)}
                     className={styles.btnPrimary}

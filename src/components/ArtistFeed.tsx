@@ -25,7 +25,7 @@ export default function ArtistFeed({
   const [loading, setLoading] = useState(true);
 
   // Check if current user is the owner of this profile
-  const isOwner = session?.user?.id === artistUserId;
+  const isOwner = session?.user?.id && session.user.id === artistUserId;
 
   const fetchPosts = async () => {
     try {

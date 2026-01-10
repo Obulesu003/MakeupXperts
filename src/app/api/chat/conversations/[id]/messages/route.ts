@@ -29,8 +29,8 @@ export async function GET(
 
     // Check if user is participant
     const isParticipant =
-      conversation.customerId === session.user.id ||
-      conversation.artist.userId === session.user.id;
+      (!!session.user.id && conversation.customerId === session.user.id) ||
+      (!!session.user.id && conversation.artist.userId === session.user.id);
     if (!isParticipant) {
       return NextResponse.json({ error: "Forbidden" }, { status: 403 });
     }

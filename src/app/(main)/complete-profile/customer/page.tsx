@@ -10,11 +10,6 @@ export default function CompleteCustomerProfilePage() {
   const router = useRouter();
   const { data: session, status, update } = useSession();
 
-  const [otpSent, setOtpSent] = useState(false);
-  const [otp, setOtp] = useState("");
-  const [isPhoneVerified, setIsPhoneVerified] = useState(false);
-  const [timer, setTimer] = useState(0);
-
   // Restoring missing state
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
@@ -32,86 +27,6 @@ export default function CompleteCustomerProfilePage() {
         ? prev.occasions.filter((o) => o !== id)
         : [...prev.occasions, id],
     }));
-  };
-
-  // Timer countdown
-  useEffect(() => {
-    let interval: NodeJS.Timeout;
-    if (timer > 0) {
-      interval = setInterval(() => setTimer((t) => t - 1), 1000);
-    }
-    return () => clearInterval(interval);
-  }, [timer]);
-
-  const handleSendOtp = async () => {
-    if (!formData.phone || formData.phone.length !== 10) {
-      setError("Please enter a valid 10-digit phone number");
-      return;
-    }
-
-    setLoading(true);
-    setError("");
-
-    try {
-      const res = await fetch("/api/auth/send-otp", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          identifier: `+91${formData.phone}`,
-          type: "PHONE",
-        }),
-      });
-
-      const data = await res.json();
-
-      if (res.ok) {
-        setOtpSent(true);
-        setTimer(60); // 60 seconds cooldown
-        alert("OTP sent successfully!");
-      } else {
-        setError(data.error || "Failed to send OTP");
-      }
-    } catch (err) {
-      setError("Failed to send OTP. Please try again.");
-    } finally {
-      setLoading(false);
-    }
-  };
-
-  const handleVerifyOtp = async () => {
-    if (!otp || otp.length !== 6) {
-      setError("Please enter valid 6-digit OTP");
-      return;
-    }
-
-    setLoading(true);
-    setError("");
-
-    try {
-      const res = await fetch("/api/auth/verify-otp", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          identifier: `+91${formData.phone}`,
-          type: "PHONE",
-          otp,
-        }),
-      });
-
-      const data = await res.json();
-
-      if (res.ok) {
-        setIsPhoneVerified(true);
-        setOtpSent(false); // Hide OTP field after verification
-        alert("Phone verified successfully!");
-      } else {
-        setError(data.error || "Invalid OTP");
-      }
-    } catch (err) {
-      setError("Verification failed");
-    } finally {
-      setLoading(false);
-    }
   };
 
   const handleSubmit = async (e: React.FormEvent) => {

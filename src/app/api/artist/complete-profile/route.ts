@@ -70,23 +70,6 @@ export async function POST(req: NextRequest) {
 
     const userEmail = session.user.email;
 
-    // 2. BACKEND VERIFICATION CHECK (Phone)
-    const normalizedPhone = `+91${phone}`;
-    const verificationRecord = await prisma.otpVerification.findUnique({
-      where: {
-        identifier_type: {
-          identifier: normalizedPhone,
-          type: "PHONE",
-        },
-      },
-    });
-
-    if (!verificationRecord || !verificationRecord.verified) {
-      return NextResponse.json(
-        { error: "Phone number verification failed. Please verify OTP first." },
-        { status: 400 },
-      );
-    }
 
     // Check if user exists
     const user = await prisma.user.findUnique({

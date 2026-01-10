@@ -35,13 +35,12 @@ export default function CustomerDashboard() {
   const [loading, setLoading] = useState(true);
   const [animatedProgress, setAnimatedProgress] = useState(0);
 
+  // Client-side authentication checks removed in favor of Middleware protection
   useEffect(() => {
-    if (status === "unauthenticated") {
-      router.push("/login");
-    } else if (status === "authenticated") {
+    if (status === "authenticated") {
       fetchDashboardData();
     }
-  }, [status, router]);
+  }, [status]);
 
   useEffect(() => {
     if (dashboardData) {

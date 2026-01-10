@@ -60,6 +60,28 @@ export async function PATCH(
 
   try {
     const body = await request.json();
+    // ADMIN STATUS UPDATE (Partial Update)
+    if (body.status && session.user.role === "ADMIN") {
+       const { status } = body;
+       await prisma.artist.update({
+         where: { userId: params.id },
+         data: { status }
+       });
+       
+       // Audit Log
+       import("@/lib/audit").then(({ logAuditAction }) => {
+           logAuditAction({
+               action: status === "APPROVED" ? "ARTIST_APPROVED" : "ARTIST_REJECTED",
+               resourceId: params.id, // This is userId here actually, confusing param name but correct logic
+               resourceType: "ARTIST",
+               userId: session.user.id, // Admin ID
+               details: { targetUserId: params.id, newStatus: status }
+           });
+       });
+
+       return NextResponse.json({ success: true, message: "Status updated" });
+    }
+
     const {
       fullName,
       city,
@@ -92,10 +114,10 @@ export async function PATCH(
       message: "Profile updated successfully",
       artist: updatedArtist,
     });
-  } catch (error) {
+  } catch (error: any) {
     console.error("Error updating artist:", error);
     return NextResponse.json(
-      { error: "Failed to update profile" },
+      { error: error.message || "Failed to update profile" },
       { status: 500 },
     );
   }

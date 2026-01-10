@@ -103,7 +103,8 @@ export default function ImageUpload({
       onUpload(data.url);
     } catch (err: any) {
       console.error("Frontend upload catch:", err);
-      setError(err.message || "Failed to upload file. Please check your internet connection.");
+      const msg = err.message || "Failed to upload file.";
+      setError(msg.includes("storage") ? "System Error: Storage not configured. Contact Support." : msg);
       setPreview(null);
     } finally {
       setCompressing(false);

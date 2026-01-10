@@ -25,6 +25,14 @@ export default function ArtistCard({
   reviews,
   expertise,
 }: ArtistCardProps) {
+  // Split expertise into tags (max 2)
+  const expertiseTags = expertise
+    .split(",")
+    .map((s) => s.trim())
+    .filter(Boolean);
+  const displayTags = expertiseTags.slice(0, 2);
+  const moreCount = expertiseTags.length - 2;
+
   return (
     <Link href={`/artist/${id}`} className={styles.card}>
       <div className={styles.imageWrapper}>
@@ -32,35 +40,51 @@ export default function ArtistCard({
           <img src={image} alt={name} className={styles.image} />
         ) : (
           <div className={styles.placeholder}>
-            <Icons.User size={48} color="#9ca3af" />
+            <Icons.User size={40} className={styles.placeholderIcon} />
           </div>
         )}
-        <div className={styles.badge}>{expertise}</div>
+        <div className={styles.overlay} />
+        
+        {/* Badges Container */}
+        <div className={styles.badgesContainer}>
+           {displayTags.map((tag, i) => (
+             <span key={i} className={styles.badge}>
+               {tag}
+             </span>
+           ))}
+           {moreCount > 0 && (
+             <span className={styles.moreBadge}>+{moreCount}</span>
+           )}
+        </div>
       </div>
 
       <div className={styles.content}>
         <div className={styles.header}>
-          <h3 className={styles.name}>{name}</h3>
-          <div className={styles.rating}>
-            <Icons.Star size={16} fill="#fbbf24" color="#fbbf24" />
-            <span>{rating.toFixed(1)}</span>
-            <span className={styles.reviews}>({reviews})</span>
+          <div className={styles.headerTop}>
+             <h3 className={styles.name}>{name}</h3>
+             <div className={styles.ratingBadge}>
+                <Icons.Star size={12} fill="currentColor" />
+                <span>{rating.toFixed(1)}</span>
+             </div>
           </div>
+          <p className={styles.location}>
+            <Icons.MapPin size={12} />
+            {area ? `${area}, ${city}` : city}
+          </p>
         </div>
 
-        <p className={styles.location}>
-          <Icons.MapPin size={14} />
-          {area ? `${area}, ${city}` : city}
-        </p>
+        <div className={styles.divider} />
 
         <div className={styles.footer}>
-          <div>
-            <p className={styles.priceLabel}>Starting from</p>
-            <p className={styles.price}>
-              ₹{price ? price.toLocaleString() : "On Request"}
-            </p>
+          <div className={styles.priceContainer}>
+            <span className={styles.priceLabel}>Starts from</span>
+            <span className={styles.price}>
+              {price ? `₹${price.toLocaleString()}` : "Ask Price"}
+            </span>
           </div>
-          <button className={styles.bookBtn}>View Profile</button>
+          <div className={styles.actionIcon}>
+             <Icons.ArrowRight size={20} />
+          </div>
         </div>
       </div>
     </Link>

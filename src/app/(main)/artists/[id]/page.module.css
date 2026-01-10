@@ -1,5 +1,5 @@
 /* =========================================
-   ARTIST PROFILE PAGE STYLES
+   ARTIST PROFILE PAGE STYLES - PREMIUM
    ========================================= */
 
 .page {
@@ -10,20 +10,32 @@
 /* Hero */
 .hero {
   padding: 140px 0 var(--space-10);
-  background: linear-gradient(135deg, #1a1a2e 0%, #0a0a0a 100%);
+  background: linear-gradient(180deg, rgba(26, 26, 46, 0.8) 0%, rgba(10, 10, 10, 1) 100%);
+  position: relative;
+  overflow: hidden;
+}
+
+/* Subtle animated background pattern */
+.hero::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(circle at 20% 50%, rgba(201, 169, 98, 0.05) 0%, transparent 50%);
+  pointer-events: none;
 }
 
 .container {
   max-width: var(--container-max);
   margin: 0 auto;
   padding: 0 var(--container-padding);
+  position: relative;
 }
 
 .heroGrid {
   display: grid;
-  grid-template-columns: 300px 1fr;
-  gap: var(--space-10);
-  align-items: center;
+  grid-template-columns: 280px 1fr;
+  gap: var(--space-12);
+  align-items: flex-start;
 }
 
 @media (max-width: 768px) {
@@ -33,9 +45,37 @@
   }
 }
 
+/* PROFILE IMAGE - PREMIUM */
 .profileImage {
   aspect-ratio: 1;
-  border: 3px solid var(--color-gold);
+  border-radius: 50%;
+  border: 4px solid transparent;
+  background: linear-gradient(135deg, var(--color-gold), #a07030) border-box;
+  box-shadow: 0 0 60px rgba(201, 169, 98, 0.3), 0 20px 50px rgba(0, 0, 0, 0.5);
+  position: relative;
+  overflow: hidden;
+}
+
+.profileImage::after {
+  content: "";
+  position: absolute;
+  inset: -4px;
+  border-radius: 50%;
+  border: 4px solid rgba(201, 169, 98, 0.3);
+  animation: pulse-glow 3s ease-in-out infinite;
+}
+
+@keyframes pulse-glow {
+  0%, 100% { opacity: 0.5; transform: scale(1); }
+  50% { opacity: 1; transform: scale(1.02); }
+}
+
+.avatarImg {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: 50%;
+  display: block;
 }
 
 .placeholder {
@@ -45,9 +85,10 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  font-size: 5rem;
+  font-size: 4rem;
   font-weight: var(--font-bold);
   color: var(--color-gold);
+  border-radius: 50%;
 }
 
 .profileInfo {
@@ -61,10 +102,15 @@
   text-transform: uppercase;
   letter-spacing: 0.2em;
   color: var(--color-gold);
+  font-weight: 600;
 }
 
 .name {
   font-size: clamp(2rem, 4vw, 3rem);
+  font-weight: 700;
+  background: linear-gradient(90deg, #fff, #ddd);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
 }
 
 .rating {
@@ -122,6 +168,8 @@
   border: 1px solid rgba(201, 169, 98, 0.3);
   color: var(--color-gold);
   font-size: var(--text-sm);
+  border-radius: 100px;
+  font-weight: 500;
 }
 
 /* Trust Badges */
@@ -148,6 +196,7 @@
   color: #22c55e;
   font-size: var(--text-sm);
   font-weight: var(--font-medium);
+  border-radius: 100px;
 }
 
 .trustBadge svg {
@@ -178,28 +227,33 @@
   transition: all var(--transition-base);
   font-family: inherit;
   text-decoration: none;
+  border-radius: 8px;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
 }
 
 .btnPrimary {
-  background: var(--color-gold);
+  background: linear-gradient(135deg, var(--color-gold), #a07030);
   color: var(--color-black);
   border: none;
+  box-shadow: 0 4px 20px rgba(201, 169, 98, 0.3);
 }
 
 .btnPrimary:hover {
-  background: var(--color-gold-light);
   transform: translateY(-2px);
+  box-shadow: 0 8px 30px rgba(201, 169, 98, 0.4);
 }
 
 .btnOutline {
   background: transparent;
   color: var(--color-white);
-  border: 1px solid var(--color-white);
+  border: 1px solid rgba(255, 255, 255, 0.3);
 }
 
 .btnOutline:hover {
-  background: var(--color-white);
-  color: var(--color-black);
+  background: rgba(255, 255, 255, 0.1);
+  border-color: var(--color-white);
 }
 
 /* Main Content */
@@ -209,7 +263,7 @@
 
 .mainGrid {
   display: grid;
-  grid-template-columns: 1fr 380px;
+  grid-template-columns: 1fr 400px;
   gap: var(--space-10);
 }
 
@@ -241,9 +295,11 @@
 .brands {
   margin-top: var(--space-4);
   padding: var(--space-4);
-  background: rgba(255, 255, 255, 0.05);
+  background: rgba(255, 255, 255, 0.03);
+  border-radius: 12px;
   font-size: var(--text-sm);
   color: var(--color-white-muted);
+  border: 1px solid rgba(255, 255, 255, 0.05);
 }
 
 .brands strong {
@@ -276,6 +332,8 @@
 
 .portfolioItem {
   aspect-ratio: 1;
+  border-radius: 12px;
+  overflow: hidden;
 }
 
 .portfolioPlaceholder {
@@ -290,6 +348,13 @@
   text-align: center;
 }
 
+.portfolioImg {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: 12px;
+}
+
 /* Reviews */
 .reviewsList {
   display: flex;
@@ -299,8 +364,9 @@
 
 .review {
   padding: var(--space-5);
-  background: var(--color-black-light);
+  background: rgba(255, 255, 255, 0.02);
   border: 1px solid rgba(255, 255, 255, 0.05);
+  border-radius: 12px;
 }
 
 .reviewHeader {
@@ -340,74 +406,96 @@
   display: flex;
   flex-direction: column;
   gap: var(--space-6);
+  position: sticky;
+  top: 120px;
 }
 
 @media (max-width: 1024px) {
   .sidebar {
     order: -1;
+    position: static;
   }
 }
 
-.pricingCard,
-.socialCard {
-  background: var(--color-black-light);
-  border: 1px solid rgba(255, 255, 255, 0.1);
-  padding: var(--space-6);
+/* PRICING CARD - PREMIUM REDESIGN */
+.pricingCard {
+  background: linear-gradient(180deg, rgba(30, 30, 40, 0.8) 0%, rgba(20, 20, 25, 0.9) 100%);
+  backdrop-filter: blur(20px);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 20px;
+  padding: 0;
+  overflow: hidden;
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.4);
 }
 
-.pricingCard h3,
-.socialCard h3 {
+.pricingCard h3 {
   font-size: var(--text-xl);
-  margin-bottom: var(--space-5);
+  font-weight: 700;
+  margin: 0;
+  padding: var(--space-6);
+  background: linear-gradient(135deg, rgba(201, 169, 98, 0.15), transparent);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
   color: var(--color-gold);
+  text-align: center;
+  letter-spacing: 0.05em;
 }
 
 .priceCategory {
-  margin-bottom: var(--space-5);
+  padding: var(--space-5) var(--space-6);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+}
+
+.priceCategory:last-child {
+  border-bottom: none;
 }
 
 .priceCategory h4 {
-  font-size: var(--text-sm);
+  font-size: var(--text-xs);
   text-transform: uppercase;
-  letter-spacing: 0.1em;
-  color: var(--color-white-muted);
-  margin-bottom: var(--space-3);
-  padding-bottom: var(--space-2);
-  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+  letter-spacing: 0.15em;
+  color: rgba(255, 255, 255, 0.5);
+  margin-bottom: var(--space-4);
+  font-weight: 600;
 }
 
 .priceRow {
   display: flex;
   justify-content: space-between;
+  align-items: center;
   padding: var(--space-3) 0;
   font-size: var(--text-sm);
-  color: var(--color-white-muted);
-  border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+  color: rgba(255, 255, 255, 0.7);
+}
+
+.priceRow:not(:last-child) {
+  border-bottom: 1px solid rgba(255, 255, 255, 0.03);
+}
+
+.priceRow span {
+  flex: 1;
 }
 
 .priceRow strong {
+  color: #fff;
+  font-weight: 700;
+  font-size: 1rem;
+  background: linear-gradient(90deg, #c9a962, #f0d48a);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+/* SOCIAL CARD */
+.socialCard {
+  background: rgba(255, 255, 255, 0.02);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 16px;
+  padding: var(--space-6);
+}
+
+.socialCard h3 {
+  font-size: var(--text-lg);
+  margin-bottom: var(--space-4);
   color: var(--color-white);
-}
-
-.btnBook {
-  display: block;
-  width: 100%;
-  padding: var(--space-4);
-  background: var(--color-gold);
-  color: var(--color-black);
-  text-align: center;
-  font-size: var(--text-sm);
-  font-weight: var(--font-semibold);
-  text-transform: uppercase;
-  letter-spacing: 0.1em;
-  text-decoration: none;
-  transition: all var(--transition-base);
-  margin-top: var(--space-4);
-}
-
-.btnBook:hover {
-  background: var(--color-gold-light);
-  color: var(--color-black);
 }
 
 .socialLinks {
@@ -417,11 +505,13 @@
 }
 
 .socialLink {
-  padding: var(--space-3);
+  padding: var(--space-3) var(--space-4);
   background: rgba(255, 255, 255, 0.05);
   color: var(--color-white);
   text-align: center;
   transition: all var(--transition-fast);
+  border-radius: 8px;
+  font-weight: 500;
 }
 
 .socialLink:hover {
@@ -444,18 +534,4 @@
 
 .backLink:hover {
   color: var(--color-gold);
-}
-
-.portfolioImg {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  border-radius: 8px;
-}
-
-.avatarImg {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  border-radius: 50%;
 }

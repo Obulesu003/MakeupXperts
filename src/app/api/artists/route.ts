@@ -145,6 +145,7 @@ export async function POST(request: NextRequest) {
         ownsSalon: body.ownsSalon || false,
         bio: body.bio || null,
         certifiedBy: body.certifiedBy || null,
+        customServices: body.customServices || null, // Map custom services JSON
         socialLinks:
           body.instagram || body.facebook
             ? JSON.stringify({
@@ -172,6 +173,27 @@ export async function POST(request: NextRequest) {
         artist.user.email,
         artist.fullName
       ).catch(console.error);
+    });
+
+    // Audit Log
+    import("@/lib/audit").then(({ logAuditAction }) => {
+        // Need to import getClientIp here or pass it in. 
+        // Since we are inside the handler, better to import getClientIp at top or here.
+        // For simplicity let's just grab IP if possible or simple marker.
+        const ip = request.headers.get("x-forwarded-for") || "unknown";
+        logAuditAction({
+            action: "ARTIST_REGISTERED",
+            resourceId: artist.id,
+            resourceType: "ARTIST",
+            userId: artist.userId,
+            ip,
+            details: {
+                name: artist.fullName,
+                phone: artist.phone, 
+                city: artist.city,
+                services: artist.expertise
+            }
+        });
     });
 
     return NextResponse.json(artist, { status: 201 });

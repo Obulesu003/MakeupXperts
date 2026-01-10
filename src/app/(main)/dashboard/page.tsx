@@ -168,14 +168,11 @@ export default function DashboardPage() {
       setLoading(false);
     };
 
-    if (status === "unauthenticated") {
-      router.push("/login");
-    } else if (status === "authenticated") {
-      if ((session?.user as any)?.role !== "ARTIST") {
-        router.push("/");
-      } else {
-        fetchData();
-      }
+  // Client-side redirection removed in favor of Middleware protection
+  
+    // Only fetch if authenticated as artist (middleware ensures this, but good to check role for data)
+    if (status === "authenticated" && (session?.user as any)?.role === "ARTIST") {
+       fetchData();
     }
   }, [status, session, router]);
 

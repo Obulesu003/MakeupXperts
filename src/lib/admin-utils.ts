@@ -69,23 +69,35 @@ export async function verifyAdminAccess(
   }
 
   // 3. Verify admin role from database (not just JWT claim)
-  const user = await prisma.user.findUnique({
-    where: { id: session.user.id },
-    select: { role: true },
-  });
-
-  if (user?.role !== "ADMIN") {
-    logger.warn("Non-admin attempted admin access", {
-      event: "unauthorized_admin_access",
-      userId: session.user.id,
-      ip,
+  // 3. Verify admin role from database (not just JWT claim)
+  try {
+    const user = await prisma.user.findUnique({
+      where: { id: session.user.id },
+      select: { role: true },
     });
+
+    if (user?.role !== "ADMIN") {
+      logger.warn("Non-admin attempted admin access", {
+        event: "unauthorized_admin_access",
+        userId: session.user.id,
+        ip,
+      });
+      return {
+        success: false,
+        response: NextResponse.json(
+          { error: "Forbidden - Admin access required" },
+          { status: 403 }
+        ),
+      };
+    }
+  } catch (error) {
+    logger.error("Admin verification DB Error", { error });
     return {
       success: false,
       response: NextResponse.json(
-        { error: "Forbidden - Admin access required" },
-        { status: 403 }
-      ),
+        { error: "System Error: Unable to verify permissions. Database might be unreachable." },
+        { status: 500 }
+      )
     };
   }
 

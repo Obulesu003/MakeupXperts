@@ -368,6 +368,15 @@ export default function ArtistRegisterPage() {
       if (!userId) throw new Error("User ID generation failed");
 
       // 3. Create Artist Profile
+      // Construct customServices from pricing map
+      const customServices = Object.entries(formData.pricing)
+        .filter(([_, price]) => price && parseFloat(price) > 0)
+        .map(([name, price]) => ({
+          name,
+          price: parseFloat(price),
+          description: name === "Other" ? "Custom Service" : name
+        }));
+
       const res = await fetch("/api/artists", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -381,7 +390,10 @@ export default function ArtistRegisterPage() {
             instagram: formData.instagram,
             facebook: formData.facebook,
           }),
-          // Map pricing to specific fields
+          // Pass the robust list of all services
+          customServices: JSON.stringify(customServices),
+          
+          // Keep legacy fields for backward compatibility/sorting
           bridalHD:
             formData.pricing["Bridal Makeup"] ||
             formData.pricing["HD Makeup"] ||

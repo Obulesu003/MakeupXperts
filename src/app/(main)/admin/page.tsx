@@ -79,17 +79,17 @@ export default function AdminPage() {
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
+  // Fetch data once session is ready
   useEffect(() => {
-    if (status === "unauthenticated") {
-      router.push("/login");
-    } else if (status === "authenticated") {
-      if ((session?.user as any)?.role !== "ADMIN") {
-        router.push("/");
-      } else {
-        fetchDashboardData();
-      }
+    if (status === "authenticated") {
+      fetchDashboardData();
     }
-  }, [status, session, router, fetchDashboardData]);
+  }, [status, fetchDashboardData]);
+
+
+  // Client-side redirection removed in favor of Middleware protection
+  // effectively preventing redirect loops and flicker.
+
 
   const handleApprove = async (id: string) => {
     try {
@@ -106,10 +106,12 @@ export default function AdminPage() {
         setShowToast(true);
         fetchDashboardData();
       } else {
-        throw new Error("Failed");
+        const data = await res.json();
+        throw new Error(data.error || "Failed to approve");
       }
-    } catch (_error) {
-      setToastMessage("Failed to approve artist");
+    } catch (error: any) {
+      console.error("Approval error:", error);
+      setToastMessage(error.message || "Failed to approve artist");
       setToastType("error");
       setShowToast(true);
     }
@@ -405,46 +407,46 @@ export default function AdminPage() {
                 },
               ]}
               actions={(artist: any) => (
-                <div
-                  className={styles.artistActions}
-                  style={{
-                    display: "flex",
-                    gap: "8px",
-                    justifyContent: "flex-end",
-                  }}
-                >
-                  <button
-                    onClick={() => handleApprove(artist.id)}
-                    title="Approve"
+                  <div
+                    className={styles.artistActions}
                     style={{
-                      padding: "6px",
-                      borderRadius: "6px",
-                      border: "none",
-                      background: "rgba(34, 197, 94, 0.2)",
-                      color: "#4ade80",
-                      cursor: "pointer",
                       display: "flex",
-                      alignItems: "center",
-                      justifyContent: "center",
+                      gap: "8px",
+                      justifyContent: "flex-end",
                     }}
                   >
-                    <Icons.Check size={16} />
-                  </button>
-                  <button
-                    onClick={() => handleReject(artist.id)}
-                    title="Reject"
-                    style={{
-                      padding: "6px",
-                      borderRadius: "6px",
-                      border: "none",
-                      background: "rgba(239, 68, 68, 0.2)",
-                      color: "#f87171",
-                      cursor: "pointer",
-                      display: "flex",
-                      alignItems: "center",
-                      justifyContent: "center",
-                    }}
-                  >
+                    <button
+                      onClick={() => handleApprove(artist.userId)}
+                      title="Approve"
+                      style={{
+                        padding: "6px",
+                        borderRadius: "6px",
+                        border: "none",
+                        background: "rgba(34, 197, 94, 0.2)",
+                        color: "#4ade80",
+                        cursor: "pointer",
+                        display: "flex",
+                        alignItems: "center",
+                        justifyContent: "center",
+                      }}
+                    >
+                      <Icons.Check size={16} />
+                    </button>
+                    <button
+                      onClick={() => handleReject(artist.userId)}
+                      title="Reject"
+                      style={{
+                        padding: "6px",
+                        borderRadius: "6px",
+                        border: "none",
+                        background: "rgba(239, 68, 68, 0.2)",
+                        color: "#f87171",
+                        cursor: "pointer",
+                        display: "flex",
+                        alignItems: "center",
+                        justifyContent: "center",
+                      }}
+                    >
                     <Icons.Close size={16} />
                   </button>
                   <button

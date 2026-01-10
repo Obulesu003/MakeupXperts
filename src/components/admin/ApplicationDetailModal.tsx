@@ -395,6 +395,61 @@ export default function ApplicationDetailModal({
               </div>
             </div>
 
+            {/* Custom Services Section */}
+            {(artist.customServices || (artist.expertise && artist.expertise.includes("Other"))) && (
+              <div>
+                <h3
+                  style={{
+                    fontSize: "14px",
+                    fontWeight: "600",
+                    color: "var(--color-white-muted)",
+                    marginBottom: "12px",
+                    textTransform: "uppercase",
+                  }}
+                >
+                  Other / Custom Services
+                </h3>
+                <div
+                  style={{
+                     display: "flex",
+                     flexWrap: "wrap",
+                     gap: "10px"
+                  }}
+                >
+                  {(() => {
+                    let services = [];
+                    try {
+                        services = typeof artist.customServices === 'string' 
+                            ? JSON.parse(artist.customServices) 
+                            : artist.customServices || [];
+                    } catch (e) { services = [] }
+
+                    if (services.length === 0) {
+                         return <div style={{ color: "var(--color-white-subtle)", fontSize: "14px" }}>No custom services listed.</div>;
+                    }
+
+                    return services.map((s: any, idx: number) => (
+                      <div
+                        key={idx}
+                        style={{
+                           padding: "8px 12px",
+                           background: "rgba(255,255,255,0.05)",
+                           borderRadius: "6px",
+                           border: "1px solid rgba(255,255,255,0.1)",
+                           display: "flex",
+                           flexDirection: "column",
+                           gap: "4px"
+                        }}
+                      >
+                         <span style={{ fontWeight: 600, color: "white", fontSize: "14px" }}>{s.name}</span>
+                         <span style={{ color: "var(--color-gold)", fontSize: "13px" }}>₹{s.price}</span>
+                      </div>
+                    ));
+                  })()}
+                </div>
+              </div>
+            )}
+
             {/* Bio */}
             <div>
               <h3
@@ -657,7 +712,7 @@ export default function ApplicationDetailModal({
             }}
           >
             <button
-              onClick={() => onReject(artist.id)}
+              onClick={() => onReject(artist.userId)}
               style={{
                 padding: "10px 20px",
                 borderRadius: "8px",
@@ -678,7 +733,7 @@ export default function ApplicationDetailModal({
               Reject Application
             </button>
             <button
-              onClick={() => onApprove(artist.id)}
+              onClick={() => onApprove(artist.userId)}
               style={{
                 padding: "10px 24px",
                 borderRadius: "8px",

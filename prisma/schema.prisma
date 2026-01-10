@@ -958,3 +958,20 @@ model ArtistPost {
 
   @@index([artistId])
 }
+
+// Audit Logging System
+model AuditLog {
+  idString      String   @id @default(uuid())
+  action        String   // e.g., "ARTIST_REGISTERED", "ARTIST_APPROVED"
+  resourceId    String?  // ID of the entity affected
+  resourceType  String? // "ARTIST", "BOOKING", "USER"
+  details       String?  // JSON string for comprehensive data capture
+  ip            String?
+  userAgent     String?
+  userId        String?  // User performing the action (if known)
+  createdAt     DateTime @default(now())
+
+  @@index([action])
+  @@index([resourceId])
+  @@index([createdAt])
+}

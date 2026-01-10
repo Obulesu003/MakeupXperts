@@ -7,46 +7,56 @@ export async function GET() {
   const accKey = process.env.AZURE_STORAGE_ACCOUNT_KEY?.trim();
   const containerName = (process.env.AZURE_STORAGE_CONTAINER_NAME || "portfolio-images").trim();
 
-  const effectiveConnStr = (accName && accKey) 
-    ? `DefaultEndpointsProtocol=https;AccountName=${accName};AccountKey=${accKey};EndpointSuffix=core.windows.net`
-    : connectionString;
-
-  const results: any = {
-    env_vars: {
-      has_connection_string: !!connectionString,
-      has_acc_name: !!accName,
-      has_acc_key: !!accKey,
-      container_name: containerName,
-      effective_method: (accName && accKey) ? "NAME_AND_KEY (Priority)" : (connectionString ? "CONNECTION_STRING" : "NONE"),
-      connection_string_preview: effectiveConnStr ? `${effectiveConnStr.substring(0, 40)}...` : "MISSING"
+  // Diagnostic checks
+  const diagnostics = {
+    acc_name: {
+      exists: !!accName,
+      length: accName?.length || 0,
     },
-    azure_test: null
+    acc_key: {
+      exists: !!accKey,
+      length: accKey?.length || 0,
+      is_base64: accKey ? /^[A-Za-z0-9+/=]+$/.test(accKey) : false,
+      ends_with_equals: accKey?.endsWith("==") || false,
+      preview: accKey ? `${accKey.substring(0, 5)}...${accKey.substring(accKey.length - 5)}` : "N/A"
+    },
+    connection_string: {
+      exists: !!connectionString,
+      length: connectionString?.length || 0,
+      contains_key: connectionString?.includes("AccountKey=") || false,
+    }
   };
 
-  if (!effectiveConnStr) {
-    return NextResponse.json(results);
+  const results: any = {
+    diagnostics,
+    tests: []
+  };
+
+  // Test 1: Using reconstructed string (Priority)
+  if (accName && accKey) {
+    const reconStr = `DefaultEndpointsProtocol=https;AccountName=${accName};AccountKey=${accKey};EndpointSuffix=core.windows.net`;
+    try {
+      const client = BlobServiceClient.fromConnectionString(reconStr);
+      const container = client.getContainerClient(containerName);
+      await container.exists();
+      results.tests.push({ method: "NAME_AND_KEY", success: true });
+    } catch (e: any) {
+      results.tests.push({ method: "NAME_AND_KEY", success: false, error: e.message, code: e.code });
+    }
   }
 
-  try {
-    const blobServiceClient = BlobServiceClient.fromConnectionString(effectiveConnStr);
-    const containerClient = blobServiceClient.getContainerClient(containerName);
-
-    // Test connectivity by getting properties or listing
-    // We try to just check if container exists first (requires less permission than listing all)
-    const exists = await containerClient.exists();
-    results.azure_test = {
-      success: true,
-      container_exists: exists,
-      message: exists ? "Connection successful and container found." : "Connection successful but container not found."
-    };
-  } catch (error: any) {
-    results.azure_test = {
-      success: false,
-      error_message: error.message,
-      error_code: error.code,
-      details: error.details
-    };
+  // Test 2: Using raw connection string
+  if (connectionString) {
+    try {
+      const client = BlobServiceClient.fromConnectionString(connectionString);
+      const container = client.getContainerClient(containerName);
+      await container.exists();
+      results.tests.push({ method: "CONNECTION_STRING", success: true });
+    } catch (e: any) {
+      results.tests.push({ method: "CONNECTION_STRING", success: false, error: e.message, code: e.code });
+    }
   }
 
   return NextResponse.json(results);
 }
+

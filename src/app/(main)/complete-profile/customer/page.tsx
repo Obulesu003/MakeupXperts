@@ -280,10 +280,9 @@ export default function CompleteCustomerProfilePage() {
           <button
             type="submit"
             className={styles.submitBtn}
-            disabled={loading || !isPhoneVerified}
+            disabled={loading}
             style={{
-              opacity: !isPhoneVerified ? 0.7 : 1,
-              cursor: !isPhoneVerified ? "not-allowed" : "pointer",
+              cursor: loading ? "not-allowed" : "pointer",
             }}
           >
             {loading ? "Saving..." : "Complete Profile"}
@@ -293,3 +292,4 @@ export default function CompleteCustomerProfilePage() {
     </div>
   );
 }
+

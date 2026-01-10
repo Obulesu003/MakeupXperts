@@ -1,9 +1,9 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import Link from "next/link";
-import { signIn } from "next-auth/react";
+import { signIn, useSession } from "next-auth/react";
 import styles from "./page.module.css";
 
 import GoogleSignInButton from "@/components/GoogleSignInButton";
@@ -11,6 +11,7 @@ import GoogleSignInButton from "@/components/GoogleSignInButton";
 export default function LoginPage() {
   const router = useRouter();
   const searchParams = useSearchParams();
+  const { data: session, status } = useSession();
   const callbackUrl = searchParams.get("callbackUrl") || "/";
 
   const [formData, setFormData] = useState({
@@ -19,6 +20,22 @@ export default function LoginPage() {
   });
   const [error, setError] = useState("");
   const [isLoading, setIsLoading] = useState(false);
+
+  // Redirect authenticated users to their dashboard
+  useEffect(() => {
+    if (status === "authenticated" && session?.user) {
+      const role = (session.user as any).role;
+      if (role === "ADMIN") {
+        router.replace("/admin");
+      } else if (role === "ARTIST") {
+        router.replace("/dashboard");
+      } else if (role === "CUSTOMER") {
+        router.replace("/customer/dashboard");
+      } else {
+        router.replace(callbackUrl);
+      }
+    }
+  }, [status, session, router, callbackUrl]);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -45,6 +62,30 @@ export default function LoginPage() {
       setIsLoading(false);
     }
   };
+
+  // Show loading state while checking authentication
+  if (status === "loading" || (status === "authenticated" && session?.user)) {
+    return (
+      <div className={styles.loginPage}>
+        <div style={{ display: "flex", alignItems: "center", justifyContent: "center", minHeight: "50vh" }}>
+          <div style={{ 
+            width: 40, 
+            height: 40, 
+            border: "3px solid rgba(255,255,255,0.1)", 
+            borderTop: "3px solid var(--color-gold)", 
+            borderRadius: "50%", 
+            animation: "spin 1s linear infinite" 
+          }} />
+        </div>
+        <style jsx>{`
+          @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+          }
+        `}</style>
+      </div>
+    );
+  }
 
   return (
     <div className={styles.loginPage}>

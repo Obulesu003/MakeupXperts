@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import { useRouter } from "next/navigation";
 import { useSession } from "next-auth/react";
 import styles from "./page.module.css"; // Using premium styles
@@ -25,6 +25,7 @@ const EXPERTISE_OPTIONS = [
   "North Indian Bridal",
   "Muslim Bridal",
   "Christian Bridal",
+  "Other (Add Custom)",
 ];
 
 // Validation helpers
@@ -72,6 +73,7 @@ export default function CompleteArtistProfilePage() {
   // Custom UI States
   const [isCustomArea, setIsCustomArea] = useState(false);
   const [newCustomExpertise, setNewCustomExpertise] = useState("");
+  const customExpertiseRef = useRef<HTMLInputElement>(null);
 
   // Session & Redirect checks
   useEffect(() => {
@@ -99,12 +101,20 @@ export default function CompleteArtistProfilePage() {
   };
 
   const handleExpertiseChange = (exp: string) => {
-    setFormData((prev) => ({
-      ...prev,
-      expertise: prev.expertise.includes(exp)
+    setFormData((prev) => {
+      const isSelected = prev.expertise.includes(exp);
+      const newExpertise = isSelected
         ? prev.expertise.filter((e) => e !== exp)
-        : [...prev.expertise, exp],
-    }));
+        : [...prev.expertise, exp];
+
+      if (!isSelected && exp === "Other (Add Custom)") {
+        setTimeout(() => {
+          customExpertiseRef.current?.focus();
+        }, 100);
+      }
+
+      return { ...prev, expertise: newExpertise };
+    });
   };
 
   const addCustomExpertise = () => {
@@ -223,7 +233,10 @@ export default function CompleteArtistProfilePage() {
         await update();
         router.push("/dashboard");
       } else {
-        setError(data.error || "Failed to complete profile");
+        const errorMsg = data.details 
+          ? `Validation failed: ${data.details.map((d: any) => `${d.path.join('.')}: ${d.message}`).join(', ')}`
+          : data.error || "Failed to complete profile";
+        setError(errorMsg);
       }
     } catch (err) {
       setError("Something went wrong.");
@@ -418,6 +431,82 @@ export default function CompleteArtistProfilePage() {
                 />
               </div>
 
+              {/* Custom Expertise */}
+              <div className={styles.formGroup} style={{ marginTop: '10px' }}>
+                <label>Add Custom Services</label>
+                <div style={{ display: "flex", gap: "10px" }}>
+                  <input
+                    ref={customExpertiseRef}
+                    type="text"
+                    value={newCustomExpertise}
+                    onChange={(e) => setNewCustomExpertise(e.target.value)}
+                    placeholder="e.g., Fantasy Makeup, SFX Makeup"
+                    style={{ flex: 1 }}
+                    onKeyDown={(e) =>
+                      e.key === "Enter" &&
+                      (e.preventDefault(), addCustomExpertise())
+                    }
+                  />
+                  <button
+                    type="button"
+                    onClick={addCustomExpertise}
+                    style={{
+                      padding: "8px 16px",
+                      background: "var(--color-gold)",
+                      color: "black",
+                      border: "none",
+                      borderRadius: "6px",
+                      fontWeight: 600,
+                      cursor: "pointer",
+                      fontSize: '12px'
+                    }}
+                  >
+                    Add
+                  </button>
+                </div>
+                {formData.customExpertise.length > 0 && (
+                  <div
+                    style={{
+                      display: "flex",
+                      flexWrap: "wrap",
+                      gap: "8px",
+                      marginTop: "12px",
+                    }}
+                  >
+                    {formData.customExpertise.map((exp) => (
+                      <span
+                        key={exp}
+                        style={{
+                          padding: "4px 10px",
+                          background: "var(--color-gold)",
+                          color: "black",
+                          borderRadius: "20px",
+                          fontSize: "12px",
+                          display: "flex",
+                          alignItems: "center",
+                          gap: "6px",
+                        }}
+                      >
+                        {exp}
+                        <button
+                          type="button"
+                          onClick={() => removeCustomExpertise(exp)}
+                          style={{
+                            background: "none",
+                            border: "none",
+                            cursor: "pointer",
+                            fontSize: "14px",
+                            lineHeight: 1,
+                          }}
+                        >
+                          ×
+                        </button>
+                      </span>
+                    ))}
+                  </div>
+                )}
+              </div>
+
               <div className={styles.formGroup}>
                 <label>Instagram Handle</label>
                 <input
@@ -451,8 +540,23 @@ export default function CompleteArtistProfilePage() {
                 />
               </div>
               <div className={styles.formGroup}>
+                <label>PAN Number (Optional)</label>
+                <input
+                  type="text"
+                  value={formData.panNumber}
+                  onChange={(e) =>
+                    updateFormData(
+                      "panNumber",
+                      e.target.value.toUpperCase().slice(0, 10),
+                    )
+                  }
+                  placeholder="ABCDE1234F"
+                />
+              </div>
+              <div className={styles.formGroup}>
                 <label>Profile Picture</label>
                 <ImageUpload
+                  key="profile-picture"
                   onUpload={(url) => updateFormData("profilePicture", url)}
                   currentImage={formData.profilePicture}
                   folder="profiles"
@@ -462,6 +566,7 @@ export default function CompleteArtistProfilePage() {
               <div className={`${styles.formGroup} ${styles.fullWidth}`}>
                 <label>Aadhaar Card Front</label>
                 <ImageUpload
+                  key="aadhaar-front"
                   onUpload={(url) => updateFormData("aadhaarFrontUrl", url)}
                   currentImage={formData.aadhaarFrontUrl}
                   folder="verification"
@@ -471,6 +576,7 @@ export default function CompleteArtistProfilePage() {
               <div className={`${styles.formGroup} ${styles.fullWidth}`}>
                 <label>Aadhaar Card Back</label>
                 <ImageUpload
+                  key="aadhaar-back"
                   onUpload={(url) => updateFormData("aadhaarBackUrl", url)}
                   currentImage={formData.aadhaarBackUrl}
                   folder="verification"
@@ -480,6 +586,7 @@ export default function CompleteArtistProfilePage() {
               <div className={`${styles.formGroup} ${styles.fullWidth}`}>
                 <label>PAN Card Image</label>
                 <ImageUpload
+                  key="pan-card"
                   onUpload={(url) => updateFormData("panCardUrl", url)}
                   currentImage={formData.panCardUrl}
                   folder="verification"
@@ -489,6 +596,7 @@ export default function CompleteArtistProfilePage() {
               <div className={`${styles.formGroup} ${styles.fullWidth}`}>
                 <label>Makeup Certification (Optional)</label>
                 <ImageUpload
+                  key="certification"
                   onUpload={(url) => updateFormData("certificationUrl", url)}
                   currentImage={formData.certificationUrl}
                   folder="verification"
@@ -508,6 +616,7 @@ export default function CompleteArtistProfilePage() {
                   your personality to clients.
                 </p>
                 <ImageUpload
+                  key="video-intro"
                   onUpload={(url) => updateFormData("videoIntroUrl", url)}
                   currentImage={formData.videoIntroUrl}
                   folder="verification"

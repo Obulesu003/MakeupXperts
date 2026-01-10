@@ -12,29 +12,35 @@ export const artistProfileSchema = z.object({
   bio: z.string().max(1000).optional(),
 
   // URLs & Links
-  instagram: z.string().url().optional().or(z.literal("")),
-  facebook: z.string().url().optional().or(z.literal("")),
+  instagram: z.string().optional().or(z.literal("")),
+  facebook: z.string().optional().or(z.literal("")),
 
-  // Pricing (Preprocess strings to numbers)
+  // Pricing (Preprocess strings to numbers safely)
   bridalPackage: z.preprocess(
-    (val) => Number(val),
+    (val) => (val === "" || val === undefined || val === null) ? undefined : Number(val),
     z.number().min(0).optional(),
   ),
-  bridalHD: z.preprocess((val) => Number(val), z.number().min(0).optional()),
+  bridalHD: z.preprocess(
+    (val) => (val === "" || val === undefined || val === null) ? undefined : Number(val), 
+    z.number().min(0).optional()
+  ),
   bridalAirbrush: z.preprocess(
-    (val) => Number(val),
+    (val) => (val === "" || val === undefined || val === null) ? undefined : Number(val),
     z.number().min(0).optional(),
   ),
   partyPackage: z.preprocess(
-    (val) => Number(val),
+    (val) => (val === "" || val === undefined || val === null) ? undefined : Number(val),
     z.number().min(0).optional(),
   ),
 
   // Verification
-  aadhaarNumber: z.string().length(12, "Aadhaar must be 12 digits"),
+  aadhaarNumber: z.string()
+    .transform(v => v.replace(/\s/g, ""))
+    .pipe(z.string().length(12, "Aadhaar must be 12 digits")),
   panNumber: z
     .string()
-    .length(10, "PAN must be 10 chars")
+    .transform(v => v.replace(/\s/g, ""))
+    .pipe(z.string().length(10, "PAN must be 10 chars").optional().or(z.literal("")))
     .optional()
     .or(z.literal("")),
 

@@ -38,7 +38,7 @@ const validateEmail = (email: string) =>
 const validatePassword = (pwd: string) =>
   pwd.length >= 8 && /[A-Z]/.test(pwd) && /[0-9]/.test(pwd);
 const validateAadhaar = (aadhaar: string) =>
-  /^\d{4}\s?\d{4}\s?\d{4}$/.test(aadhaar);
+  /^\d{12}$/.test(aadhaar.replace(/\s/g, ""));
 
 type FormData = {
   fullName: string;
@@ -391,11 +391,14 @@ export default function ArtistRegisterPage() {
       });
       if (!res.ok) {
         const data = await res.json();
-        throw new Error(data.error || "Registration failed");
+        const errorMsg = data.details 
+          ? `Validation failed: ${data.details.map((d: any) => `${d.path.join('.')}: ${d.message}`).join(', ')}`
+          : data.error || "Registration failed";
+        throw new Error(errorMsg);
       }
       router.push("/register/success");
     } catch (err: any) {
-      setError(err.message);
+      setError(err.message || "Something went wrong. Please try again.");
     } finally {
       setIsSubmitting(false);
     }

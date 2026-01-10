@@ -2,7 +2,7 @@
 
 import { useState, useEffect, useRef } from "react";
 import { useRouter } from "next/navigation";
-import { useSession } from "next-auth/react";
+import { useSession, signIn } from "next-auth/react";
 import styles from "./page.module.css";
 import { BANGALORE_LOCATIONS } from "@/lib/constants";
 import ImageUpload from "@/components/ImageUpload";
@@ -396,6 +396,22 @@ export default function ArtistRegisterPage() {
           : data.error || "Registration failed";
         throw new Error(errorMsg);
       }
+
+      // 4. Auto-Login if we just created the account
+      if (!session?.user?.id) {
+        const loginResult = await signIn("credentials", {
+          redirect: false,
+          email: formData.email,
+          password: formData.password,
+        });
+
+        if (!loginResult?.ok) {
+           console.error("Auto-login failed:", loginResult?.error);
+           router.push("/login?registered=true");
+           return;
+        }
+      }
+
       router.push("/register/success");
     } catch (err: any) {
       setError(err.message || "Something went wrong. Please try again.");

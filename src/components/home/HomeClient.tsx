@@ -22,6 +22,7 @@ export default function HomeClient({ featuredArtists }: HomeClientProps) {
         <VideoBackground
           imageSrc="/images/services/bridal-makeup.png"
           alt="Professional Makeup Artist"
+          priority={true}
         />
 
         <div className={styles.heroOverlay}></div>

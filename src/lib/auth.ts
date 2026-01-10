@@ -143,33 +143,37 @@ export const authOptions: AuthOptions = {
         return true;
       }
     },
-    async jwt({ token, user, account, trigger }) {
+    async jwt({ token, user, account, trigger, session }) {
       if (user) {
         token.role = user.role || "CUSTOMER";
         token.id = user.id;
         token.artistId = (user as any).artistId;
 
-        // For new Google users, fetch isProfileComplete
-        if (account?.provider === "google") {
-          const dbUser = await prisma.user.findUnique({
-            where: { id: user.id },
-            select: { isProfileComplete: true, authProvider: true },
-          });
-          token.isProfileComplete = dbUser?.isProfileComplete ?? false;
-          token.authProvider = "google";
+        // Fetch latest profile state from DB
+        const dbUser = await prisma.user.findUnique({
+          where: { id: user.id },
+          select: { isProfileComplete: true, role: true },
+        });
 
-          // Update authProvider if it's a new Google user
-          if (dbUser && dbUser.authProvider !== "google") {
-            await prisma.user.update({
-              where: { id: user.id },
-              data: { authProvider: "google" },
-            });
-          }
-        } else {
-          token.isProfileComplete = true; // Credentials users complete profile during registration
-          token.authProvider = "credentials";
+        token.isProfileComplete = dbUser?.isProfileComplete ?? false;
+        token.role = dbUser?.role || token.role;
+        token.authProvider = account?.provider || "credentials";
+      }
+
+      // Handle session.update() calls
+      if (trigger === "update" && session) {
+        const dbUser = await prisma.user.findUnique({
+          where: { id: token.id as string },
+          include: { artist: true },
+        });
+
+        if (dbUser) {
+          token.role = dbUser.role;
+          token.isProfileComplete = dbUser.isProfileComplete;
+          token.artistId = dbUser.artist?.id;
         }
       }
+
       return token;
     },
     async session({ session, token }) {

@@ -8,12 +8,14 @@ interface VideoBackgroundProps {
   videoSrc?: string;
   imageSrc: string;
   alt: string;
+  priority?: boolean;
 }
 
 export default function VideoBackground({
   videoSrc,
   imageSrc,
   alt,
+  priority = false,
 }: VideoBackgroundProps) {
   const [useVideo, setUseVideo] = useState(false);
   const [isLoaded, setIsLoaded] = useState(false);
@@ -46,7 +48,7 @@ export default function VideoBackground({
             src={imageSrc}
             alt={alt}
             fill
-            priority
+            priority={priority}
             style={{ objectFit: "cover" }}
           />
         </video>
@@ -55,7 +57,7 @@ export default function VideoBackground({
           src={imageSrc}
           alt={alt}
           fill
-          priority
+          priority={priority}
           style={{ objectFit: "cover" }}
           onLoad={() => setIsLoaded(true)}
         />

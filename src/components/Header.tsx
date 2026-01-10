@@ -5,8 +5,9 @@ import Link from "next/link";
 import Image from "next/image";
 import { useRouter } from "next/navigation";
 import { useSession, signOut } from "next-auth/react";
+import dynamic from "next/dynamic";
 import styles from "./Header.module.css";
-import NotificationBell from "./NotificationBell";
+const NotificationBell = dynamic(() => import("./NotificationBell"), { ssr: false });
 
 const bangaloreLocations = [
   "Koramangala",

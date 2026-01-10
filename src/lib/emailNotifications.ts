@@ -630,6 +630,53 @@ const TEMPLATES = {
       </html>
     `,
   }),
+
+  artistRegistrationReceived: (name: string) => ({
+    subject: `🎨 We've Received Your Artist Application - ${COMPANY_NAME}`,
+    html: `
+      <!DOCTYPE html>
+      <html>
+        <head>
+          <style>
+            body { font-family: 'Inter', Arial, sans-serif; line-height: 1.6; color: #333; }
+            .container { max-width: 600px; margin: 0 auto; padding: 20px; }
+            .header { background: linear-gradient(135deg, #daa520, #b8860b); color: white; padding: 30px; text-align: center; border-radius: 10px 10px 0 0; }
+            .content { background: #fff; padding: 30px; border: 1px solid #eee; }
+            .footer { background: #f9fafb; padding: 20px; text-align: center; font-size: 12px; color: #666; border-radius: 0 0 10px 10px; }
+            .status-badge { display: inline-block; background: #fef3c7; color: #92400e; padding: 8px 16px; border-radius: 20px; font-weight: 600; margin: 20px 0; }
+          </style>
+        </head>
+        <body>
+          <div class="container">
+            <div class="header">
+              <h1>Application Received!</h1>
+            </div>
+            <div class="content">
+              <p>Hi ${name},</p>
+              <p>Thank you for your interest in joining the **${COMPANY_NAME}** elite artist network!</p>
+              <p>Your profile and documents have been successfully submitted for review.</p>
+              
+              <div style="text-align: center;">
+                <div class="status-badge">Status: Verification in Progress</div>
+              </div>
+
+              <p><strong>What's next?</strong></p>
+              <ul>
+                <li>Our team will manually review your profile and verification documents.</li>
+                <li>This process typically takes <strong>24-48 hours</strong>.</li>
+                <li>You will receive another email once your account is approved.</li>
+              </ul>
+
+              <p>In the meantime, feel free to log in and explore your artist dashboard to get familiar with our platform tools.</p>
+            </div>
+            <div class="footer">
+              <p>${COMPANY_NAME} | Empowering Beauty Professionals</p>
+            </div>
+          </div>
+        </body>
+      </html>
+    `,
+  }),
 };
 
 // ============================================
@@ -754,6 +801,11 @@ export async function sendArtistWelcomeEmail(email: string, name: string) {
 export async function sendArtistRejectionEmail(email: string, name: string, reason: string) {
   const template = TEMPLATES.artistRejection(name, reason);
   return sendWithBreaker(email, template.subject, template.html, "Artist Rejection");
+}
+
+export async function sendArtistRegistrationEmail(email: string, name: string) {
+  const template = TEMPLATES.artistRegistrationReceived(name);
+  return sendWithBreaker(email, template.subject, template.html, "Artist Registration Received");
 }
 
 export async function sendAdminNewArtistNotification(name: string, email: string, phone: string, city: string) {

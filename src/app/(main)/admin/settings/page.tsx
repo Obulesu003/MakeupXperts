@@ -34,9 +34,15 @@ export default function AdminSettings() {
   }, []);
 
   useEffect(() => {
-    if (status === "unauthenticated") router.push("/login");
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    if ((session?.user as any)?.role === "ADMIN") fetchSettings();
+    if (status === "unauthenticated") {
+      router.push("/login");
+    } else if (status === "authenticated") {
+      if ((session?.user as any)?.role !== "ADMIN") {
+        router.push("/");
+      } else {
+        fetchSettings();
+      }
+    }
   }, [status, session, router, fetchSettings]);
 
   const handleSave = async (e: React.FormEvent) => {

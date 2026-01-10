@@ -10,7 +10,14 @@ export default function CompleteCustomerProfilePage() {
   const router = useRouter();
   const { data: session, status, update } = useSession();
 
-  // Restoring missing state
+  // Session & Redirect checks
+  useEffect(() => {
+    if (status === "unauthenticated") {
+      router.push("/login");
+    }
+  }, [status, router]);
+
+  // States
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
   const [formData, setFormData] = useState({

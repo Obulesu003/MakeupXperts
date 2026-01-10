@@ -1,16 +1,27 @@
 "use client";
 
 import { useState, useEffect, useCallback } from "react";
+import { useSession } from "next-auth/react";
+import { useRouter } from "next/navigation";
 import Link from "next/link";
+import dynamic from "next/dynamic";
 import styles from "./page.module.css";
 import Toast from "@/components/Toast";
 import { Icons } from "@/components/Icons";
 import SkeletonCard from "@/components/SkeletonCard";
-import RevenueChart from "@/components/admin/RevenueChart";
-import BookingsChart from "@/components/admin/BookingsChart";
-import RecentActivity from "@/components/admin/RecentActivity";
 import DataTable from "@/components/admin/DataTable";
-import ApplicationDetailModal from "@/components/admin/ApplicationDetailModal";
+
+// Dynamic imports for heavy components
+const RevenueChart = dynamic(() => import("@/components/admin/RevenueChart"), {
+  loading: () => <div style={{ height: 300, background: "rgba(255,255,255,0.05)", borderRadius: 8, animation: "pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite" }} />,
+  ssr: false
+});
+const BookingsChart = dynamic(() => import("@/components/admin/BookingsChart"), {
+  loading: () => <div style={{ height: 300, background: "rgba(255,255,255,0.05)", borderRadius: 8, animation: "pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite" }} />,
+  ssr: false
+});
+const RecentActivity = dynamic(() => import("@/components/admin/RecentActivity"));
+const ApplicationDetailModal = dynamic(() => import("@/components/admin/ApplicationDetailModal"));
 
 // ... (keep mock data if needed for fallback, but main logic uses API)
 
@@ -22,6 +33,8 @@ interface ArtistData { id: string; [key: string]: any }
 interface BookingData { id: string; [key: string]: any }
 
 export default function AdminPage() {
+  const { data: session, status } = useSession();
+  const router = useRouter();
   const [activeTab, setActiveTab] = useState<
     "overview" | "artists" | "bookings"
   >("overview");
@@ -67,8 +80,16 @@ export default function AdminPage() {
   }, []);
 
   useEffect(() => {
-    fetchDashboardData();
-  }, [fetchDashboardData]);
+    if (status === "unauthenticated") {
+      router.push("/login");
+    } else if (status === "authenticated") {
+      if ((session?.user as any)?.role !== "ADMIN") {
+        router.push("/");
+      } else {
+        fetchDashboardData();
+      }
+    }
+  }, [status, session, router, fetchDashboardData]);
 
   const handleApprove = async (id: string) => {
     try {

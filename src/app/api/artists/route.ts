@@ -159,13 +159,18 @@ export async function POST(request: NextRequest) {
       },
     });
 
-    // Notify Admin
-    import("@/lib/emailNotifications").then(({ sendAdminNewArtistNotification }) => {
+    // Notify Admin & Artist
+    import("@/lib/emailNotifications").then(({ sendAdminNewArtistNotification, sendArtistRegistrationEmail }) => {
       sendAdminNewArtistNotification(
         artist.fullName,
         artist.user.email,
         artist.phone,
         artist.city
+      ).catch(console.error);
+
+      sendArtistRegistrationEmail(
+        artist.user.email,
+        artist.fullName
       ).catch(console.error);
     });
 

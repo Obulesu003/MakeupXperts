@@ -79,14 +79,16 @@ export default function CompleteArtistProfilePage() {
   useEffect(() => {
     if (status === "unauthenticated") {
       router.push("/login");
-    }
-    if (session?.user?.name && !formData.fullName) {
-      setFormData((prev) => ({ ...prev, fullName: session.user?.name || "" }));
-    }
-    // If we want to check if profile is already complete:
-    if (session?.user && (session.user as any).isProfileComplete) {
-      if ((session.user as any).role === "ARTIST") router.push("/dashboard");
-      else router.push("/");
+    } else if (status === "authenticated") {
+      if (session?.user?.name && !formData.fullName) {
+        setFormData((prev) => ({ ...prev, fullName: session.user?.name || "" }));
+      }
+      
+      // If we want to check if profile is already complete:
+      if ((session.user as any)?.isProfileComplete) {
+        if ((session.user as any).role === "ARTIST") router.push("/dashboard");
+        else router.push("/");
+      }
     }
   }, [session, status, router, formData.fullName]);
 

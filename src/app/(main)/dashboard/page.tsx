@@ -1,21 +1,25 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState, useEffect, useCallback } from "react";
+import { useSession } from "next-auth/react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
+import dynamic from "next/dynamic";
 import styles from "./page.module.css";
 import Toast from "@/components/Toast";
 import { Icons } from "@/components/Icons";
 import SkeletonCard from "@/components/SkeletonCard";
-import ArtistSettings from "@/components/dashboard/ArtistSettings";
-import AvailabilityManager from "@/components/dashboard/AvailabilityManager";
-import ArtistAnalytics from "@/components/dashboard/ArtistAnalytics";
-import ArtistEarnings from "@/components/dashboard/ArtistEarnings";
-import ShareableProfile from "@/components/dashboard/ShareableProfile";
-import PortfolioManager from "@/components/PortfolioManager";
-import PortfolioGallery from "@/components/PortfolioGallery";
-import ArtistRewards from "@/components/dashboard/ArtistRewards";
-import ArtistFollowers from "@/components/dashboard/ArtistFollowers";
+
+// Dynamic imports for tab components
+const ArtistSettings = dynamic(() => import("@/components/dashboard/ArtistSettings"));
+const AvailabilityManager = dynamic(() => import("@/components/dashboard/AvailabilityManager"));
+const ArtistAnalytics = dynamic(() => import("@/components/dashboard/ArtistAnalytics"));
+const ArtistEarnings = dynamic(() => import("@/components/dashboard/ArtistEarnings"));
+const ShareableProfile = dynamic(() => import("@/components/dashboard/ShareableProfile"));
+const PortfolioManager = dynamic(() => import("@/components/PortfolioManager"));
+const PortfolioGallery = dynamic(() => import("@/components/PortfolioGallery"));
+const ArtistRewards = dynamic(() => import("@/components/dashboard/ArtistRewards"));
+const ArtistFollowers = dynamic(() => import("@/components/dashboard/ArtistFollowers"));
 
 // Status badges
 const statusColors: Record<string, string> = {
@@ -27,6 +31,7 @@ const statusColors: Record<string, string> = {
 };
 
 export default function DashboardPage() {
+  const { data: session, status } = useSession();
   const router = useRouter();
   const searchParams = useSearchParams();
   const [activeTab, setActiveTab] = useState<
@@ -138,6 +143,11 @@ export default function DashboardPage() {
   // Initial Data Load
   useEffect(() => {
     const fetchData = async () => {
+      // Only fetch if authenticated as artist
+      if (status !== "authenticated" || (session?.user as any)?.role !== "ARTIST") {
+        return;
+      }
+
       await Promise.all([fetchBookings(), fetchEarnings()]);
 
       // Fetch profile to get artist ID
@@ -157,8 +167,17 @@ export default function DashboardPage() {
 
       setLoading(false);
     };
-    fetchData();
-  }, []);
+
+    if (status === "unauthenticated") {
+      router.push("/login");
+    } else if (status === "authenticated") {
+      if ((session?.user as any)?.role !== "ARTIST") {
+        router.push("/");
+      } else {
+        fetchData();
+      }
+    }
+  }, [status, session, router]);
 
   const handleCancel = async (bookingId: string) => {
     if (

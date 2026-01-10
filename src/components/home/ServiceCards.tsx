@@ -89,7 +89,6 @@ export default function ServiceCards() {
                 fill
                 sizes="100vw"
                 style={{ objectFit: "cover" }}
-                priority
               />
               <div className={styles.featuredOverlay} />
             </div>

@@ -153,6 +153,19 @@ export async function POST(req: NextRequest) {
       return { artist, user: updatedUser };
     });
 
+    // 5. Send Notifications (Non-blocking)
+    import("@/lib/emailNotifications").then(
+      ({ sendArtistRegistrationEmail, sendAdminNewArtistNotification }) => {
+        sendArtistRegistrationEmail(user.email, fullName).catch(console.error);
+        sendAdminNewArtistNotification(
+          fullName,
+          user.email,
+          phone,
+          city,
+        ).catch(console.error);
+      },
+    );
+
     return NextResponse.json({
       success: true,
       message: "Artist profile created successfully",

@@ -284,10 +284,10 @@ export default function ArtistRegisterPage() {
       // 3. Create Artist Profile
       // Construct customServices from pricing map
       const customServices = Object.entries(formData.pricing)
-        .filter(([_, price]) => price && parseFloat(price) > 0)
+        .filter(([_, price]) => price && (typeof price === 'number' ? price > 0 : parseFloat(String(price)) > 0))
         .map(([name, price]) => ({
           name,
-          price: parseFloat(price),
+          price: typeof price === 'number' ? price : parseFloat(String(price)),
           description: name === "Other" ? "Custom Service" : name
         }));
 

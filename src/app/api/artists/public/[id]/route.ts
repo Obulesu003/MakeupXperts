@@ -57,6 +57,14 @@ export async function GET(
     }
 
     // Security: Whitelist Public Fields ONLY (Prevents PII Leak)
+    // Parse customServices JSON
+    let customServices = [];
+    if (artist.customServices) {
+      try {
+        customServices = JSON.parse(artist.customServices);
+      } catch (e) { /* ignore parse errors */ }
+    }
+
     const publicProfile = {
       id: artist.id,
       fullName: artist.fullName,
@@ -66,8 +74,17 @@ export async function GET(
       expertise: artist.expertise,
       experience: artist.experience,
       bio: artist.bio,
+      // All Standard Pricing
       bridalPackage: artist.bridalPackage,
+      bridalHD: artist.bridalHD,
+      bridalAirbrush: artist.bridalAirbrush,
       partyPackage: artist.partyPackage,
+      partyHD: artist.partyHD,
+      partyAirbrush: artist.partyAirbrush,
+      guestMakeup: artist.guestMakeup,
+      bridalMehndi: artist.bridalMehndi,
+      // Custom Services
+      customServices,
       brandsUsed: artist.brandsUsed,
       offersCourses: artist.offersCourses,
       ownsSalon: artist.ownsSalon,

@@ -28,7 +28,10 @@ export default function AvailabilityManager() {
     try {
       const res = await fetch("/api/artist/availability");
       if (res.ok) {
-        setBlocks(await res.json());
+        const data = await res.json();
+        // Handle both array (legacy) and object (new) response formats
+        const blocksData = Array.isArray(data) ? data : (data.blocks || []);
+        setBlocks(Array.isArray(blocksData) ? blocksData : []);
       }
     } catch (error) {
       console.error("Error fetching availability:", error);

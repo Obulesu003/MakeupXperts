@@ -2,6 +2,7 @@
 
 import { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
+import Link from "next/link";
 import styles from "./page.module.css";
 import Toast from "@/components/Toast";
 import { Icons } from "@/components/Icons";
@@ -114,6 +115,7 @@ export default function ArtistSettingsPage() {
 
   return (
     <div className={styles.container}>
+      <Link href="/dashboard" className={styles.backLink}>← Back to Dashboard</Link>
       <h1 className={styles.title}>Settings & Payouts</h1>
       <p className={styles.subtitle}>
         Manage your bank details to receive payouts automatically.

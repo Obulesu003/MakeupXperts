@@ -1,43 +1,46 @@
+/* Dark Theme for Artist Settings/Payouts */
 .container {
+  min-height: 100vh;
   padding: 2rem;
-  max-width: 800px;
-  margin: 0 auto;
+  background-color: #000;
+  color: #fff;
 }
 
 .title {
   font-size: 2rem;
-  font-weight: 700;
+  background: linear-gradient(135deg, #fff 0%, #ccc 100%);
+  background-clip: text;
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
   margin-bottom: 0.5rem;
-  color: #111;
 }
 
 .subtitle {
-  color: #666;
+  color: #888;
   margin-bottom: 2rem;
 }
 
 .card {
-  background: white;
-  border-radius: 16px;
+  background: #111;
+  border: 1px solid rgba(255, 255, 255, 0.05);
+  border-radius: 12px;
   padding: 2rem;
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
-  border: 1px solid #eee;
 }
 
 .cardHeader {
   display: flex;
+  align-items: center;
   gap: 1rem;
-  align-items: flex-start;
   margin-bottom: 2rem;
   padding-bottom: 1.5rem;
-  border-bottom: 1px solid #f0f0f0;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.05);
 }
 
 .iconBox {
   width: 48px;
   height: 48px;
-  background: #fff8e1; /* Light Gold/Yellow */
-  color: #d97706;
+  background: rgba(212, 175, 55, 0.1);
+  color: #d4af37;
   border-radius: 12px;
   display: flex;
   align-items: center;
@@ -46,14 +49,14 @@
 
 .cardHeader h2 {
   font-size: 1.25rem;
-  font-weight: 600;
-  color: #111;
-  margin-bottom: 0.25rem;
+  color: #fff;
+  margin: 0 0 0.25rem 0;
 }
 
 .cardHeader p {
-  color: #666;
+  color: #888;
   font-size: 0.875rem;
+  margin: 0;
 }
 
 .form {
@@ -76,13 +79,14 @@
 
 .formGroup label {
   font-size: 0.875rem;
-  font-weight: 500;
-  color: #333;
+  color: #bbb;
 }
 
 .formGroup input {
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  color: #fff;
   padding: 0.75rem 1rem;
-  border: 1px solid #ddd;
   border-radius: 8px;
   font-size: 1rem;
   transition: all 0.2s;
@@ -90,34 +94,35 @@
 
 .formGroup input:focus {
   outline: none;
-  border-color: #d97706;
-  box-shadow: 0 0 0 3px rgba(217, 119, 6, 0.1);
+  border-color: #d4af37;
+  background: rgba(255, 255, 255, 0.05);
+  box-shadow: 0 0 0 1px rgba(212, 175, 55, 0.2);
 }
 
 .formGroup small {
+  color: #666;
   font-size: 0.75rem;
-  color: #888;
 }
 
 .submitBtn {
-  background: #111;
-  color: white;
+  margin-top: 1rem;
+  background: linear-gradient(135deg, #d4af37 0%, #b4932a 100%);
+  color: #000;
+  border: none;
   padding: 1rem;
   border-radius: 8px;
   font-weight: 600;
   font-size: 1rem;
-  border: none;
   cursor: pointer;
   transition: opacity 0.2s;
-  margin-top: 1rem;
 }
 
-.submitBtn:hover {
+.submitBtn:hover:not(:disabled) {
   opacity: 0.9;
 }
 
 .submitBtn:disabled {
-  opacity: 0.7;
+  opacity: 0.5;
   cursor: not-allowed;
 }
 
@@ -125,8 +130,17 @@
   .row {
     grid-template-columns: 1fr;
   }
-
   .container {
     padding: 1rem;
   }
+}
+
+.backLink {
+    text-decoration: none;
+    color: #888;
+    margin-bottom: 1rem;
+    display: inline-block;
+}
+.backLink:hover {
+    color: #fff;
 }

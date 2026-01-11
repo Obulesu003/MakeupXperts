@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useState, useRef } from "react";
 import Image from "next/image";
 
 interface PortfolioItem {
@@ -10,10 +10,122 @@ interface PortfolioItem {
   category: string;
   title?: string;
   caption?: string;
+  beforeImage?: string;
+  featured?: boolean;
 }
 
 interface PortfolioGalleryProps {
   portfolio: PortfolioItem[];
+}
+
+// Helper component for Before/After Slider
+function BeforeAfterSlider({ before, after }: { before: string; after: string }) {
+  const [sliderPosition, setSliderPosition] = useState(50);
+  const containerRef = useRef<HTMLDivElement>(null);
+
+  const handleMouseMove = (e: React.MouseEvent) => {
+    if (!containerRef.current) return;
+    const rect = containerRef.current.getBoundingClientRect();
+    const x = Math.max(0, Math.min(e.clientX - rect.left, rect.width));
+    setSliderPosition((x / rect.width) * 100);
+  };
+
+  const handleTouchMove = (e: React.TouchEvent) => {
+    if (!containerRef.current) return;
+    const rect = containerRef.current.getBoundingClientRect();
+    const x = Math.max(0, Math.min(e.touches[0].clientX - rect.left, rect.width));
+    setSliderPosition((x / rect.width) * 100);
+  };
+
+  return (
+    <div
+      ref={containerRef}
+      onMouseMove={handleMouseMove}
+      onTouchMove={handleTouchMove}
+      style={{
+        position: 'relative',
+        width: '100%',
+        maxWidth: '800px', // Limit width for better aspect ratio
+        aspectRatio: '1',  // Or adapt to image ratio
+        borderRadius: '8px',
+        overflow: 'hidden',
+        cursor: 'ew-resize',
+        userSelect: 'none',
+        maxHeight: '70vh'
+      }}
+    >
+      {/* After Image (Background) */}
+      <img
+        src={after}
+        alt="After"
+        style={{
+          position: 'absolute',
+          top: 0,
+          left: 0,
+          width: '100%',
+          height: '100%',
+          objectFit: 'cover',
+        }}
+      />
+      
+      {/* Before Image (Foreground - Clipped) */}
+      <div
+        style={{
+          position: 'absolute',
+          top: 0,
+          left: 0,
+          width: '100%',
+          height: '100%',
+          clipPath: `inset(0 ${100 - sliderPosition}% 0 0)`,
+        }}
+      >
+        <img
+          src={before}
+          alt="Before"
+          style={{
+             width: '100%',
+             height: '100%',
+             objectFit: 'cover', // Must match After image
+          }}
+        />
+        {/* Label */}
+        <span style={{ position: 'absolute', top: 10, left: 10, background: 'rgba(0,0,0,0.6)', color: 'white', padding: '4px 8px', borderRadius: '4px', fontSize: '12px' }}>Before</span>
+      </div>
+
+       {/* Slider Handle */}
+       <div
+        style={{
+          position: 'absolute',
+          top: 0,
+          bottom: 0,
+          left: `${sliderPosition}%`,
+          width: '2px',
+          background: 'white',
+          zIndex: 10,
+        }}
+      >
+         <div style={{
+            position: 'absolute',
+            top: '50%',
+            left: '50%',
+            transform: 'translate(-50%, -50%)',
+            width: '30px',
+            height: '30px',
+            borderRadius: '50%',
+            background: 'white',
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            boxShadow: '0 2px 6px rgba(0,0,0,0.3)',
+            color: '#333',
+            fontSize: '16px'
+         }}>
+             ⇄
+         </div>
+      </div>
+       <span style={{ position: 'absolute', top: 10, right: 10, background: 'rgba(0,0,0,0.6)', color: 'white', padding: '4px 8px', borderRadius: '4px', fontSize: '12px' }}>After</span>
+    </div>
+  );
 }
 
 export default function PortfolioGallery({ portfolio }: PortfolioGalleryProps) {
@@ -27,13 +139,13 @@ export default function PortfolioGallery({ portfolio }: PortfolioGalleryProps) {
   // Extract unique categories
   const categories = [
     "ALL",
-    ...Array.from(new Set(portfolio.map((item) => item.category))),
+    ...Array.from(new Set(portfolio.map((item) => item.category))).filter(Boolean),
   ];
 
   const filteredItems =
-    filter === "ALL"
-      ? portfolio
-      : portfolio.filter((item) => item.category === filter);
+  filter === "ALL"
+    ? portfolio
+    : portfolio.filter((item) => item.category === filter);
 
   const openLightbox = (item: PortfolioItem) => setSelectedImage(item);
   const closeLightbox = () => setSelectedImage(null);
@@ -67,6 +179,7 @@ export default function PortfolioGallery({ portfolio }: PortfolioGalleryProps) {
           gap: "0.5rem",
           marginBottom: "2rem",
           paddingBottom: "0.5rem",
+          overflowX: "auto"
         }}
       >
         {categories.map((cat) => (
@@ -145,17 +258,35 @@ export default function PortfolioGallery({ portfolio }: PortfolioGalleryProps) {
                 onMouseOut={(e) => e.currentTarget.pause()}
               />
             ) : (
-              <img
-                src={item.url}
-                alt={item.title || "Portfolio"}
-                style={{
-                  width: "100%",
-                  height: "auto",
-                  display: "block",
-                  transition: "transform 0.5s ease",
-                }}
-                className="portfolio-img"
-              />
+                <div style={{ position: 'relative' }}>
+                    <img
+                        src={item.url}
+                        alt={item.title || "Portfolio"}
+                        style={{
+                        width: "100%",
+                        height: "auto",
+                        display: "block",
+                        transition: "transform 0.5s ease",
+                        }}
+                        className="portfolio-img"
+                    />
+                    {item.beforeImage && (
+                        <div style={{
+                            position: 'absolute',
+                            top: 10,
+                            right: 10,
+                            background: 'rgba(0,0,0,0.6)',
+                            color: 'white',
+                            padding: '4px 8px',
+                            borderRadius: '4px',
+                            fontSize: '10px',
+                            fontWeight: 'bold',
+                            border: '1px solid rgba(255,255,255,0.2)'
+                        }}>
+                            BEFORE / AFTER
+                        </div>
+                    )}
+                </div>
             )}
 
             {/* Hover Overlay */}
@@ -257,7 +388,7 @@ export default function PortfolioGallery({ portfolio }: PortfolioGalleryProps) {
           <div
             style={{
               position: "relative",
-              maxWidth: "90vw",
+              maxWidth: "100%",
               maxHeight: "90vh",
               width: "100%",
               display: "flex",
@@ -278,20 +409,22 @@ export default function PortfolioGallery({ portfolio }: PortfolioGalleryProps) {
                   boxShadow: "0 0 50px rgba(0,0,0,0.5)",
                 }}
               />
+            ) : selectedImage.beforeImage ? (
+                 <BeforeAfterSlider before={selectedImage.beforeImage} after={selectedImage.url} />
             ) : (
-              <div style={{ position: "relative", width: "100%", height: "80vh" }}>
-                <Image
-                  src={selectedImage.url}
-                  alt={selectedImage.title || "Selected"}
-                  fill
-                  style={{
-                    objectFit: "contain",
-                    borderRadius: "8px",
-                    filter: "drop-shadow(0 0 50px rgba(0,0,0,0.5))",
-                  }}
-                  priority
-                />
-              </div>
+                <div style={{ position: "relative", width: "100%", height: "80vh" }}>
+                  <Image
+                    src={selectedImage.url}
+                    alt={selectedImage.title || "Selected"}
+                    fill
+                    style={{
+                      objectFit: "contain",
+                      borderRadius: "8px",
+                      filter: "drop-shadow(0 0 50px rgba(0,0,0,0.5))",
+                    }}
+                    priority
+                  />
+                </div>
             )}
             <div style={{ marginTop: "1rem", textAlign: "center" }}>
               <h3 style={{ color: "white", margin: 0 }}>

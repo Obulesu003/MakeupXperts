@@ -277,7 +277,7 @@ export default function Header() {
                           ? "/customer/profile"
                           : (session.user as any).artistId
                             ? `/artists/${(session.user as any).artistId}`
-                            : "/dashboard"
+                            : "/dashboard?tab=settings"
                       }
                       className={styles.profileMenuItem}
                       onClick={() => setIsProfileOpen(false)}
@@ -419,8 +419,14 @@ export default function Header() {
                     </svg>
                     Dashboard
                   </Link>
-                  <Link 
-                    href={session.user.role === "CUSTOMER" ? "/customer/profile" : "/dashboard/profile"}
+                    <Link 
+                    href={
+                      session.user.role === "CUSTOMER"
+                        ? "/customer/profile"
+                        : (session.user as any).artistId
+                          ? `/artists/${(session.user as any).artistId}`
+                          : "/dashboard?tab=settings"
+                    }
                     className={styles.mobileUserLink}
                     onClick={closeMenu}
                   >

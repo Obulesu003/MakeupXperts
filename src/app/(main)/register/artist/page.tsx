@@ -40,9 +40,33 @@ const validatePassword = (pwd: string) =>
 const validateAadhaar = (aadhaar: string) =>
   /^\d{12}$/.test(aadhaar.replace(/\s/g, ""));
 
-// ... (inside FormData type)
-  customServices: string[]; // Keeping compatibility
-  servicePortfolio: Record<string, string[]>; // New field: { "Bridal Makeup": ["url1", "url2"] }
+type FormData = {
+  fullName: string;
+  email: string;
+  password?: string;
+  phone: string;
+  address: string;
+  city: string;
+  area: string;
+  experience: string;
+  expertise: string[];
+  customExpertise: string[];
+  bio: string;
+  aadhaarNumber: string;
+  panNumber: string;
+  aadhaarFrontUrl: string;
+  aadhaarBackUrl: string;
+  panCardUrl: string;
+  certificationUrl: string;
+  videoIntroUrl: string;
+  profilePicture: string;
+  pricing: Record<string, number>;
+  instagram: string;
+  facebook: string;
+  offersCourses: boolean;
+  ownsSalon: boolean;
+  servicePortfolio: Record<string, string[]>;
+  customServices: string[];
 };
 
 const initialFormData: FormData = {
@@ -57,6 +81,7 @@ const initialFormData: FormData = {
   experience: "",
   expertise: [],
   customExpertise: [],
+  customServices: [],
   bio: "",
   aadhaarNumber: "",
   panNumber: "",
@@ -74,7 +99,142 @@ const initialFormData: FormData = {
   servicePortfolio: {},
 };
 
-// ...
+export default function ArtistRegisterPage() {
+  const router = useRouter();
+  const { data: session } = useSession();
+  const [formData, setFormData] = useState<FormData>(initialFormData);
+  const [error, setError] = useState("");
+  const [isSubmitting, setIsSubmitting] = useState(false);
+
+  const [step, setStep] = useState(1);
+  const [emailVerified, setEmailVerified] = useState(false);
+  const [emailOtp, setEmailOtp] = useState("");
+  const [sendingEmailOtp, setSendingEmailOtp] = useState(false);
+  const [verifyingEmailOtp, setVerifyingEmailOtp] = useState(false);
+  const [newCustomExpertise, setNewCustomExpertise] = useState("");
+  const [isCustomArea, setIsCustomArea] = useState(false);
+  const customExpertiseRef = useRef<HTMLInputElement>(null);
+
+  // Derived state
+  const isGoogleUser = !!session?.user;
+  const stepLabels = ["Basic Details", "Professional Profile", "Verification", "Pricing"];
+
+  // Initialize step based on session
+  useEffect(() => {
+    if (session?.user) {
+      setStep(2);
+      setFormData(prev => ({
+        ...prev,
+        fullName: session.user?.name || "",
+        email: session.user?.email || "",
+        profilePicture: session.user?.image || ""
+      }));
+      setEmailVerified(true);
+    }
+  }, [session]);
+
+  const updateFormData = (field: string, value: any) => {
+    setFormData((prev) => ({ ...prev, [field]: value }));
+  };
+
+  const handleExpertiseChange = (exp: string) => {
+    setFormData((prev) => {
+      const exists = prev.expertise.includes(exp);
+      return {
+        ...prev,
+        expertise: exists
+          ? prev.expertise.filter((e) => e !== exp)
+          : [...prev.expertise, exp],
+      };
+    });
+  };
+
+  const addCustomExpertise = () => {
+    if (newCustomExpertise.trim() && !formData.customExpertise.includes(newCustomExpertise.trim())) {
+      setFormData(prev => ({
+        ...prev,
+        customExpertise: [...prev.customExpertise, newCustomExpertise.trim()]
+      }));
+      setNewCustomExpertise("");
+    }
+  };
+
+  const removeCustomExpertise = (exp: string) => {
+    setFormData(prev => ({
+       ...prev,
+       customExpertise: prev.customExpertise.filter(e => e !== exp)
+    }));
+  };
+
+  const sendEmailOtp = async () => {
+      setSendingEmailOtp(true);
+      // Simulate OTP for now
+      setTimeout(() => {
+          setSendingEmailOtp(false);
+          alert("OTP sent to " + formData.email + " (Use 123456)"); 
+      }, 1000);
+  };
+  
+  const verifyEmailOtp = () => {
+      setVerifyingEmailOtp(true);
+       setTimeout(() => {
+          setVerifyingEmailOtp(false);
+          if (emailOtp === "123456") {
+              setEmailVerified(true);
+          } else {
+              alert("Invalid OTP");
+          }
+      }, 1000);
+  };
+
+  // Helper to get all selected expertise
+  const allExpertise = [...formData.expertise, ...formData.customExpertise];
+  const totalSteps = 4;
+
+  const updatePricing = (service: string, value: string) => {
+    setFormData((prev) => ({
+      ...prev,
+      pricing: { ...prev.pricing, [service]: parseFloat(value) || 0 },
+    }));
+  };
+
+  const nextStep = () => {
+    setError("");
+    // Basic validation per step
+    if (step === 1 && !isGoogleUser) {
+       if (!formData.fullName || !formData.email || !formData.password || !formData.phone) {
+          setError("Please fill all required fields");
+          return;
+       }
+       if (!emailVerified) {
+          setError("Please verify your email first");
+          return;
+       }
+    }
+    
+    if (step === 2) {
+       if (!formData.experience || formData.expertise.length === 0) {
+          setError("Please select at least one expertise and experience");
+          return;
+       }
+    }
+
+    if (step === 3) {
+       if (!formData.aadhaarNumber || !formData.profilePicture) {
+          setError("Please complete mandatory verification fields");
+          return;
+       }
+    }
+
+    setStep((prev) => Math.min(prev + 1, totalSteps));
+    window.scrollTo(0, 0);
+  };
+
+  const prevStep = () => {
+    setError("");
+    setStep((prev) => Math.max(prev - 1, 1));
+    window.scrollTo(0, 0);
+  };
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();

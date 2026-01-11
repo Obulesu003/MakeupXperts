@@ -247,14 +247,20 @@ export default function ArtistProfileClient({ id }: { id: string }) {
                 </span>
               </div>
               <div className={styles.meta}>
-                <span>📍 {artist.city}</span>
+                <span>📍 {artist.city}{artist.area ? `, ${artist.area}` : ""}</span>
                 <span>✓ {artist.experience}+ years experience</span>
                 {artist.certifiedBy && <span>🎓 {artist.certifiedBy}</span>}
               </div>
               <div className={styles.expertise}>
-                {artist.expertise.split(", ").map((exp: string) => (
+                {artist.expertise && artist.expertise.split(", ").filter(Boolean).map((exp: string) => (
                   <span key={exp} className={styles.tag}>
                     {formatExpertise(exp)}
+                  </span>
+                ))}
+                {/* Custom Services as additional tags */}
+                {artist.customServices && artist.customServices.map((service: any) => (
+                  <span key={service.name} className={styles.tag}>
+                    {service.name}
                   </span>
                 ))}
               </div>

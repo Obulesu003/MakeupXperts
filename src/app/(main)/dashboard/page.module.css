@@ -1,13 +1,14 @@
 .dashboard {
   display: flex;
   min-height: 100vh;
-  background-color: #f9fafb;
+  background-color: var(--color-black);
+  color: var(--color-white);
 }
 
 .sidebar {
   width: 280px;
-  background: white;
-  border-right: 1px solid #e5e7eb;
+  background: var(--color-black-light);
+  border-right: 1px solid rgba(255, 255, 255, 0.1);
   padding: 24px;
   display: flex;
   flex-direction: column;
@@ -21,6 +22,8 @@
   font-weight: 700;
   margin-bottom: 32px;
   padding-left: 12px;
+  color: var(--color-gold);
+  letter-spacing: -0.02em;
 }
 
 .sidebarNav {
@@ -36,7 +39,7 @@
   gap: 12px;
   padding: 12px;
   border-radius: 8px;
-  color: #6b7280;
+  color: var(--color-white-muted);
   font-weight: 500;
   border: none;
   background: transparent;
@@ -47,26 +50,31 @@
 }
 
 .navItem:hover {
-  background: #f3f4f6;
-  color: #111;
+  background: rgba(255, 255, 255, 0.05);
+  color: var(--color-white);
 }
 
 .navItem.active {
-  background: #f3f4f6;
-  color: #111;
+  background: var(--gradient-gold);
+  color: var(--color-black);
   font-weight: 600;
+  box-shadow: var(--shadow-gold);
 }
 
 .sidebarFooter {
   margin-top: auto;
   padding-top: 24px;
-  border-top: 1px solid #e5e7eb;
+  border-top: 1px solid rgba(255, 255, 255, 0.1);
 }
 
 .backLink {
-  color: #6b7280;
+  color: var(--color-white-muted);
   font-size: 0.9rem;
   text-decoration: none;
+  transition: color 0.2s;
+}
+.backLink:hover {
+  color: var(--color-gold);
 }
 
 /* Main Content */
@@ -87,10 +95,14 @@
   font-size: 2rem;
   font-weight: 700;
   margin-bottom: 4px;
+  background: var(--gradient-gold);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
 }
 
 .subtitle {
-  color: #6b7280;
+  color: var(--color-white-muted);
 }
 
 .userInfo {
@@ -98,6 +110,7 @@
   align-items: center;
   gap: 12px;
   font-weight: 500;
+  color: var(--color-white-muted);
 }
 
 /* Stats */
@@ -109,44 +122,54 @@
 }
 
 .statCard {
-  background: white;
+  background: var(--color-black-light);
   padding: 24px;
   border-radius: 12px;
-  border: 1px solid #e5e7eb;
+  border: 1px solid rgba(255, 255, 255, 0.05);
+  transition: transform 0.2s;
+}
+
+.statCard:hover {
+  transform: translateY(-2px);
+  border-color: var(--color-gold);
 }
 
 .statCard h3 {
-  color: #6b7280;
+  color: var(--color-white-muted);
   font-size: 0.875rem;
   margin-bottom: 8px;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
 }
 
 .statValue {
   font-size: 1.5rem;
   font-weight: 700;
   margin-bottom: 4px;
+  color: var(--color-white);
 }
 
 .statTrend {
   font-size: 0.875rem;
-  color: #22c55e;
+  color: var(--color-success);
 }
 
 .actionLink {
-  color: #3b82f6;
+  color: var(--color-gold);
   font-size: 0.875rem;
   font-weight: 500;
   background: none;
   border: none;
   cursor: pointer;
   padding: 0;
+  text-decoration: underline;
 }
 
 /* Table */
 .bookingsTable {
-  background: white;
+  background: var(--color-black-light);
   border-radius: 12px;
-  border: 1px solid #e5e7eb;
+  border: 1px solid rgba(255, 255, 255, 0.05);
   overflow: hidden;
 }
 
@@ -154,20 +177,28 @@
   display: grid;
   grid-template-columns: 2fr 1.5fr 1.5fr 1fr 1fr 1fr;
   padding: 16px 24px;
-  background: #f9fafb;
-  border-bottom: 1px solid #e5e7eb;
+  background: rgba(255, 255, 255, 0.03);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.05);
   font-weight: 600;
   font-size: 0.875rem;
-  color: #374151;
+  color: var(--color-gold);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
 }
 
 .tableRow {
   display: grid;
   grid-template-columns: 2fr 1.5fr 1.5fr 1fr 1fr 1fr;
   padding: 16px 24px;
-  border-bottom: 1px solid #e5e7eb;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.05);
   align-items: center;
   font-size: 0.9rem;
+  color: var(--color-white-muted);
+  transition: background 0.2s;
+}
+
+.tableRow:hover {
+  background: rgba(255, 255, 255, 0.02);
 }
 
 .tableRow:last-child {
@@ -176,12 +207,13 @@
 
 .customerName {
   font-weight: 500;
-  color: #111;
+  color: var(--color-white);
 }
 
 .amount {
   font-family: monospace;
   font-weight: 600;
+  color: var(--color-white);
 }
 
 .statusBadge {
@@ -192,6 +224,7 @@
   font-weight: 600;
   color: white;
   width: fit-content;
+  text-shadow: 0 1px 2px rgba(0,0,0,0.2);
 }
 
 .actionButtons {
@@ -207,15 +240,21 @@
   font-size: 0.8rem;
   font-weight: 500;
   cursor: pointer;
+  transition: opacity 0.2s;
 }
 
 .btnAccept {
-  background: #22c55e;
-  color: white;
+  background: var(--color-success);
+  color: black;
 }
 
 .btnReject {
-  background: #ef4444;
+  background: rgba(239, 68, 68, 0.2);
+  color: var(--color-error);
+  border: 1px solid var(--color-error);
+}
+.btnReject:hover {
+  background: var(--color-error);
   color: white;
 }
 
@@ -232,21 +271,28 @@
   align-items: center;
   padding: 20px;
   gap: 16px;
-  border-top: 1px solid #e5e7eb;
-  background: white;
+  border-top: 1px solid rgba(255, 255, 255, 0.05);
+  background: var(--color-black-light);
 }
 
 .pageBtn {
   padding: 8px 16px;
-  border: 1px solid #d1d5db;
-  background: white;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  background: transparent;
+  color: var(--color-white);
   border-radius: 6px;
   cursor: pointer;
   font-weight: 500;
+  transition: all 0.2s;
+}
+
+.pageBtn:hover:not(:disabled) {
+  border-color: var(--color-gold);
+  color: var(--color-gold);
 }
 
 .pageBtn:disabled {
-  background: #f3f4f6;
-  color: #9ca3af;
+  border-color: rgba(255, 255, 255, 0.05);
+  color: rgba(255, 255, 255, 0.2);
   cursor: not-allowed;
 }

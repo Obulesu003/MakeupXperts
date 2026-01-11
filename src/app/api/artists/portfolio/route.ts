@@ -13,19 +13,12 @@ export async function POST(request: NextRequest) {
 
   try {
     const body = await request.json();
-    const { imageUrl, description } = body;
+    const { url, title, caption, category, type, beforeImage, featured } = body;
 
     // Validate inputs
-    if (!imageUrl || typeof imageUrl !== "string" || !imageUrl.startsWith("http")) {
+    if (!url || typeof url !== "string") {
       return NextResponse.json(
-        { error: "Invalid image URL" },
-        { status: 400 },
-      );
-    }
-
-    if (description && description.length > 500) {
-      return NextResponse.json(
-        { error: "Description too long (max 500 chars)" },
+        { error: "Invalid media URL" },
         { status: 400 },
       );
     }
@@ -44,10 +37,13 @@ export async function POST(request: NextRequest) {
     const portfolioItem = await prisma.portfolioItem.create({
       data: {
         artistId: artist.id,
-        type: "IMAGE", // Defaulting to IMAGE as type is required
-        url: imageUrl,
-        caption: description, // Map description to caption as description field does not exist
-        category: "BRIDAL", // Defaulting category as it is required
+        type: type || "IMAGE",
+        url,
+        title: title || null,
+        caption: caption || null,
+        category: category || "General",
+        beforeImage: beforeImage || null,
+        featured: featured || false,
       },
     });
 
@@ -56,6 +52,55 @@ export async function POST(request: NextRequest) {
     console.error("Error adding portfolio item:", error);
     return NextResponse.json(
       { error: "Failed to add portfolio item" },
+      { status: 500 },
+    );
+  }
+}
+
+// PATCH - Update portfolio item
+export async function PATCH(request: NextRequest) {
+  const session = await getServerSession(authOptions);
+
+  if (!session || session.user.role !== "ARTIST") {
+    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  }
+
+  try {
+    const body = await request.json();
+    const { id, title, caption, category, featured } = body;
+
+    if (!id) {
+      return NextResponse.json({ error: "Item ID required" }, { status: 400 });
+    }
+
+    // Verify ownership
+    const existingItem = await prisma.portfolioItem.findUnique({
+      where: { id },
+      include: { artist: true },
+    });
+
+    if (!existingItem || !existingItem.artist || existingItem.artist.userId !== session.user.id) {
+      return NextResponse.json(
+        { error: "Item not found or unauthorized" },
+        { status: 404 },
+      );
+    }
+
+    const updatedItem = await prisma.portfolioItem.update({
+      where: { id },
+      data: {
+        title: title !== undefined ? title : existingItem.title,
+        caption: caption !== undefined ? caption : existingItem.caption,
+        category: category !== undefined ? category : existingItem.category,
+        featured: featured !== undefined ? featured : existingItem.featured,
+      },
+    });
+
+    return NextResponse.json(updatedItem);
+  } catch (error) {
+    console.error("Error updating portfolio item:", error);
+    return NextResponse.json(
+      { error: "Failed to update portfolio item" },
       { status: 500 },
     );
   }

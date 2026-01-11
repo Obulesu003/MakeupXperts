@@ -57,6 +57,7 @@ export default function DashboardPage() {
 
   const [portfolioItems, setPortfolioItems] = useState<any[]>([]);
   const [artistId, setArtistId] = useState<string | null>(null);
+  const [services, setServices] = useState<string[]>([]);
 
   const getGreeting = () => {
     const hour = new Date().getHours();
@@ -144,6 +145,12 @@ export default function DashboardPage() {
   useEffect(() => {
     const fetchData = async () => {
       // Only fetch if authenticated as artist
+      if (status === "unauthenticated") {
+        setLoading(false);
+        router.push("/login");
+        return;
+      }
+
       if (status !== "authenticated" || (session?.user as any)?.role !== "ARTIST") {
         return;
       }
@@ -157,6 +164,7 @@ export default function DashboardPage() {
           const profile = await profileRes.json();
           if (profile.id) {
             setArtistId(profile.id);
+            setServices(profile.expertise || []);
             // Fetch portfolio using the ID
             await fetchPortfolio(profile.id);
           }
@@ -331,6 +339,26 @@ export default function DashboardPage() {
             <Icons.CheckCircle />
             Share Profile
           </button>
+
+          <div className={styles.navDivider} />
+
+          <button
+            className={`${styles.navItem} ${activeTab === "portfolio" ? styles.active : ""}`}
+            onClick={() => handleTabChange("portfolio")}
+          >
+            <Icons.User />
+            Profile
+          </button>
+
+          <Link href="/artist/profile/edit" className={styles.navItem}>
+             <Icons.Settings />
+             Account
+          </Link>
+
+          <Link href="/artist/settings" className={styles.navItem}>
+             <Icons.Wallet />
+             Payments
+          </Link>
         </nav>
         <div className={styles.sidebarFooter}>
           <Link href="/" className={styles.backLink}>
@@ -506,30 +534,10 @@ export default function DashboardPage() {
           </div>
         )}
 
-        {/* Earnings Tab */}
-        {activeTab === "earnings" && <ArtistEarnings />}
-
-        {/* Availability Tab */}
-        {activeTab === "availability" && <AvailabilityManager />}
-
-        {/* Community Tab */}
-        {activeTab === "community" && (
+        {/* Portfolio Tab */}
+        {activeTab === "portfolio" && artistId && (
           <div className={styles.tabContent}>
-            <ArtistFollowers />
-          </div>
-        )}
-
-        {/* Rewards Tab */}
-        {activeTab === "rewards" && (
-          <div className={styles.tabContent}>
-            <ArtistRewards />
-          </div>
-        )}
-
-        {/* Analytics Tab */}
-        {activeTab === "analytics" && (
-          <div className={styles.tabContent}>
-            <ArtistAnalytics />
+             <PortfolioManager artistId={artistId || ""} services={services} />
           </div>
         )}
 

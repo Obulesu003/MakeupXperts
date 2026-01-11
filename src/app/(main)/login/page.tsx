@@ -66,8 +66,9 @@ export default function LoginPage() {
       if (result?.error) {
         setError("Invalid email or password");
       } else {
-        router.push(callbackUrl);
-        router.refresh(); // Ensure session updates
+        // Just refresh the session/router. The useEffect will handle the redirect 
+        // once the status changes to "authenticated".
+        router.refresh(); 
       }
     } catch (err) {
       setError("An error occurred during login");

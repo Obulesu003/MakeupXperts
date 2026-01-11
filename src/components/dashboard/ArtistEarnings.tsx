@@ -16,7 +16,7 @@ export default function ArtistEarnings() {
     const fetchEarnings = async () => {
       try {
         setLoading(true);
-        const res = await fetch("/api/artist/earnings");
+        const res = await fetch("/api/earnings");
         const data = await res.json();
         if (data.error) throw new Error(data.error);
         setData(data);

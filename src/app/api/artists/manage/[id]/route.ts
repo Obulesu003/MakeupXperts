@@ -87,12 +87,20 @@ export async function PATCH(
       city,
       experience,
       bio,
-      serviceType,
-      price,
       specialties,
       brands,
       instagram,
       facebook,
+      // New Pricing Fields
+      bridalPackage,
+      bridalHD,
+      bridalAirbrush,
+      partyPackage,
+      partyHD,
+      partyAirbrush,
+      guestMakeup,
+      bridalMehndi,
+      customServices, // Array of objects
     } = body;
 
     const updatedArtist = await prisma.artist.update({
@@ -102,10 +110,28 @@ export async function PATCH(
         city,
         experience: parseFloat(experience),
         bio,
-        expertise: serviceType, // Map to expertise
-        bridalPackage: parseFloat(price), // Map to bridalPackage as default
-        brandsUsed: brands, // Map to brandsUsed
-        socialLinks: JSON.stringify({ instagram, facebook }), // Map to socialLinks JSON
+        brandsUsed: brands, 
+        socialLinks: JSON.stringify({ instagram, facebook }),
+        
+        // Detailed Pricing
+        bridalPackage: bridalPackage ? parseFloat(bridalPackage) : null,
+        bridalHD: bridalHD ? parseFloat(bridalHD) : null,
+        bridalAirbrush: bridalAirbrush ? parseFloat(bridalAirbrush) : null,
+        partyPackage: partyPackage ? parseFloat(partyPackage) : null,
+        partyHD: partyHD ? parseFloat(partyHD) : null,
+        partyAirbrush: partyAirbrush ? parseFloat(partyAirbrush) : null,
+        guestMakeup: guestMakeup ? parseFloat(guestMakeup) : null,
+        bridalMehndi: bridalMehndi ? parseFloat(bridalMehndi) : null,
+
+        // Custom Services (Stored as JSON string)
+        customServices: customServices ? JSON.stringify(customServices) : null,
+        
+        // Map specialties to existing field if needed, or keeping as is
+        // We might want to store specialties in expertise or a new field, 
+        // but for now let's assume 'expertise' field is used for keywords or we can add a new one. 
+        // The previous code mapped serviceType to expertise. 
+        // Let's keep expertise relevant.
+        expertise: specialties ? specialties.join(", ") : "",
       },
     });
 

@@ -11,6 +11,7 @@ type ImageUploadProps = {
   label?: string;
   accept?: string;
   usePublicApi?: boolean; // Use /api/public-upload instead of /api/upload
+  showPreview?: boolean;
 };
 
 export default function ImageUpload({
@@ -20,6 +21,7 @@ export default function ImageUpload({
   label = "Upload Image",
   accept = "image/jpeg,image/jpg,image/png,image/webp",
   usePublicApi = false,
+  showPreview = true,
 }: ImageUploadProps) {
   const [uploading, setUploading] = useState(false);
   const [compressing, setCompressing] = useState(false);
@@ -116,7 +118,7 @@ export default function ImageUpload({
     <div className={styles.uploadContainer}>
       <label className={styles.uploadLabel}>{label}</label>
 
-      {preview && (
+      {showPreview && preview && (
         <div className={styles.previewContainer}>
           {isVideo || preview.endsWith(".mp4") || preview.endsWith(".webm") ? (
             <video src={preview} className={styles.preview} controls />

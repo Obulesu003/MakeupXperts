@@ -5,6 +5,8 @@ import { useSession } from "next-auth/react";
 import { useRouter } from "next/navigation";
 import styles from "./page.module.css";
 
+export const dynamic = "force-dynamic";
+
 interface AnalyticsData {
   overview: {
     totalCustomers: number;

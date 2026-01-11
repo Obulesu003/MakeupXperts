@@ -241,7 +241,7 @@ export default function ArtistRegisterPage() {
 
     // Validate pricing - at least one price for selected expertise
     const hasAtLeastOnePrice = allExpertise.some(
-      (exp) => formData.pricing[exp] && parseFloat(formData.pricing[exp]) > 0,
+      (exp) => formData.pricing[exp] && parseFloat(String(formData.pricing[exp])) > 0,
     );
     if (!hasAtLeastOnePrice) {
       setError("Please set a price for at least one of your services.");

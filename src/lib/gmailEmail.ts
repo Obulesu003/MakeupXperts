@@ -21,7 +21,16 @@ const GMAIL_USER = process.env.GMAIL_USER || "makeupxpert.in@gmail.com";
 const GMAIL_APP_PASSWORD = process.env.GMAIL_APP_PASSWORD || "";
 const COMPANY_NAME = "Makeup Xpert";
 const COMPANY_TAGLINE = "Bangalore's Premier Makeup Artist Platform";
-const COMPANY_URL = process.env.NEXT_PUBLIC_APP_URL || process.env.NEXTAUTH_URL || (process.env.VERCEL_URL ? `https://${process.env.VERCEL_URL}` : "http://localhost:3000");
+const getBaseUrl = () => {
+  const url = process.env.NEXT_PUBLIC_APP_URL || 
+              process.env.NEXTAUTH_URL || 
+              (process.env.VERCEL_URL ? `https://${process.env.VERCEL_URL}` : "");
+  
+  if (!url || url === "") return "http://localhost:3000";
+  return url;
+};
+
+const COMPANY_URL = getBaseUrl();
 const LOGO_URL = `${COMPANY_URL}/logo.png`;
 const SUPPORT_EMAIL = "support@makeupxpert.in";
 const PHONE = "+91 98765 43210";

@@ -5,13 +5,21 @@ import { logger } from "@/lib/logger";
 import { CircuitBreaker } from "@/lib/circuit-breaker";
 
 // Initialize Nodemailer Transporter
-const transporter = nodemailer.createTransport({
-  service: "gmail",
-  auth: {
-    user: process.env.GMAIL_USER || process.env.SMTP_USER,
-    pass: process.env.GMAIL_APP_PASSWORD || process.env.SMTP_PASSWORD,
-  },
-});
+// Lazy Transporter initialization to prevent build-time evaluation
+let transporterInstance: nodemailer.Transporter | null = null;
+
+function getTransporter() {
+  if (transporterInstance) return transporterInstance;
+  
+  transporterInstance = nodemailer.createTransport({
+    service: "gmail",
+    auth: {
+      user: process.env.GMAIL_USER || process.env.SMTP_USER,
+      pass: process.env.GMAIL_APP_PASSWORD || process.env.SMTP_PASSWORD,
+    },
+  });
+  return transporterInstance;
+}
 
 const emailBreaker = new CircuitBreaker("Email_SMTP", {
   failureThreshold: 5,
@@ -28,6 +36,7 @@ async function sendWithBreaker(
   html: string,
   logLabel: string
 ) {
+  const transporter = getTransporter();
   // Check if credentials exist
   if (!(transporter as any).options.auth?.user || !(transporter as any).options.auth?.pass) {
     logger.warn(`[EMAIL] SMTP credentials missing. Would send ${logLabel}`, { to });
@@ -36,7 +45,7 @@ async function sendWithBreaker(
 
   try {
     return await emailBreaker.execute(async () => {
-      const result = await transporter.sendMail({
+      const result = await (getTransporter() as any).sendMail({
         from: `"${COMPANY_NAME}" <${FROM_EMAIL}>`,
         to,
         subject,
@@ -852,6 +861,7 @@ export async function sendBulkCampaignEmails(
 
 export async function sendWelcomeEmail(email: string, name: string) {
   // Use shared transporter check
+  const transporter = getTransporter();
   if (!(transporter as any).options.auth?.user) {
     console.log(
       "[EMAIL] SMTP not configured. Would send welcome email to:",
@@ -899,7 +909,7 @@ export async function sendWelcomeEmail(email: string, name: string) {
     };
 
     const result = await emailBreaker.execute(async () => {
-      return await transporter.sendMail({
+      return await (getTransporter() as any).sendMail({
         from: `"${COMPANY_NAME}" <${FROM_EMAIL}>`,
         to: email,
         subject: template.subject,
@@ -961,6 +971,7 @@ export async function sendEmergencyPayoutEmail(
   rejectLink: string,
   // ... other details
 ) {
+  const transporter = getTransporter();
   if (!(transporter as any).options.auth?.user) {
     console.log(
       "[EMAIL] SMTP not configured. Would send emergency payout email to admins:",
@@ -1066,7 +1077,7 @@ export async function sendEmergencyPayoutEmail(
   try {
     const results = await Promise.allSettled(
       adminEmails.map((email) =>
-        transporter.sendMail({
+        getTransporter().sendMail({
           from: `"${COMPANY_NAME}" <${FROM_EMAIL}>`,
           to: email,
           subject,

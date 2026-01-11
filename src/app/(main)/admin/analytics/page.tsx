@@ -1,3 +1,5 @@
+export const dynamic = "force-dynamic";
+
 export default function Page() {
-  return <div>Empty diagnostic page</div>;
+  return <div>Empty diagnostic page (forced dynamic)</div>;
 }

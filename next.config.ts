@@ -63,7 +63,7 @@ const nextConfig: NextConfig = {
 
 const withPWA = require("next-pwa")({
   dest: "public",
-  disable: process.env.NODE_ENV === "development",
+  disable: true, // Force disable for build troubleshooting
   register: true,
   skipWaiting: true,
 });

@@ -1,11 +1,11 @@
-"use client";
-
-import dynamic from "next/dynamic";
+import nextDynamic from "next/dynamic";
 import styles from "./page.module.css";
 
-// Dynamic import with SSR disabled to prevent build-time "Invalid URL" errors
-// caused by client-side logic attempting execution during static generation.
-const AnalyticsContent = dynamic(() => import("./AnalyticsContent"), {
+export const dynamic = "force-dynamic";
+
+// Dynamic import with SSR disabled to prevent build-time evaluation
+// of components and their dependencies (like API routes or env-dependent libs).
+const AnalyticsContent = nextDynamic(() => import("./AnalyticsContent"), {
   ssr: false,
   loading: () => (
     <div className={styles.loadingContainer}>

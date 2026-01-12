@@ -24,9 +24,22 @@ export default function ArtistProfileClient({ id }: { id: string }) {
   const [isEditing, setIsEditing] = useState(false);
   const [activeManagementTab, setActiveManagementTab] = useState("Profile");
 
+  // HOOKS MUST BE DECLARED BEFORE CONDITIONAL RETURNS
+  const social = useMemo(() => artist?.socialLinks || {}, [artist?.socialLinks]);
+  const portfolio = useMemo(() => artist?.portfolio || [], [artist?.portfolio]);
+
+  // Group portfolio by category for easy lookup
+  const portfolioByType = useMemo(() => {
+    return portfolio.reduce((acc: any, item: any) => {
+      if (!acc[item.category]) acc[item.category] = [];
+      acc[item.category].push(item);
+      return acc;
+    }, {});
+  }, [portfolio]);
+
   useEffect(() => {
     fetchArtist();
-  }, []);
+  }, [id]);
 
   const fetchArtist = async () => {
     try {
@@ -34,7 +47,7 @@ export default function ArtistProfileClient({ id }: { id: string }) {
       if (res.ok) {
         const data = await res.json();
 
-        // Parse JSON fields
+        // Parse JSON fields (Defensive parsing)
         if (typeof data.customServices === "string") {
           try {
             data.customServices = JSON.parse(data.customServices);
@@ -58,6 +71,21 @@ export default function ArtistProfileClient({ id }: { id: string }) {
     } finally {
       setLoading(false);
     }
+  };
+
+  const renderServiceThumbnails = (serviceName: string) => {
+    const items = portfolioByType[serviceName] || [];
+    if (items.length === 0) return null;
+    
+    return (
+      <div style={{ display: "flex", gap: "6px", marginTop: "8px", overflowX: "auto", paddingBottom: "4px" }}>
+        {items.slice(0,5).map((item: any) => (
+          <div key={item.id} style={{ flexShrink: 0, width: "50px", height: "50px", borderRadius: "4px", overflow: "hidden", border: "1px solid rgba(255,255,255,0.1)" }}>
+             <Image src={item.url} alt={serviceName} width={50} height={50} style={{ objectFit: "cover", width: "100%", height: "100%" }} />
+          </div>
+        ))}
+      </div>
+    );
   };
 
   if (loading) {
@@ -85,33 +113,6 @@ export default function ArtistProfileClient({ id }: { id: string }) {
       </div>
     );
   }
-
-  const social = useMemo(() => artist?.socialLinks || {}, [artist?.socialLinks]);
-  const portfolio = useMemo(() => artist?.portfolio || [], [artist?.portfolio]);
-
-  // Group portfolio by category for easy lookup
-  const portfolioByType = useMemo(() => {
-    return portfolio.reduce((acc: any, item: any) => {
-      if (!acc[item.category]) acc[item.category] = [];
-      acc[item.category].push(item);
-      return acc;
-    }, {});
-  }, [portfolio]);
-
-  const renderServiceThumbnails = (serviceName: string) => {
-    const items = portfolioByType[serviceName] || [];
-    if (items.length === 0) return null;
-    
-    return (
-      <div style={{ display: "flex", gap: "6px", marginTop: "8px", overflowX: "auto", paddingBottom: "4px" }}>
-        {items.slice(0,5).map((item: any) => (
-          <div key={item.id} style={{ flexShrink: 0, width: "50px", height: "50px", borderRadius: "4px", overflow: "hidden", border: "1px solid rgba(255,255,255,0.1)" }}>
-             <Image src={item.url} alt={serviceName} width={50} height={50} style={{ objectFit: "cover", width: "100%", height: "100%" }} />
-          </div>
-        ))}
-      </div>
-    );
-  };
 
   // If editing, show management interface
   if (isEditing) {
@@ -243,10 +244,10 @@ export default function ArtistProfileClient({ id }: { id: string }) {
               <h1 className={styles.name}>{artist.fullName}</h1>
               <div className={styles.rating}>
                 <span className={styles.stars}>
-                  ★ {artist.avgRating.toFixed(1)}
+                  ★ {artist.avgRating ? artist.avgRating.toFixed(1) : "0.0"}
                 </span>
                 <span className={styles.reviews}>
-                  ({artist.reviewCount} reviews)
+                  ({artist.reviewCount || 0} reviews)
                 </span>
               </div>
               <div className={styles.meta}>
@@ -359,7 +360,7 @@ export default function ArtistProfileClient({ id }: { id: string }) {
               {/* Reviews */}
               <div className={styles.section}>
                 <h2>Reviews</h2>
-                {artist.reviews.length === 0 ? (
+                {(!artist.reviews || artist.reviews.length === 0) ? (
                   <p>No reviews yet.</p>
                 ) : (
                   <div className={styles.reviewsList}>

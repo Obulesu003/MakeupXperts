@@ -53,18 +53,28 @@ const COLORS = {
 };
 
 // ============================================
-// TRANSPORTER
+// TRANSPORTER (Global Singleton for performance)
 // ============================================
 
-const createTransporter = () => {
+let transporter: any = null;
+
+const getTransporter = () => {
+  if (transporter) return transporter;
+  
   if (!GMAIL_APP_PASSWORD) {
-    console.log("[EMAIL] Gmail not configured - development mode");
+    console.warn("[EMAIL] Gmail not configured - development mode");
     return null;
   }
-  return nodemailer.createTransport({
+  
+  transporter = nodemailer.createTransport({
     service: "gmail",
     auth: { user: GMAIL_USER, pass: GMAIL_APP_PASSWORD },
+    pool: true, // Use connection pool for performance
+    maxMessages: Infinity,
+    maxConnections: 5,
   });
+  
+  return transporter;
 };
 
 // ============================================
@@ -81,7 +91,7 @@ interface EmailOptions {
 export async function sendEmail(
   options: EmailOptions,
 ): Promise<{ success: boolean; error?: string; messageId?: string }> {
-  const transporter = createTransporter();
+  const transporter = getTransporter();
 
   if (!transporter) {
     console.log(`[EMAIL DEV] To: ${options.to} | Subject: ${options.subject}`);

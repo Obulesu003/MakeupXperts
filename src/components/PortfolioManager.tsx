@@ -31,6 +31,7 @@ export default function PortfolioManager({
   const [category, setCategory] = useState(services[0] || "General");
   const [isFeatured, setIsFeatured] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [error, setError] = useState("");
 
   const resetForm = () => {
     setUrl("");
@@ -39,6 +40,7 @@ export default function PortfolioManager({
     setCaption("");
     setIsFeatured(false);
     setMode("IMAGE");
+    setError("");
   };
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -47,6 +49,7 @@ export default function PortfolioManager({
     if (mode === "TRANSFORMATION" && !beforeUrl) return;
 
     setIsSubmitting(true);
+    setError("");
     try {
       const res = await fetch(`/api/artists/${artistId}/portfolio`, {
         method: "POST",
@@ -67,10 +70,12 @@ export default function PortfolioManager({
         setIsOpen(false);
         if (onItemAdded) onItemAdded();
       } else {
-        alert("Failed to add item");
+        const data = await res.json();
+        setError(data.error || "Failed to add item");
       }
     } catch (error) {
       console.error("Error adding portfolio item", error);
+      setError("Something went wrong. Please try again.");
     } finally {
       setIsSubmitting(false);
     }
@@ -280,6 +285,12 @@ export default function PortfolioManager({
             </div>
         </div>
 
+        {error && (
+          <div style={{ color: "#ef4444", fontSize: "0.9rem", marginTop: "1rem", textAlign: "center" }}>
+            {error}
+          </div>
+        )}
+        
         <button
             type="submit"
             disabled={isSubmitting}

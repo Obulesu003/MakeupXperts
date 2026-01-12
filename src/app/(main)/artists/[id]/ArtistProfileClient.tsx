@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState, useEffect, useMemo } from "react";
 import { useSession } from "next-auth/react";
 import Link from "next/link";
 import Image from "next/image";
@@ -86,14 +86,17 @@ export default function ArtistProfileClient({ id }: { id: string }) {
     );
   }
 
-  const social = artist.socialLinks || {};
+  const social = useMemo(() => artist?.socialLinks || {}, [artist?.socialLinks]);
+  const portfolio = useMemo(() => artist?.portfolio || [], [artist?.portfolio]);
 
   // Group portfolio by category for easy lookup
-  const portfolioByType = (artist.portfolio || []).reduce((acc: any, item: any) => {
-    if (!acc[item.category]) acc[item.category] = [];
-    acc[item.category].push(item);
-    return acc;
-  }, {});
+  const portfolioByType = useMemo(() => {
+    return portfolio.reduce((acc: any, item: any) => {
+      if (!acc[item.category]) acc[item.category] = [];
+      acc[item.category].push(item);
+      return acc;
+    }, {});
+  }, [portfolio]);
 
   const renderServiceThumbnails = (serviceName: string) => {
     const items = portfolioByType[serviceName] || [];

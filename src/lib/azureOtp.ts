@@ -28,17 +28,17 @@ export async function sendEmailOTP(email: string): Promise<SendOTPResult> {
     const otp = generateOTP();
     const expiresAt = new Date(Date.now() + OTP_EXPIRY_MINUTES * 60 * 1000);
 
-    // Store OTP in database
-    await prisma.otpVerification.upsert({
-      where: { identifier_type: { identifier: email, type: "EMAIL" } },
-      update: { otp, expiresAt, verified: false, attempts: 0 },
-      create: { identifier: email, type: "EMAIL", otp, expiresAt },
-    });
+    // Run DB storage and Email sending in parallel for better performance
+    const [_, emailResult] = await Promise.all([
+      prisma.otpVerification.upsert({
+        where: { identifier_type: { identifier: email, type: "EMAIL" } },
+        update: { otp, expiresAt, verified: false, attempts: 0 },
+        create: { identifier: email, type: "EMAIL", otp, expiresAt },
+      }),
+      sendOTPEmail(email, otp)
+    ]);
 
-    // Send via Gmail SMTP
-    const result = await sendOTPEmail(email, otp);
-
-    if (result.success) {
+    if (emailResult.success) {
       return { success: true, message: "OTP sent to your email" };
     } else {
       // Fallback to console logging ONLY in Development

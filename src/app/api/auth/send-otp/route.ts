@@ -3,12 +3,7 @@ import { sendEmailOTP, sendSmsOTP } from "@/lib/azureOtp";
 import { rateLimit, getClientIp, rateLimitResponse } from "@/lib/rate-limit";
 
 export async function POST(request: NextRequest) {
-    // 1. IP Rate Limit (Existing)
     const ip = getClientIp(request);
-    const ipLimit = await rateLimit(ip, "otp");
-    if (!ipLimit.allowed) {
-        return rateLimitResponse(ipLimit.retryAfter);
-    }
 
     try {
         const { identifier, type } = await request.json();
@@ -20,11 +15,17 @@ export async function POST(request: NextRequest) {
             );
         }
 
-        // 2. Identifier Rate Limit (New Cost Protection)
-        // Prevent spamming a single victim (SMS Bombing) or draining budget on one number
-        // Key: "otp:phone:+91999..."
+        // 2. Parallel Rate Limiting (IP + Identifier)
         const identifierKey = `otp:${type.toLowerCase()}:${identifier}`;
-        const identifierLimit = await rateLimit(identifierKey, "otp"); // Shares same "otp" limit config (e.g. 3/min)
+        const [ipLimit, identifierLimit] = await Promise.all([
+          rateLimit(ip, "otp"),
+          rateLimit(identifierKey, "otp")
+        ]);
+
+        if (!ipLimit.allowed) {
+            return rateLimitResponse(ipLimit.retryAfter);
+        }
+
         if (!identifierLimit.allowed) {
              return NextResponse.json(
                 { error: "Too many OTP requests for this number/email. Please wait." },

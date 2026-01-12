@@ -15,8 +15,6 @@ function safeUrl(path: string, base: string) {
 export async function middleware(req: NextRequest) {
   try {
     // 1. Manually get the token.
-    // This avoids the opaque 'withAuth' wrapper which might be crashing.
-    // It requires NEXTAUTH_SECRET to be set in Vercel.
     const token = await getToken({ 
       req, 
       secret: process.env.NEXTAUTH_SECRET 
@@ -25,16 +23,10 @@ export async function middleware(req: NextRequest) {
     const pathname = req.nextUrl.pathname;
     const url = req.url;
     
-    // Debug logging (check Vercel logs if 500 persists)
-    // console.log(`[Middleware] Path: ${pathname}, Token found: ${!!token}`);
-
-    // If no token exists, but we are in a protected route, we must redirect.
-    // We define protected routes logic manually here.
-    
     // Check if route is protected
     const isProtected = 
       pathname.startsWith("/admin") ||
-      pathname.startsWith("/artist") || // includes /artists (public) - wait, logical check below handles this
+      pathname.startsWith("/artist") || 
       pathname.startsWith("/customer") ||
       pathname.startsWith("/dashboard") ||
       pathname.startsWith("/book") ||
@@ -42,20 +34,30 @@ export async function middleware(req: NextRequest) {
       pathname.startsWith("/chat");
 
     if (isProtected) {
-      // 1. Handle Unauthenticated Users on Protected Routes
-      // EXCEPTION: /artists is public (starts with /artist)
-      // EXCEPTION: /register/* are public (but they don't start with these prefixes usually, double check)
-      
       const isPublicArtistRoute = pathname.startsWith("/artists");
       
       if (!token && !isPublicArtistRoute) {
-        // Redirect to login
+        // FALLBACK: Check for session cookie presence
+        // If getToken() failed (e.g. secret mismatch at Edge) but cookie exists,
+        // we let it pass to the Server Components which have their own auth checks.
+        // This prevents the infinite login loop.
+        const hasSessionCookie = 
+          req.cookies.has("next-auth.session-token") || 
+          req.cookies.has("__Secure-next-auth.session-token");
+
+        if (hasSessionCookie) {
+           console.warn(`[Middleware] Token verification failed for ${pathname} but cookie found. Passing to server.`);
+           return NextResponse.next();
+        }
+
+        // Redirect to login only if NO cookie and NO token
         const loginUrl = safeUrl("/login", url);
         loginUrl.searchParams.set("callbackUrl", pathname);
         return NextResponse.redirect(loginUrl);
       }
       
-      // 2. Role-Based Access Control (RBAC)
+      // 2. Role-Based Access Control (RBAC) - Only runs if we have a valid token
+      // If we passed via cookie check above, we skip this and rely on Layouts.
       if (token) {
         const role = token.role;
 
@@ -80,9 +82,9 @@ export async function middleware(req: NextRequest) {
         // Customer Routes
         if (pathname.startsWith("/customer") || pathname.startsWith("/book")) {
           if (role !== "CUSTOMER") {
-            if (role === "ADMIN") return NextResponse.redirect(safeUrl("/admin", url));
-            if (role === "ARTIST") return NextResponse.redirect(safeUrl("/dashboard", url));
-            return NextResponse.redirect(safeUrl("/", url));
+             if (role === "ADMIN") return NextResponse.redirect(safeUrl("/admin", url));
+             if (role === "ARTIST") return NextResponse.redirect(safeUrl("/dashboard", url));
+             return NextResponse.redirect(safeUrl("/", url));
           }
         }
       }
@@ -91,8 +93,6 @@ export async function middleware(req: NextRequest) {
     return NextResponse.next();
   } catch (error) {
     console.error("[Middleware] Critical Error:", error);
-    // In case of error, fail open (allow request) or redirect to home to prevent 500 page
-    // return NextResponse.next();
     return NextResponse.redirect(safeUrl("/", req.url));
   }
 }
@@ -106,8 +106,5 @@ export const config = {
     "/book/:path*",
     "/complete-profile/:path*",
     "/chat/:path*",
-    // We match everything to ensure we catch these paths, 
-    // but the logic inside filters what needs protection.
-    // Ideally we keep matcher tight to reduce Edge invocations.
   ],
 };

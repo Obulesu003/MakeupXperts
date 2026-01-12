@@ -97,7 +97,11 @@ export async function GET(
       userId: artist.userId, // Required for client-side ownership check
     };
 
-    return NextResponse.json(publicProfile);
+    return NextResponse.json(publicProfile, {
+      headers: {
+        "Cache-Control": "public, s-maxage=60, stale-while-revalidate=300",
+      },
+    });
   } catch (error) {
     console.error("Error fetching artist:", error);
     return NextResponse.json(

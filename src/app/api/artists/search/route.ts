@@ -153,7 +153,7 @@ export async function GET(req: NextRequest) {
           city: a.city,
           area: a.area,
           image: a.profilePicture,
-          price: a.bridalPackage,
+          price: a.bridalPackage, // Use generic 'price' field for card display
           rating: a.user.averageRating || 0,
           reviews: a.user.totalReviews || 0,
           expertise: fullExpertise,
@@ -164,6 +164,10 @@ export async function GET(req: NextRequest) {
         page,
         limit,
         pages: Math.ceil(total / limit),
+      },
+    }, {
+      headers: {
+        "Cache-Control": "public, s-maxage=60, stale-while-revalidate=300",
       },
     });
   } catch (error) {

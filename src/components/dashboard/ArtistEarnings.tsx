@@ -4,30 +4,39 @@ import { useState, useEffect } from "react";
 import { Icons } from "@/components/Icons";
 import styles from "./ArtistEarnings.module.css";
 
-export default function ArtistEarnings() {
-  const [data, setData] = useState<any>(null);
+interface ArtistEarningsProps {
+  initialData?: any;
+}
+
+export default function ArtistEarnings({ initialData }: ArtistEarningsProps) {
+  const [data, setData] = useState<any>(initialData || null);
   const [loading, setLoading] = useState(true);
   const [dateRange, setDateRange] = useState("this_year"); 
   const [customStart, setCustomStart] = useState("");
   const [customEnd, setCustomEnd] = useState("");
 
   useEffect(() => {
-    // Fetch real earnings data
-    const fetchEarnings = async () => {
-      try {
-        setLoading(true);
-        const res = await fetch("/api/earnings");
-        const data = await res.json();
-        if (data.error) throw new Error(data.error);
-        setData(data);
-      } catch (error) {
-        console.error("Failed to fetch earnings:", error);
-      } finally {
-        setLoading(false);
-      }
-    };
-    fetchEarnings();
-  }, []);
+    if (initialData) {
+      setData(initialData);
+      setLoading(false);
+    } else {
+      // Fetch real earnings data
+      const fetchEarnings = async () => {
+        try {
+          setLoading(true);
+          const res = await fetch("/api/earnings");
+          const data = await res.json();
+          if (data.error) throw new Error(data.error);
+          setData(data);
+        } catch (error) {
+          console.error("Failed to fetch earnings:", error);
+        } finally {
+          setLoading(false);
+        }
+      };
+      fetchEarnings();
+    }
+  }, [initialData]);
 
   /* 
   // Real API Fetch (Disabled for now)

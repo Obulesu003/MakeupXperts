@@ -4,26 +4,32 @@ import { useState, useEffect } from "react";
 import { useSession } from "next-auth/react";
 import { Icons } from "@/components/Icons";
 
-export default function ArtistRewards() {
+interface ArtistRewardsProps {
+  initialData?: any;
+}
+
+export default function ArtistRewards({ initialData }: ArtistRewardsProps) {
   const { data: session } = useSession();
-  const [data, setData] = useState<any>(null);
-  const [loading, setLoading] = useState(true);
+  const [data, setData] = useState<any>(initialData || null);
+  const [loading, setLoading] = useState(!initialData);
 
   useEffect(() => {
-    const fetchData = async () => {
-      try {
-        const res = await fetch("/api/artist/dashboard/rewards");
-        if (res.ok) {
-          setData(await res.json());
+    if (!initialData) {
+      const fetchData = async () => {
+        try {
+          const res = await fetch("/api/artist/dashboard/rewards");
+          if (res.ok) {
+            setData(await res.json());
+          }
+        } catch (e) {
+          console.error(e);
+        } finally {
+          setLoading(false);
         }
-      } catch (e) {
-        console.error(e);
-      } finally {
-        setLoading(false);
-      }
-    };
-    fetchData();
-  }, []);
+      };
+      fetchData();
+    }
+  }, [initialData]);
 
   const handleSeedData = async () => {
     if (!confirm("Add mock rewards data?")) return;

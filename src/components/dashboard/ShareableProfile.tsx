@@ -6,12 +6,22 @@ import { Icons } from "@/components/Icons";
 import Toast from "@/components/Toast";
 import { formatExpertise } from "@/lib/formatters";
 
-export default function ShareableProfile() {
+export default function ShareableProfile({ profile }: { profile?: any }) {
   const [profileUrl, setProfileUrl] = useState("");
   const [artist, setArtist] = useState<any>(null);
   const [copied, setCopied] = useState(false);
   const [showToast, setShowToast] = useState(false);
   const [downloading, setDownloading] = useState(false);
+
+  useEffect(() => {
+    if (profile) {
+       setArtist(profile);
+       const baseUrl = window.location.origin;
+       setProfileUrl(`${baseUrl}/artists/${profile.id}`);
+    } else {
+       fetchProfileInfo();
+    }
+  }, [profile]);
 
   const fetchProfileInfo = async () => {
     try {
@@ -27,9 +37,7 @@ export default function ShareableProfile() {
     }
   };
 
-  useEffect(() => {
-    fetchProfileInfo();
-  }, []);
+
 
   const copyToClipboard = async () => {
     try {

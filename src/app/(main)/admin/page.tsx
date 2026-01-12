@@ -52,24 +52,31 @@ export default function AdminPage() {
   const fetchDashboardData = useCallback(async () => {
     try {
       setLoading(true);
-      // Fetch Analytics
-      const analyticsRes = await fetch("/api/admin/analytics");
-      const analyticsData = await analyticsRes.json();
-      setAnalytics(analyticsData);
+      
+      const [analyticsRes, artistsRes, bookingsRes] = await Promise.all([
+        fetch("/api/admin/analytics"),
+        fetch("/api/artists?status=PENDING"),
+        fetch("/api/bookings?all=true")
+      ]);
 
-      // Fetch Pending Artists
-      const artistsRes = await fetch("/api/artists?status=PENDING");
-      const artistsData = await artistsRes.json();
-      // API returns { artists: [...], pagination: {...} }
-      const artists = artistsData.artists || artistsData;
-      setPendingArtists(Array.isArray(artists) ? artists : []);
+      // Process Analytics
+      if (analyticsRes.ok) {
+        setAnalytics(await analyticsRes.json());
+      }
 
-      // Fetch Bookings
-      const bookingsRes = await fetch("/api/bookings?all=true");
-      const bookingsData = await bookingsRes.json();
-      // API may return { bookings: [...] } or array directly
-      const bookings = bookingsData.bookings || bookingsData;
-      setAllBookings(Array.isArray(bookings) ? bookings : []);
+      // Process Pending Artists
+      if (artistsRes.ok) {
+        const artistsData = await artistsRes.json();
+        const artists = artistsData.artists || artistsData;
+        setPendingArtists(Array.isArray(artists) ? artists : []);
+      }
+
+      // Process Bookings
+      if (bookingsRes.ok) {
+        const bookingsData = await bookingsRes.json();
+        const bookings = bookingsData.bookings || bookingsData;
+        setAllBookings(Array.isArray(bookings) ? bookings : []);
+      }
     } catch (error) {
       console.error("Error fetching dashboard data:", error);
       setPendingArtists([]);

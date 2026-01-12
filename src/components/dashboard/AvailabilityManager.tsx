@@ -12,17 +12,21 @@ const TIME_SLOTS = [
   { id: "EVENING", label: "Evening" },
 ];
 
-export default function AvailabilityManager() {
-  const [blocks, setBlocks] = useState<any[]>([]);
-  const [loading, setLoading] = useState(true);
+interface AvailabilityManagerProps {
+  initialBlocks?: any[];
+}
+
+export default function AvailabilityManager({ initialBlocks }: AvailabilityManagerProps) {
+  const [blocks, setBlocks] = useState<any[]>(initialBlocks || []);
+  const [loading, setLoading] = useState(!initialBlocks);
   const [date, setDate] = useState("");
   const [slot, setSlot] = useState("ALL");
   const [showToast, setShowToast] = useState(false);
   const [toastMessage, setToastMessage] = useState("");
 
   useEffect(() => {
-    fetchAvailability();
-  }, []);
+    if (!initialBlocks) fetchAvailability();
+  }, [initialBlocks]);
 
   const fetchAvailability = async () => {
     try {

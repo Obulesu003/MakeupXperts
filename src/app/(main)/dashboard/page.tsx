@@ -50,6 +50,8 @@ export default function DashboardPage() {
   const [page, setPage] = useState(1);
   const [totalPages, setTotalPages] = useState(1);
   const [earnings, setEarnings] = useState<any>(null);
+  const [availability, setAvailability] = useState<any[] | null>(null);
+  const [rewards, setRewards] = useState<any>(null);
   
   // Granular Loading States
   const [bookingsLoading, setBookingsLoading] = useState(true);
@@ -63,6 +65,7 @@ export default function DashboardPage() {
 
   const [portfolioItems, setPortfolioItems] = useState<any[]>([]);
   const [artistId, setArtistId] = useState<string | null>(null);
+  const [artistProfile, setArtistProfile] = useState<any>(null); // Store full profile
   const [services, setServices] = useState<string[]>([]);
 
   const getGreeting = () => {
@@ -125,7 +128,7 @@ export default function DashboardPage() {
     try {
       const response = await fetch("/api/earnings");
       if (response.ok) {
-        setEarnings((await response.json()).summary);
+        setEarnings(await response.json());
       }
     } catch (error) {
       console.error("Error fetching earnings:", error);
@@ -133,6 +136,23 @@ export default function DashboardPage() {
       setEarningsLoading(false);
     }
   }, [earnings]);
+
+  const fetchAvailability = async () => {
+    try {
+      const res = await fetch("/api/artist/availability");
+      if (res.ok) {
+        const data = await res.json();
+        setAvailability(Array.isArray(data) ? data : data.blocks || []);
+      }
+    } catch (e) { console.error(e); }
+  };
+
+  const fetchRewards = async () => {
+    try {
+      const res = await fetch("/api/artist/dashboard/rewards");
+      if (res.ok) setRewards(await res.json());
+    } catch (e) { console.error(e); }
+  };
 
   const fetchPortfolio = async (id: string) => {
     try {
@@ -153,6 +173,7 @@ export default function DashboardPage() {
           const profile = await profileRes.json();
           if (profile.id) {
             setArtistId(profile.id);
+            setArtistProfile(profile); // Save full profile
             setServices(profile.expertise || []);
             // Lazy load portfolio only after we have ID
             fetchPortfolio(profile.id);
@@ -185,6 +206,8 @@ export default function DashboardPage() {
         fetchBookings();
         fetchEarnings();
         fetchProfile();
+        fetchAvailability();
+        fetchRewards();
     }
   }, [status, session, router, fetchBookings, fetchEarnings, fetchProfile]);
 
@@ -528,14 +551,14 @@ export default function DashboardPage() {
         {/* Earnings Tab */}
         {activeTab === "earnings" && (
           <div className={styles.tabContent}>
-            <ArtistEarnings />
+            <ArtistEarnings initialData={earnings} />
           </div>
         )}
 
         {/* Availability Tab */}
         {activeTab === "availability" && (
           <div className={styles.tabContent}>
-            <AvailabilityManager />
+            <AvailabilityManager initialBlocks={availability || undefined} />
           </div>
         )}
 
@@ -556,7 +579,7 @@ export default function DashboardPage() {
         {/* Rewards Tab */}
         {activeTab === "rewards" && (
           <div className={styles.tabContent}>
-            <ArtistRewards />
+            <ArtistRewards initialData={rewards} />
           </div>
         )}
 
@@ -570,7 +593,7 @@ export default function DashboardPage() {
         {/* Share Tab */}
         {activeTab === "share" && (
           <div className={styles.tabContent}>
-            <ShareableProfile />
+            <ShareableProfile profile={artistProfile} />
           </div>
         )}
       </main>

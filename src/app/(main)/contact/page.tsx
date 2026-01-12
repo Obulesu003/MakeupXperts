@@ -65,13 +65,27 @@ export default function ContactPage() {
 
     setIsSubmitting(true);
 
-    // Simulate API call
-    setTimeout(() => {
+    setIsSubmitting(true);
+    
+    try {
+      const res = await fetch("/api/contact", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(formData),
+      });
+
+      if (!res.ok) {
+        throw new Error("Failed to send message");
+      }
+
       setShowToast(true);
       setFormData({ name: "", email: "", phone: "", subject: "", message: "" });
       setErrors({});
+    } catch (error) {
+      alert("Something went wrong. Please try again.");
+    } finally {
       setIsSubmitting(false);
-    }, 500);
+    }
   };
 
   const handleChange = (field: string, value: string) => {

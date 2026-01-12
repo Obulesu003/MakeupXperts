@@ -15,9 +15,18 @@ export default function ForgotPasswordPage() {
     setIsLoading(true);
     setError("");
 
-    // Simulate API call for now (Phase 6: Logic)
+    // Real API Call
     try {
-      await new Promise((resolve) => setTimeout(resolve, 1500));
+      const res = await fetch("/api/auth/forgot-password", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ email }),
+      });
+
+      if (!res.ok) {
+        throw new Error("Request failed");
+      }
+      
       setIsSubmitted(true);
     } catch (_err) {
       setError("Failed to send reset email. Please try again.");

@@ -41,11 +41,18 @@ export async function sendEmailOTP(email: string): Promise<SendOTPResult> {
     if (result.success) {
       return { success: true, message: "OTP sent to your email" };
     } else {
-      // Fallback to console logging if email fails
-      console.log(`\n📧 EMAIL OTP for ${email}: ${otp}\n`);
+      // Fallback to console logging ONLY in Development
+      if (process.env.NODE_ENV === "development") {
+        console.log(`\n📧 EMAIL OTP for ${email}: ${otp}\n`);
+        return {
+          success: true,
+          message: "OTP sent to your email (DEV CHECK CONSOLE)",
+        };
+      }
+      
       return {
-        success: true,
-        message: "OTP sent to your email (check console if not received)",
+        success: false,
+        message: "Failed to send OTP email. Please try again later.",
       };
     }
   } catch (error) {
@@ -99,10 +106,17 @@ export async function sendSmsOTP(phone: string): Promise<SendOTPResult> {
       return { success: true, message: "OTP sent to your phone" };
     } else {
       // Development mode - log OTP to console
-      console.log(`\n📱 SMS OTP for ${normalizedPhone}: ${otp}\n`);
+      if (process.env.NODE_ENV === "development") {
+        console.log(`\n📱 SMS OTP for ${normalizedPhone}: ${otp}\n`);
+        return {
+          success: true,
+          message: "OTP sent to your phone (DEV CHECK CONSOLE)",
+        };
+      }
+
       return {
-        success: true,
-        message: "OTP sent to your phone (dev mode - check console)",
+        success: false,
+        message: "SMS service not configured. Please try email.",
       };
     }
   } catch (error: any) {

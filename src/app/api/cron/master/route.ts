@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
+import { prisma } from "@/lib/prisma";
 
 // Import Handlers
-// Note: We are importing the GET handlers directly to execute them in the same process.
 import { GET as runWeeklyPayouts } from "../weekly-payouts/route";
 import { GET as runCleanupFlashSales } from "../cleanup-flash-sales/route";
 import { GET as runProcessQueue } from "../process-queue/route";
@@ -12,11 +12,39 @@ import { GET as runSpecialOffers } from "../special-offers/route";
 import { GET as runUpdateLeaderboards } from "../update-leaderboards/route";
 import { GET as runExpireUnpaid } from "../expire-unpaid/route";
 
-export const dynamic = 'force-dynamic'; // Prevent static caching
-export const maxDuration = 60; // Extend timeout if possible on Hobby (limit is 10s or 60s)
+export const dynamic = 'force-dynamic';
+export const maxDuration = 60;
+
+async function shouldRunTask(key: string, frequency: 'DAILY' | 'WEEKLY', targetDay?: number): Promise<boolean> {
+  const today = new Date();
+  const dateStr = today.toISOString().split('T')[0]; // YYYY-MM-DD
+  
+  if (frequency === 'WEEKLY' && targetDay !== undefined) {
+    if (today.getUTCDay() !== targetDay) return false;
+  }
+
+  const setting = await prisma.platformSetting.findUnique({
+    where: { key }
+  });
+
+  if (!setting || setting.value !== dateStr) {
+    return true;
+  }
+  return false;
+}
+
+async function markTaskComplete(key: string) {
+  const today = new Date();
+  const dateStr = today.toISOString().split('T')[0];
+  
+  await prisma.platformSetting.upsert({
+    where: { key },
+    update: { value: dateStr },
+    create: { key, value: dateStr }
+  });
+}
 
 export async function GET(request: NextRequest) {
-  // 1. Auth Check (Centralized)
   const authHeader = request.headers.get("authorization");
   const cronSecret = process.env.CRON_SECRET;
 
@@ -24,81 +52,82 @@ export async function GET(request: NextRequest) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
 
-  const now = new Date();
-  const utcHour = now.getUTCHours();
-  const utcDay = now.getUTCDay(); // 0 = Sunday, 1 = Monday
-  
   const report: Record<string, any> = {};
 
   try {
-    // === ALWAYS RUN (Every Invocation) ===
-    // Assuming this runs Hourly or every 10 mins
-    
-    // 1. Process Queue (Emails/Notifications)
-    // Run this every time because emails should be fast
-    const queueRes = await runProcessQueue(request); // execution
+    // 1. High Frequency Tasks (Run every invocation - 10 mins)
+    // These deal with immediate state and don't need daily locking
+    const queueRes = await runProcessQueue(request);
     report.processQueue = queueRes.status;
 
-    // 2. Expire Unpaid Bookings
-    const unpaidRes = await runExpireUnpaid(request);
-    report.expireUnpaid = unpaidRes.status;
+    await runExpireUnpaid(request);
+    await runCleanupFlashSales(request);
+    await runBehaviorDetection(request);
 
-    // 3. Cleanup Flash Sales (Hourly is fine)
-    const flashRes = await runCleanupFlashSales(request);
-    report.cleanupFlashSales = flashRes.status;
-
-    // 4. Behavior Detection (Hourly is fine)
-    const behaviorRes = await runBehaviorDetection(request);
-    report.behaviorDetection = behaviorRes.status;
-
-
-    // === DAILY Run (e.g., Midnight UTC - 5:30 AM IST) ===
-    // Allow a window in case cron is slightly delayed? No, Vercel cron is punctual.
-    if (utcHour === 0) {
-      console.log("[CRON MEMBER] Running Daily Tasks");
-
-      // 5. Activate Campaigns
-      const campaignRes = await runActivateCampaigns(request);
-      report.activateCampaigns = campaignRes.status;
-
-      // 6. Expire Vouchers
-      const voucherRes = await runExpireVouchers(request);
-      report.expireVouchers = voucherRes.status;
-
-      // 7. Special Offers (maybe run at 4 AM UTC = 9:30 AM IST?)
-      // We'll run it now for simplicity or skip
+    // 2. Daily Tasks (Run once per day, as soon as possible after midnight)
+    if (await shouldRunTask('cron_last_daily_run', 'DAILY')) {
+      console.log("[MASTER CRON] Running Daily Tasks");
+      try {
+        await runActivateCampaigns(request);
+        await runExpireVouchers(request);
+        await markTaskComplete('cron_last_daily_run');
+        report.dailyTasks = "Executed";
+      } catch (e) {
+        console.error("Daily tasks failed", e);
+        report.dailyTasks = "Failed";
+      }
+    } else {
+      report.dailyTasks = "Skipped (Already Done)";
     }
 
-    // === Special Time: 9 AM IST = 3:30 AM UTC ===
-    // We will target 03:00 UTC or 04:00 UTC. Let's say 04:00 UTC (~9:30 AM IST).
-    if (utcHour === 4) {
-       console.log("[CRON MEMBER] Running Morning Tasks (04:00 UTC)");
-       const offersRes = await runSpecialOffers(request);
-       report.specialOffers = offersRes.status;
+    // 3. Morning Tasks (Run once per day, only after 04:00 UTC)
+    const now = new Date();
+    if (now.getUTCHours() >= 4 && await shouldRunTask('cron_last_morning_run', 'DAILY')) {
+       console.log("[MASTER CRON] Running Morning Tasks");
+       try {
+         await runSpecialOffers(request);
+         await markTaskComplete('cron_last_morning_run');
+         report.morningTasks = "Executed";
+       } catch (e) {
+         console.error("Morning tasks failed", e);
+       }
     }
 
-    // === WEEKLY Run (Monday @ 04:00 UTC) ===
-    if (utcDay === 1 && utcHour === 4) {
-       console.log("[CRON MEMBER] Running Weekly Payouts");
-       const payoutRes = await runWeeklyPayouts(request);
-       report.weeklyPayouts = payoutRes.status;
+    // 4. Weekly Payouts (Validation: Monday)
+    if (await shouldRunTask('cron_last_weekly_payout', 'WEEKLY', 1)) {
+       // Only run if it's after 04:00 UTC to ensure banks are open/ready
+       if (now.getUTCHours() >= 4) {
+          console.log("[MASTER CRON] Running Weekly Payouts");
+          try {
+            await runWeeklyPayouts(request);
+            await markTaskComplete('cron_last_weekly_payout');
+            report.weeklyPayouts = "Executed";
+          } catch (e) {
+            console.error("Payouts failed", e);
+          }
+       }
     }
 
-    // === WEEKLY Run (Sunday @ 00:00 UTC) ===
-    if (utcDay === 0 && utcHour === 0) {
-       console.log("[CRON MEMBER] Updating Leaderboards");
-       const boardRes = await runUpdateLeaderboards(request);
-       report.updateLeaderboards = boardRes.status;
+    // 5. Weekly Leaderboards (Sunday)
+    if (await shouldRunTask('cron_last_weekly_leaderboard', 'WEEKLY', 0)) {
+       console.log("[MASTER CRON] Updating Leaderboards");
+       try {
+         await runUpdateLeaderboards(request);
+         await markTaskComplete('cron_last_weekly_leaderboard');
+         report.leaderboards = "Executed";
+       } catch (e) {
+         console.error("Leaderboards failed", e);
+       }
     }
 
     return NextResponse.json({
       success: true,
-      timestamp: now.toISOString(),
+      timestamp: new Date().toISOString(),
       report
     });
 
   } catch (error: any) {
-    console.error("[MASTER CRON] Error executing tasks:", error);
+    console.error("[MASTER CRON] Critical Failure:", error);
     return NextResponse.json(
       { success: false, error: error.message }, 
       { status: 500 }

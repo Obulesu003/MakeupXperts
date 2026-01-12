@@ -209,6 +209,18 @@ function BookingContent() {
     loadScript();
   }, []);
 
+  const cancelBooking = async (id: string) => {
+    try {
+      await fetch(`/api/bookings/${id}`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ status: "CANCELLED" }),
+      });
+    } catch (e) {
+      console.error("Failed to cancel abandoned booking:", e);
+    }
+  };
+
   const handleSubmit = async () => {
     if (!validateStep(3)) return;
 
@@ -224,6 +236,8 @@ function BookingContent() {
     // Construct detailed notes with breakdown
     const serviceBreakdown = selectedServices.map(s => `${s.name} x ${s.pax}`).join(", ");
     const totalAmount = calculateTotal();
+
+    let currentBookingId: string | null = null;
 
     try {
       // 1. Create Booking
@@ -249,6 +263,8 @@ function BookingContent() {
         throw new Error(bookingData.error || "Failed to create booking");
       }
 
+      currentBookingId = bookingData.id;
+
       // 2. Create Payment Order
       const orderRes = await fetch("/api/payments/create-order", {
         method: "POST",
@@ -262,6 +278,8 @@ function BookingContent() {
       const orderData = await orderRes.json();
 
       if (!orderRes.ok) {
+        // Cancel booking if order creation fails (e.g. key missing)
+        if (currentBookingId) await cancelBooking(currentBookingId);
         throw new Error(orderData.error || "Failed to create payment order");
       }
 
@@ -282,6 +300,7 @@ function BookingContent() {
 
         if (!verifyRes.ok) {
           setErrors({ submit: "Mock payment verification failed." });
+          if (currentBookingId) await cancelBooking(currentBookingId);
           return;
         }
 
@@ -294,6 +313,7 @@ function BookingContent() {
 
       // 4. Initialize Razorpay Checkout (Real Mode)
       if (!(window as any).Razorpay) {
+        if (currentBookingId) await cancelBooking(currentBookingId);
         throw new Error("Payment gateway failed to load. Please refresh and try again.");
       }
 
@@ -322,6 +342,10 @@ function BookingContent() {
               setErrors({
                 submit: "Payment verification failed. Please contact support.",
               });
+              // Don't cancel here immediately, maybe manual check needed?
+              // Or user can retry?
+              // Actually, if verification fails, the payment might have been debited.
+              // So we DO NOT cancel automatically here.
               return;
             }
 
@@ -345,6 +369,9 @@ function BookingContent() {
         modal: {
             ondismiss: function() {
                 setIsSubmitting(false);
+                // User closed the popup without paying -> Cancel the temporary booking
+                if (currentBookingId) cancelBooking(currentBookingId);
+                setErrors({ submit: "Payment cancelled. Booking was not confirmed." });
             }
         }
       };
@@ -353,6 +380,11 @@ function BookingContent() {
       paymentObject.open();
     } catch (error: any) {
       console.error("Booking/Payment error:", error);
+      // Clean up if we have a pending booking and it wasn't handled above
+      if (currentBookingId && !error.message.includes("Payment gateway")) {
+         // Avoid double cancel if we already did it
+      }
+      
       setErrors({
         submit: error.message || "Failed to process request. Please try again.",
       });

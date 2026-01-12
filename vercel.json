@@ -1,3 +1,40 @@
 {
-  "crons": []
+  "crons": [
+    {
+      "path": "/api/cron/process-queue",
+      "schedule": "* * * * *"
+    },
+    {
+      "path": "/api/cron/expire-unpaid",
+      "schedule": "*/10 * * * *"
+    },
+    {
+      "path": "/api/cron/cleanup-flash-sales",
+      "schedule": "0 * * * *"
+    },
+    {
+      "path": "/api/cron/behavior-detection",
+      "schedule": "0 * * * *"
+    },
+    {
+      "path": "/api/cron/activate-campaigns",
+      "schedule": "0 0 * * *"
+    },
+    {
+      "path": "/api/cron/expire-vouchers",
+      "schedule": "0 0 * * *"
+    },
+    {
+      "path": "/api/cron/special-offers",
+      "schedule": "0 9 * * *"
+    },
+    {
+      "path": "/api/cron/weekly-payouts",
+      "schedule": "0 9 * * 1"
+    },
+    {
+      "path": "/api/cron/update-leaderboards",
+      "schedule": "0 0 * * 0"
+    }
+  ]
 }

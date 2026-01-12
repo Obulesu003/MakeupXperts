@@ -12,7 +12,7 @@ function safeUrl(path: string, base: string) {
   }
 }
 
-export async function middleware(req: NextRequest) {
+export async function proxy(req: NextRequest) {
   try {
     // 1. Manually get the token.
     const token = await getToken({ 

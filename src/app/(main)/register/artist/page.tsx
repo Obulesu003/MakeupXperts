@@ -168,23 +168,48 @@ export default function ArtistRegisterPage() {
 
   const sendEmailOtp = async () => {
       setSendingEmailOtp(true);
-      // Simulate OTP for now
-      setTimeout(() => {
-          setSendingEmailOtp(false);
-          alert("OTP sent to " + formData.email + " (Use 123456)"); 
-      }, 1000);
+      setError("");
+      try {
+        const res = await fetch("/api/auth/send-otp", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ identifier: formData.email, type: "EMAIL" }),
+        });
+        const data = await res.json();
+        
+        if (res.ok) {
+           alert("OTP sent to " + formData.email);
+        } else {
+           alert(data.error || "Failed to send OTP");
+        }
+      } catch (err) {
+        alert("Failed to send OTP. Please try again.");
+      } finally {
+        setSendingEmailOtp(false);
+      }
   };
   
-  const verifyEmailOtp = () => {
+  const verifyEmailOtp = async () => {
       setVerifyingEmailOtp(true);
-       setTimeout(() => {
+      setError("");
+      try {
+         const res = await fetch("/api/auth/verify-otp", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ identifier: formData.email, type: "EMAIL", otp: emailOtp }),
+         });
+         const data = await res.json();
+         
+         if (res.ok && data.success) {
+             setEmailVerified(true);
+         } else {
+             alert(data.error || "Invalid OTP");
+         }
+      } catch (err) {
+          alert("Verification failed. Please try again.");
+      } finally {
           setVerifyingEmailOtp(false);
-          if (emailOtp === "123456") {
-              setEmailVerified(true);
-          } else {
-              alert("Invalid OTP");
-          }
-      }, 1000);
+      }
   };
 
   // Helper to get all selected expertise

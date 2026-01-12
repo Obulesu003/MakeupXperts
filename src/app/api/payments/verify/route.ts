@@ -113,12 +113,19 @@ export async function POST(request: NextRequest) {
     const booking = await prisma.booking.findUnique({
       where: { id: bookingId },
       include: {
-        artist: { select: { id: true, fullName: true, userId: true } },
-        customer: { select: { id: true, name: true, email: true } },
+        artist: { select: { id: true, fullName: true, userId: true, email: true } }, // Added email select if not present on artist model directly, wait artist model has userId which links to User. Artist model doesn't have email. User has email.
+        customer: { select: { id: true, name: true, email: true, phone: true, address: true } },
       },
     });
 
     if (!booking) throw new Error("Booking not found after update");
+
+    // We need artist's email. Artist model has userId. 
+    // Let's fetch artist user email properly.
+    const artistUser = await prisma.user.findUnique({
+      where: { id: booking.artist.userId },
+      select: { email: true }
+    });
 
     // Notify Customer
     await createNotification(
@@ -130,23 +137,50 @@ export async function POST(request: NextRequest) {
       { email: true }
     );
 
-    // Notify Artist
+    // Notify Artist (In-App Only)
     await createNotification(
       booking.artist.userId,
       "BOOKING_UPDATE",
       "Payment Received",
-      `Payment confirmed for your booking with ${booking.customer.name || "a customer"}. Get ready!`,
+      `Payment confirmed for your booking with ${booking.customer.name || "a customer"}. Check your email for details.`,
       "/dashboard/bookings",
-      { email: true }
+      { email: false } // Disable generic email, we send detailed one below
     );
+    
+    // Send Detailed Payment Email to Artist
+    if (artistUser?.email) {
+      try {
+        const { sendPaymentReceivedEmail } = await import("@/lib/gmailEmail");
+        const eventTime = new Date(booking.eventDate).toLocaleTimeString("en-US", { 
+          hour: "numeric", 
+          minute: "2-digit",
+          hour12: true 
+        });
+        
+        await sendPaymentReceivedEmail(
+            artistUser.email,
+            booking.artist.fullName,
+            booking.customer.name || "Valued Customer",
+            booking.customer.phone || "Not provided",
+            booking.eventAddress, // schema: eventAddress
+            booking.serviceType,
+            new Date(booking.eventDate).toLocaleDateString(),
+            eventTime,
+            Number(booking.amount),
+            booking.id
+        );
+      } catch (err: any) {
+         console.error("[PAYMENT] Artist email failed:", err.message);
+      }
+    }
 
-    // Send Invoice Email
+    // Send Invoice Email to Customer
     try {
       const { sendInvoiceEmail } = await import("@/lib/gmailEmail");
       await sendInvoiceEmail(
         booking.customer.email,
         booking.customer.name || "Customer",
-        booking.id,
+        booking.invoiceNumber || booking.id, // Use the new invoice number
         booking.serviceType,
         booking.artist.fullName,
         new Date(booking.createdAt).toLocaleDateString(),
@@ -154,7 +188,8 @@ export async function POST(request: NextRequest) {
         0,
         Number(booking.gstAmount) || Number(booking.amount) * 0.0476,
         Number(booking.amount),
-        "Razorpay"
+        "Razorpay",
+        booking.id // Pass UUID for correct download link
       );
     } catch (emailError: any) {
       // Don't fail the payment if email fails

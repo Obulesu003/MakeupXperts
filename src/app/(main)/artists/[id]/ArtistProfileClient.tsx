@@ -25,8 +25,8 @@ export default function ArtistProfileClient({ id }: { id: string }) {
   const [activeManagementTab, setActiveManagementTab] = useState("Profile");
 
   // HOOKS MUST BE DECLARED BEFORE CONDITIONAL RETURNS
-  const social = useMemo(() => artist?.socialLinks || {}, [artist?.socialLinks]);
-  const portfolio = useMemo(() => artist?.portfolio || [], [artist?.portfolio]);
+  const social = useMemo(() => artist?.socialLinks || {}, [artist]);
+  const portfolio = useMemo(() => artist?.portfolio || [], [artist]);
 
   // Group portfolio by category for easy lookup
   const portfolioByType = useMemo(() => {

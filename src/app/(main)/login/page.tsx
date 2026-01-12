@@ -35,7 +35,13 @@ export default function LoginPage() {
       } else if (role === "CUSTOMER") {
         router.replace("/customer/dashboard");
       } else {
-        router.replace(callbackUrl);
+        // SECURITY: Open Redirect Protection
+        // Only allow relative paths or same-origin URLs
+        let safeCallbackUrl = "/";
+        if (callbackUrl && (callbackUrl.startsWith("/") || callbackUrl.startsWith(window.location.origin))) {
+           safeCallbackUrl = callbackUrl;
+        }
+        router.replace(safeCallbackUrl);
       }
     } else if (status === "unauthenticated") {
       // User is definitely not logged in, show the form

@@ -19,22 +19,6 @@ export default function ArtistEarnings({ initialData }: ArtistEarningsProps) {
     if (initialData) {
       setData(initialData);
       setLoading(false);
-    } else {
-      // Fetch real earnings data
-      const fetchEarnings = async () => {
-        try {
-          setLoading(true);
-          const res = await fetch("/api/earnings");
-          const data = await res.json();
-          if (data.error) throw new Error(data.error);
-          setData(data);
-        } catch (error) {
-          console.error("Failed to fetch earnings:", error);
-        } finally {
-          setLoading(false);
-        }
-      };
-      fetchEarnings();
     }
   }, [initialData]);
 

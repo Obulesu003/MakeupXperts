@@ -40,9 +40,14 @@ const ENDPOINT_LIMITS: Record<
 
 // Helper to get client IP from request
 export function getClientIp(request: Request): string {
+  // SECURITY: Prefer X-Real-IP (Vercel/Platform standard) to prevent spoofing via X-Forwarded-For injection
+  const realIp = request.headers.get("x-real-ip");
+  if (realIp) return realIp.trim();
+
   const forwarded = request.headers.get("x-forwarded-for");
-  const ip = forwarded ? forwarded.split(",")[0].trim() : "unknown";
-  return ip;
+  // If parsing forwarded, allow it but be aware of spoofing risk if not behind a trusted proxy.
+  // In Vercel, X-Real-IP is reliable. If that fails, we take the first forwarded IP.
+  return forwarded ? forwarded.split(",")[0].trim() : "unknown";
 }
 
 // Helper to create rate limit error response

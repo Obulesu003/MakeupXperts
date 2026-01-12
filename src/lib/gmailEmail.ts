@@ -770,7 +770,7 @@ export async function sendBookingConfirmationEmail(
       </ul>
       
       <div class="cta-wrapper">
-        <a href="${COMPANY_URL}/customer/bookings/${bookingId}" class="cta-btn">View Booking Details</a>
+        <a href="${COMPANY_URL}/customer/dashboard" class="cta-btn">View Booking Details</a>
       </div>
       
       <div class="info-box">
@@ -830,7 +830,7 @@ export async function sendBookingReminderEmail(
       </ul>
       
       <div class="cta-wrapper">
-        <a href="${COMPANY_URL}/customer/bookings" class="cta-btn">View Booking</a>
+        <a href="${COMPANY_URL}/customer/dashboard" class="cta-btn">View Booking</a>
       </div>
     `,
       `Reminder: Your ${service} appointment with ${artistName} is tomorrow at ${time}!`,
@@ -1026,8 +1026,8 @@ export async function sendArtistBookingRequestEmail(
       </div>
       
       <div class="cta-wrapper" style="display:flex;gap:12px;justify-content:center;flex-wrap:wrap;">
-        <a href="${COMPANY_URL}/dashboard/bookings/${bookingId}/accept" class="cta-btn success">Accept Booking</a>
-        <a href="${COMPANY_URL}/dashboard/bookings/${bookingId}" class="cta-btn secondary">View Details</a>
+        <a href="${COMPANY_URL}/dashboard" class="cta-btn success">Accept Booking</a>
+        <a href="${COMPANY_URL}/dashboard" class="cta-btn secondary">View Details</a>
       </div>
     `,
       `New booking request from ${customerName} for ${service} on ${date}!`,
@@ -1391,7 +1391,12 @@ export async function sendInvoiceEmail(
   tax: number,
   total: number,
   paymentMethod: string,
+  bookingUUID?: string,
 ) {
+  const downloadLink = bookingUUID 
+    ? `${COMPANY_URL}/customer/bookings/${bookingUUID}/invoice`
+    : `${COMPANY_URL}/customer/bookings/${invoiceId.split("/").pop()}/invoice`; // Fallback (may fail if invoiceId is not UUID)
+
   return sendEmail({
     to: email,
     subject: `🧾 Invoice #${invoiceId} – ${COMPANY_NAME}`,
@@ -1401,11 +1406,18 @@ export async function sendInvoiceEmail(
       <p>Hi ${name}, here's your invoice for your recent booking.</p>
       
       <div class="booking-card">
-        <p class="label">Invoice Number</p>
-        <p class="value">#${invoiceId}</p>
-        
-        <p class="label">Date</p>
-        <p class="value">${date}</p>
+        <table width="100%" cellpadding="0" cellspacing="0" border="0">
+          <tr>
+            <td style="padding-bottom: 16px;">
+              <p class="label">Invoice Number</p>
+              <p class="value">#${invoiceId}</p>
+            </td>
+            <td style="padding-bottom: 16px; text-align: right;">
+              <p class="label">Date</p>
+              <p class="value">${date}</p>
+            </td>
+          </tr>
+        </table>
         
         <div class="divider"></div>
         
@@ -1417,29 +1429,33 @@ export async function sendInvoiceEmail(
         
         <div class="divider"></div>
         
-        <div style="display:flex;justify-content:space-between;margin:8px 0;">
-          <span style="color:#71717a;">Subtotal</span>
-          <span>₹${subtotal.toLocaleString()}</span>
-        </div>
-        ${
-          discount > 0
-            ? `
-        <div style="display:flex;justify-content:space-between;margin:8px 0;">
-          <span style="color:${COLORS.success};">Discount</span>
-          <span style="color:${COLORS.success};">-₹${discount.toLocaleString()}</span>
-        </div>
-        `
-            : ""
-        }
-        <div style="display:flex;justify-content:space-between;margin:8px 0;">
-          <span style="color:#71717a;">Tax (GST 18%)</span>
-          <span>₹${tax.toLocaleString()}</span>
-        </div>
-        <div class="divider"></div>
-        <div style="display:flex;justify-content:space-between;margin:8px 0;">
-          <span style="font-weight:700;">Total Paid</span>
-          <span style="font-weight:700;color:${COLORS.success};font-size:20px;">₹${total.toLocaleString()}</span>
-        </div>
+        <table width="100%" cellpadding="0" cellspacing="0" border="0">
+          <tr>
+            <td style="padding: 8px 0; color: #71717a;">Subtotal</td>
+            <td style="padding: 8px 0; text-align: right;">₹${subtotal.toLocaleString("en-IN")}</td>
+          </tr>
+          ${
+            discount > 0
+              ? `
+          <tr>
+            <td style="padding: 8px 0; color: ${COLORS.success};">Discount</td>
+            <td style="padding: 8px 0; text-align: right; color: ${COLORS.success};">-₹${discount.toLocaleString("en-IN")}</td>
+          </tr>
+          `
+              : ""
+          }
+          <tr>
+            <td style="padding: 8px 0; color: #71717a;">Tax (GST 18%)</td>
+            <td style="padding: 8px 0; text-align: right;">₹${tax.toLocaleString("en-IN")}</td>
+          </tr>
+          <tr>
+            <td colspan="2"><div class="divider" style="margin: 8px 0;"></div></td>
+          </tr>
+          <tr>
+            <td style="padding: 8px 0; font-weight: 700;">Total Paid</td>
+            <td style="padding: 8px 0; text-align: right; font-weight: 700; color: ${COLORS.success}; font-size: 20px;">₹${total.toLocaleString("en-IN")}</td>
+          </tr>
+        </table>
         
         <div class="divider"></div>
         
@@ -1448,12 +1464,78 @@ export async function sendInvoiceEmail(
       </div>
       
       <div class="cta-wrapper">
-        <a href="${COMPANY_URL}/customer/invoices/${invoiceId}" class="cta-btn secondary">Download Invoice PDF</a>
+        <a href="${downloadLink}" class="cta-btn secondary">Download Invoice PDF</a>
       </div>
       
       <p style="color:#71717a;font-size:12px;text-align:center;">This is an official receipt from ${COMPANY_NAME}. Please keep it for your records.</p>
     `,
-      `Your invoice #${invoiceId} for ₹${total.toLocaleString()} from ${COMPANY_NAME}.`,
+      `Your invoice #${invoiceId} for ₹${total.toLocaleString("en-IN")} from ${COMPANY_NAME}.`,
+    ),
+  });
+}
+
+/** Payment Received & Full Booking Details (Artist) */
+export async function sendPaymentReceivedEmail(
+  email: string,
+  artistName: string,
+  customerName: string,
+  customerPhone: string,
+  customerAddress: string,
+  service: string,
+  date: string,
+  time: string,
+  amount: number,
+  bookingId: string,
+) {
+  return sendEmail({
+    to: email,
+    subject: `💰 Payment Received: ${service} with ${customerName}`,
+    html: emailTemplate(
+      `
+      <h1>Payment Received! 💰</h1>
+      <p>Hi ${artistName}, payment has been confirmed for your upcoming booking.</p>
+      
+      <div class="hero-box success">
+        <div class="hero-icon">✓</div>
+        <p class="hero-subtitle">Booking Confirmed</p>
+        <p class="hero-title">${customerName}</p>
+      </div>
+      
+      <h2>Booking Details:</h2>
+      <div class="booking-card">
+        <p class="label">Service</p>
+        <p class="value">${service}</p>
+        
+        <p class="label">Date & Time</p>
+        <p class="value">${date} at ${time}</p>
+        
+        <div class="divider"></div>
+        
+        <p class="label">Customer Name</p>
+        <p class="value">${customerName}</p>
+        
+        <p class="label">Customer Phone</p>
+        <p class="value"><a href="tel:${customerPhone}" style="color:${COLORS.primary};text-decoration:none;">${customerPhone}</a></p>
+        
+        <p class="label">Event Address</p>
+        <p class="value">${customerAddress}</p>
+        
+        <div class="divider"></div>
+        
+        <p class="label">Earnings for this request</p>
+        <p class="value" style="color:${COLORS.success};">₹${amount.toLocaleString("en-IN")}</p>
+      </div>
+      
+      <div class="cta-wrapper">
+        <a href="${COMPANY_URL}/dashboard" class="cta-btn">View Full Booking</a>
+      </div>
+      
+      <div class="info-box warning">
+        <p><strong>Next Steps:</strong></p>
+        <p>Please call the client to introduce yourself and confirm any specific requirements.</p>
+      </div>
+    `,
+      `Payment received for booking with ${customerName}. View details now.`,
     ),
   });
 }

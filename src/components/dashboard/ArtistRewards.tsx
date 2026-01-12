@@ -14,20 +14,9 @@ export default function ArtistRewards({ initialData }: ArtistRewardsProps) {
   const [loading, setLoading] = useState(!initialData);
 
   useEffect(() => {
-    if (!initialData) {
-      const fetchData = async () => {
-        try {
-          const res = await fetch("/api/artist/dashboard/rewards");
-          if (res.ok) {
-            setData(await res.json());
-          }
-        } catch (e) {
-          console.error(e);
-        } finally {
-          setLoading(false);
-        }
-      };
-      fetchData();
+    if (initialData) {
+      setData(initialData);
+      setLoading(false);
     }
   }, [initialData]);
 

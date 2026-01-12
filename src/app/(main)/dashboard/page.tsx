@@ -123,8 +123,7 @@ export default function DashboardPage() {
   }, [page]);
 
   const fetchEarnings = useCallback(async () => {
-    // Check if we already have earnings data to avoid flicker if just switching tabs
-    if (!earnings) setEarningsLoading(true);
+    setEarningsLoading(true);
     try {
       const response = await fetch("/api/earnings");
       if (response.ok) {
@@ -135,7 +134,7 @@ export default function DashboardPage() {
     } finally {
       setEarningsLoading(false);
     }
-  }, [earnings]);
+  }, []);
 
   const fetchAvailability = async () => {
     try {

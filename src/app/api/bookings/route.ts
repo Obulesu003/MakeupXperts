@@ -111,11 +111,47 @@ export async function POST(req: NextRequest) {
         throw new Error("Artist is not available on this date (Slot taken)");
       }
 
-      // Validate Promo (if provided)
-      let finalAmount = amount;
+      // 1.2 TRUSTED PRICE CALCULATION (Security Fix)
+      // Do not trust 'amount' from client. Fetch from Database.
+      // Map serviceType to schema field names
+      const servicePriceMap: Record<string, keyof typeof artist> = {
+        "Bridal Makeup": "bridalPackage",
+        "HD Makeup": "bridalHD",
+        "Airbrush Makeup": "bridalAirbrush",
+        "Party Makeup": "partyPackage",
+        "Party HD": "partyHD",
+        "Party Airbrush": "partyAirbrush",
+        "Guest Makeup": "guestMakeup",
+        "Mehndi": "bridalMehndi"
+      };
+
+      const priceField = servicePriceMap[serviceType];
+      let baseServicePrice = new (await import("decimal.js")).Decimal(0);
+
+      // Handle custom services or standard services
+      if (priceField && artist[priceField] !== null) {
+          baseServicePrice = new (await import("decimal.js")).Decimal(artist[priceField] as any);
+      } else {
+          // Check custom services if not standard
+           if (artist.customServices) {
+              const customServices = JSON.parse(artist.customServices as string);
+              const customService = customServices.find((s: any) => s.name === serviceType);
+              if (customService) {
+                 baseServicePrice = new (await import("decimal.js")).Decimal(customService.price);
+              } else {
+                 throw new Error("Invalid Service Type or Price not set by artist");
+              }
+           } else {
+              throw new Error("Price not defined for this service");
+           }
+      }
+
+      // Overwrite client amount with trusted DB amount
+      let finalAmount = baseServicePrice.toNumber();
       let promoId = null;
 
       if (promoCode) {
+        // ... (rest of promo logic uses finalAmount)
         const validation = await validatePromoCode(
           promoCode,
           session.user.id,
@@ -416,7 +452,10 @@ export async function GET(request: NextRequest) {
       include: { artist: true },
     });
 
-    if (user?.role === "ARTIST" && user.artist) {
+    if (user?.role === "ADMIN") {
+       // Admin sees all bookings, optionally filtered by status
+       // No specific artistId or customerId restriction unless added by params (future proofing)
+    } else if (user?.role === "ARTIST" && user.artist) {
       // Artist viewing their bookings
       where.artistId = user.artist.id;
     } else {

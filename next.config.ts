@@ -4,6 +4,7 @@ const nextConfig: NextConfig = {
   output: 'standalone',
   // Turbopack is default in Next.js 16, add empty config to silence warning
   turbopack: {},
+  poweredByHeader: false,
   images: {
     remotePatterns: [
       {

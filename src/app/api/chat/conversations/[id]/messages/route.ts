@@ -90,8 +90,23 @@ export async function POST(
       );
     }
 
-    // Access Check omitted for brevity (covered in GET, implicit in finding conversation)
-    // Ideally duplicate access check here or trust conversation ID + User ID match relation
+    // Verify access (SECURITY: Access Check Required)
+    const conversation = await prisma.conversation.findUnique({
+      where: { id },
+      include: { artist: true },
+    });
+
+    if (!conversation) {
+      return NextResponse.json({ error: "Not Found" }, { status: 404 });
+    }
+
+    const isParticipant =
+      (conversation.customerId === session.user.id) ||
+      (conversation.artist.userId === session.user.id);
+      
+    if (!isParticipant) {
+      return NextResponse.json({ error: "Forbidden" }, { status: 403 });
+    }
 
     // Create Message
     const message = await prisma.message.create({

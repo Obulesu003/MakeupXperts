@@ -88,7 +88,10 @@ export async function POST(request: NextRequest) {
       // 4. Send SMS via Twilio
       if (!accountSid || !authToken || !twilioPhone) {
         // Development mode - log OTP to console
-        console.log(`[DEV] Phone OTP for ${formattedPhone}: ${otp}`);
+        // Development mode - log OTP to console (SAFE: Dev only)
+        if (process.env.NODE_ENV === "development") {
+           console.log(`[DEV] Phone OTP for ${formattedPhone}: ${otp}`);
+        }
         return NextResponse.json({
           success: true,
           message: "OTP sent (dev mode - check console)",

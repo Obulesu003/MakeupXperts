@@ -58,17 +58,32 @@ export default function InvoicePage() {
       <div className="p-10 text-center text-red-500">Invoice not found</div>
     );
 
+  // Ensure numeric values (Prisma Decimals usually come as strings over JSON)
+  const amount = Number(invoice.amount);
+  const baseAmount = invoice.baseAmount ? Number(invoice.baseAmount) : amount * 0.9523;
+  const gstAmount = invoice.gstAmount ? Number(invoice.gstAmount) : amount * 0.0476;
+  const discountValue = invoice.promoCode ? Number(invoice.promoCode.discountValue) : 0;
+
   const subtotal = invoice.promoCode
     ? invoice.promoCode.discountType === "PERCENTAGE"
-      ? invoice.amount / (1 - invoice.promoCode.discountValue / 100)
-      : invoice.amount + invoice.promoCode.discountValue
-    : invoice.amount;
+      ? amount / (1 - discountValue / 100)
+      : amount + discountValue
+    : amount;
 
   const discount = invoice.promoCode
     ? invoice.promoCode.discountType === "PERCENTAGE"
-      ? subtotal * (invoice.promoCode.discountValue / 100)
-      : invoice.promoCode.discountValue
+      ? subtotal * (discountValue / 100)
+      : discountValue
     : 0;
+
+  // Hydration-safe date formatting
+  const formatDate = (dateString: string) => {
+    return new Date(dateString).toLocaleDateString("en-IN", {
+      year: "numeric",
+      month: "long",
+      day: "numeric",
+    });
+  };
 
   return (
     <div className={styles.container}>
@@ -81,11 +96,11 @@ export default function InvoicePage() {
           <div className={styles.meta}>
             <p>
               <strong>Date:</strong>{" "}
-              {new Date(invoice.createdAt).toLocaleDateString()}
+              {formatDate(invoice.createdAt)}
             </p>
             <p>
               <strong>Due Date:</strong>{" "}
-              {new Date(invoice.eventDate).toLocaleDateString()}
+              {formatDate(invoice.eventDate)}
             </p>
             <div
               className={`${styles.badge} ${invoice.paymentStatus === "PAID" ? styles.paid : styles.unpaid}`}
@@ -123,7 +138,7 @@ export default function InvoicePage() {
                 <br />
                 <span style={{ fontSize: "0.8rem", color: "#666" }}>
                   Session scheduled for{" "}
-                  {new Date(invoice.eventDate).toLocaleDateString()}
+                  {formatDate(invoice.eventDate)}
                 </span>
               </td>
               <td style={{ textAlign: "right" }}>₹{subtotal.toFixed(2)}</td>
@@ -147,13 +162,13 @@ export default function InvoicePage() {
             <div className={styles.row}>
               <span>Base Amount</span>
               <span>
-                ₹{(invoice.baseAmount || invoice.amount * 0.9523).toFixed(2)}
+                ₹{baseAmount.toFixed(2)}
               </span>
             </div>
             <div className={styles.row}>
               <span>GST (5%)</span>
               <span>
-                ₹{(invoice.gstAmount || invoice.amount * 0.0476).toFixed(2)}
+                ₹{gstAmount.toFixed(2)}
               </span>
             </div>
 
@@ -161,19 +176,14 @@ export default function InvoicePage() {
               <div className={`${styles.row} ${styles.discount}`}>
                 <span>Discount ({invoice.promoCode.code})</span>
                 <span>
-                  -₹
-                  {(
-                    (invoice.baseAmount || invoice.amount * 0.9523) *
-                    (invoice.promoCode.discountValue / 100)
-                  ).toFixed(2)}
+                  -₹{discount.toFixed(2)}
                 </span>
-                {/* Note: This logic assumes pct discount on base. Needs Refinement if flat */}
               </div>
             )}
 
             <div className={`${styles.row} ${styles.total}`}>
               <span>Total</span>
-              <span>₹{invoice.amount.toFixed(2)}</span>
+              <span>₹{amount.toFixed(2)}</span>
             </div>
           </div>
         </div>

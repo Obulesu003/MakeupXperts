@@ -311,6 +311,8 @@ model PortfolioItem {
   featured    Boolean  @default(false)
   isRegistrationUpload Boolean @default(false) // Flag for registration-time uploads
   createdAt   DateTime @default(now())
+
+  @@index([artistId])
 }
 
 // Booking with 20% commission model
@@ -357,6 +359,7 @@ model Booking {
   @@index([artistId, createdAt]) // Phase 3: Dashboard Performance Index
   @@index([artistId, status]) // Phase 3: Filtering Performance
   @@index([razorpayPaymentId]) // For webhook idempotency lookup
+  @@index([customerId])
 }
 
 // Sequential Invoice Numbering
@@ -431,6 +434,8 @@ model Review {
   reviewVotes ReviewVote[]
 
   createdAt DateTime @default(now())
+
+  @@index([artistId])
 }
 
 // Service categories

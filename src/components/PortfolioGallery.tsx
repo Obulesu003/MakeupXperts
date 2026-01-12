@@ -241,6 +241,7 @@ export default function PortfolioGallery({ portfolio }: PortfolioGalleryProps) {
               }
             }}
           >
+            {/* Image Item - Optimized */}
             {item.type === "VIDEO" ? (
               <video
                 src={item.url}
@@ -253,20 +254,22 @@ export default function PortfolioGallery({ portfolio }: PortfolioGalleryProps) {
                   height: "auto",
                   display: "block",
                   objectFit: "cover",
+                  aspectRatio: "3/4", // Consistent aspect ratio
+                  borderRadius: "12px",
                 }}
                 onMouseOver={(e) => e.currentTarget.play()}
                 onMouseOut={(e) => e.currentTarget.pause()}
               />
             ) : (
-                <div style={{ position: 'relative' }}>
-                    <img
+                <div style={{ position: 'relative', width: '100%', aspectRatio: '3/4', borderRadius: '12px', overflow: 'hidden', background: '#2a2a2a' }}>
+                    <Image
                         src={item.url}
                         alt={item.title || "Portfolio"}
+                        fill
+                        sizes="(max-width: 768px) 50vw, 33vw"
                         style={{
-                        width: "100%",
-                        height: "auto",
-                        display: "block",
-                        transition: "transform 0.5s ease",
+                           objectFit: "cover",
+                           transition: "transform 0.5s ease",
                         }}
                         className="portfolio-img"
                     />
@@ -281,7 +284,8 @@ export default function PortfolioGallery({ portfolio }: PortfolioGalleryProps) {
                             borderRadius: '4px',
                             fontSize: '10px',
                             fontWeight: 'bold',
-                            border: '1px solid rgba(255,255,255,0.2)'
+                            border: '1px solid rgba(255,255,255,0.2)',
+                            zIndex: 2
                         }}>
                             BEFORE / AFTER
                         </div>

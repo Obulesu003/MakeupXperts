@@ -236,6 +236,7 @@ export default function ArtistProfileClient({ id }: { id: string }) {
                     className={styles.avatarImg}
                     fill
                     sizes="(max-width: 768px) 100vw, 300px"
+                    priority
                   />
                 </div>
               ) : (
@@ -347,6 +348,7 @@ export default function ArtistProfileClient({ id }: { id: string }) {
                       <video 
                         src={artist.videoIntroUrl} 
                         controls 
+                        preload="metadata"
                         style={{ width: "100%", height: "100%", objectFit: "cover" }}
                       />
                     </div>

@@ -55,70 +55,102 @@ export async function GET(request: NextRequest) {
   const report: Record<string, any> = {};
 
   try {
-    // 1. High Frequency Tasks (Run every invocation - 10 mins)
-    // These deal with immediate state and don't need daily locking
-    const queueRes = await runProcessQueue(request);
-    report.processQueue = queueRes.status;
+    // === PARALLEL EXECUTION PLAN ===
+    // We start all applicable tasks simultaneously to minimize runtime.
+    // Vercel Hobby limit is 10s (default) or 60s (configured).
+    // Parallel execution ensures we stay within limits.
 
-    await runExpireUnpaid(request);
-    await runCleanupFlashSales(request);
-    await runBehaviorDetection(request);
+    const tasks: Promise<any>[] = [];
+    const taskNames: string[] = [];
 
-    // 2. Daily Tasks (Run once per day, as soon as possible after midnight)
-    if (await shouldRunTask('cron_last_daily_run', 'DAILY')) {
-      console.log("[MASTER CRON] Running Daily Tasks");
-      try {
-        await runActivateCampaigns(request);
-        await runExpireVouchers(request);
+    // Helper to track tasks
+    const addTask = (name: string, promise: Promise<any>) => {
+      taskNames.push(name);
+      tasks.push(promise);
+    };
+
+    // 1. Always Run (High Frequency)
+    addTask("processQueue", runProcessQueue(request));
+    addTask("expireUnpaid", runExpireUnpaid(request));
+    addTask("cleanupFlashSales", runCleanupFlashSales(request));
+    addTask("behaviorDetection", runBehaviorDetection(request));
+
+    // 2. Daily Tasks Logic
+    addTask("dailyTasks", (async () => {
+      if (await shouldRunTask('cron_last_daily_run', 'DAILY')) {
+        console.log("[MASTER CRON] Triggering Daily Tasks");
+        await Promise.all([
+          runActivateCampaigns(request),
+          runExpireVouchers(request)
+        ]);
         await markTaskComplete('cron_last_daily_run');
-        report.dailyTasks = "Executed";
-      } catch (e) {
-        console.error("Daily tasks failed", e);
-        report.dailyTasks = "Failed";
+        return "Executed";
       }
-    } else {
-      report.dailyTasks = "Skipped (Already Done)";
-    }
+      return "Skipped";
+    })());
 
-    // 3. Morning Tasks (Run once per day, only after 04:00 UTC)
-    const now = new Date();
-    if (now.getUTCHours() >= 4 && await shouldRunTask('cron_last_morning_run', 'DAILY')) {
-       console.log("[MASTER CRON] Running Morning Tasks");
-       try {
+    // 3. Morning Tasks Logic
+    addTask("morningTasks", (async () => {
+      const n = new Date();
+      if (n.getUTCHours() >= 4 && await shouldRunTask('cron_last_morning_run', 'DAILY')) {
+         console.log("[MASTER CRON] Triggering Morning Tasks");
          await runSpecialOffers(request);
          await markTaskComplete('cron_last_morning_run');
-         report.morningTasks = "Executed";
-       } catch (e) {
-         console.error("Morning tasks failed", e);
-       }
-    }
+         return "Executed";
+      }
+      return "Skipped";
+    })());
 
-    // 4. Weekly Payouts (Validation: Monday)
-    if (await shouldRunTask('cron_last_weekly_payout', 'WEEKLY', 1)) {
-       // Only run if it's after 04:00 UTC to ensure banks are open/ready
-       if (now.getUTCHours() >= 4) {
-          console.log("[MASTER CRON] Running Weekly Payouts");
-          try {
-            await runWeeklyPayouts(request);
-            await markTaskComplete('cron_last_weekly_payout');
-            report.weeklyPayouts = "Executed";
-          } catch (e) {
-            console.error("Payouts failed", e);
+    // 4. Weekly Payouts Logic
+    addTask("weeklyPayouts", (async () => {
+       const n = new Date();
+       // Run on Monday (Day 1) after 4 AM UTC
+       if (await shouldRunTask('cron_last_weekly_payout', 'WEEKLY', 1)) {
+          if (n.getUTCHours() >= 4) {
+             console.log("[MASTER CRON] Triggering Weekly Payouts");
+             await runWeeklyPayouts(request);
+             await markTaskComplete('cron_last_weekly_payout');
+             return "Executed";
           }
        }
-    }
+       return "Skipped";
+    })());
 
-    // 5. Weekly Leaderboards (Sunday)
-    if (await shouldRunTask('cron_last_weekly_leaderboard', 'WEEKLY', 0)) {
-       console.log("[MASTER CRON] Updating Leaderboards");
-       try {
-         await runUpdateLeaderboards(request);
-         await markTaskComplete('cron_last_weekly_leaderboard');
-         report.leaderboards = "Executed";
-       } catch (e) {
-         console.error("Leaderboards failed", e);
+    // 5. Weekly Leaderboards Logic
+    addTask("leaderboards", (async () => {
+       // Run on Sunday (Day 0)
+       if (await shouldRunTask('cron_last_weekly_leaderboard', 'WEEKLY', 0)) {
+          console.log("[MASTER CRON] Triggering Leaderboards");
+          await runUpdateLeaderboards(request);
+          await markTaskComplete('cron_last_weekly_leaderboard');
+          return "Executed";
        }
-    }
+       return "Skipped";
+    })());
+
+    // === AWAIT ALL ===
+    console.log(`[MASTER CRON] Starting ${tasks.length} parallel task groups...`);
+    
+    const results = await Promise.allSettled(tasks);
+    
+    results.forEach((res, index) => {
+      const name = taskNames[index];
+      if (res.status === 'fulfilled') {
+        // Some handlers return NextResponse, some strings (our wrappers above)
+        // If it's a Response object, we want the status or simple "OK"
+        const val = res.value;
+        if (val && typeof val === 'object' && 'status' in val) {
+             report[name] = `Status: ${val.status}`;
+        } else {
+             report[name] = val;
+        }
+      } else {
+        console.error(`[MASTER CRON] Task '${name}' Failed:`, res.reason);
+        report[name] = `FAILED: ${res.reason?.message || "Unknown error"}`;
+      }
+    });
+
+    console.log("[MASTER CRON] Finished.", report);
 
     return NextResponse.json({
       success: true,

@@ -19,6 +19,7 @@ const ENDPOINT_LIMITS: Record<
   login: { windowMs: 60 * 1000, maxRequests: 5 }, // 5 login attempts per minute
   register: { windowMs: 60 * 1000, maxRequests: 3 }, // 3 registrations per minute
   upload: { windowMs: 60 * 1000, maxRequests: 10 }, // 10 uploads per minute
+  "sas-token": { windowMs: 60 * 1000, maxRequests: 20 }, // 20 SAS tokens per minute
   review: { windowMs: 60 * 60 * 1000, maxRequests: 10 }, // 10 reviews per hour
   "create-order": { windowMs: 60 * 1000, maxRequests: 5 }, // 5 orders per minute
   refund: { windowMs: 60 * 60 * 1000, maxRequests: 3 }, // 3 refunds per hour

@@ -30,7 +30,7 @@ export const registerSchema = z.object({
     .string()
     .regex(/^[6-9]\d{9}$/, "Invalid phone number")
     .optional(),
-  location: z.string().min(3).max(200).optional(),
+  location: z.string().max(200).optional(),
   area: z.string().max(100).optional(),
   referralSource: z.string().max(50).optional(),
 });

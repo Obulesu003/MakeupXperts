@@ -99,11 +99,18 @@ export async function POST(request: NextRequest) {
     const body = await request.json();
 
     // Basic Validation
-    if (!body.userId || !body.fullName || !body.phone) {
-      return NextResponse.json(
-        { error: "Missing required fields" },
-        { status: 400 },
-      );
+    if (!body.userId) return NextResponse.json({ error: "User ID is required" }, { status: 400 });
+    if (!body.fullName) return NextResponse.json({ error: "Full Name is required" }, { status: 400 });
+    if (!body.phone) return NextResponse.json({ error: "Phone number is required" }, { status: 400 });
+
+    // Check if artist already exists for this user
+    const existingArtist = await prisma.artist.findUnique({
+      where: { userId: body.userId }
+    });
+
+    if (existingArtist) {
+      console.log(`[API] Artist profile already exists for user ${body.userId}`);
+      return NextResponse.json(existingArtist, { status: 200 }); // Resume/Idempotent
     }
 
     const artist = await prisma.artist.create({
@@ -141,6 +148,7 @@ export async function POST(request: NextRequest) {
 
         certificationUrl: body.certificationUrl || null,
         videoIntroUrl: body.videoIntroUrl || null,
+        profilePicture: body.profilePicture || null,
 
         brandsUsed: body.brandsUsed || null,
         offersCourses: body.offersCourses || false,

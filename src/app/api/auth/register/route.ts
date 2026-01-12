@@ -20,9 +20,9 @@ export async function POST(request: NextRequest) {
     if (!validationResult.success) {
       return NextResponse.json(
         {
-          error: "Validation Error",
+          error: "Validation failed",
           code: "VALIDATION_ERROR",
-          details: validationResult.error.flatten(),
+          details: validationResult.error.issues,
         },
         { status: 400 },
       );

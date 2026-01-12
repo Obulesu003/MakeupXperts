@@ -79,33 +79,80 @@ export default function ImageUpload({
       setPreview(objectUrl);
 
       setUploading(true);
+      setError(null);
 
-      // Upload to server
-      const formData = new FormData();
-      formData.append("file", fileToUpload);
-      formData.append("folder", folder);
+      const fileName = originalFile.name;
+      const contentType = originalFile.type;
 
-      const apiUrl = usePublicApi ? "/api/public-upload" : "/api/upload";
-      const response = await fetch(apiUrl, {
-        method: "POST",
-        body: formData,
-      });
+      // DECISION: Use SAS for large files or videos to bypass Vercel limits
+      // Vercel limit is 4.5MB, so we use SAS for anything > 4MB
+      const useSas = originalFile.size > 4 * 1024 * 1024 || isVideoFile;
 
-      const data = await response.json();
+      if (useSas) {
+        // 1. Get SAS Token
+        const sasResponse = await fetch("/api/upload/sas", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            filename: fileName,
+            contentType,
+            folder: folder,
+          }),
+        });
 
-      if (!response.ok) {
-        console.error("Upload error detail:", data);
-        throw new Error(data.error || `Upload failed with status ${response.status}`);
+        if (!sasResponse.ok) {
+           const sasData = await sasResponse.json();
+           throw new Error(sasData.error || "Failed to get upload authorization");
+        }
+
+        const { uploadUrl, blobUrl } = await sasResponse.json();
+
+        // 2. Upload directly to Azure
+        const uploadRes = await fetch(uploadUrl, {
+          method: "PUT",
+          headers: {
+            "x-ms-blob-type": "BlockBlob",
+            "Content-Type": contentType,
+          },
+          body: fileToUpload,
+        });
+
+        if (!uploadRes.ok) {
+          throw new Error(`Direct upload failed: ${uploadRes.statusText}`);
+        }
+
+        onUpload(blobUrl);
+      } else {
+        // Use standard proxy API for small files (simpler, handles logging/session)
+        const formData = new FormData();
+        formData.append("file", fileToUpload);
+        formData.append("folder", folder);
+
+        const apiUrl = usePublicApi ? "/api/public-upload" : "/api/upload";
+        const response = await fetch(apiUrl, {
+          method: "POST",
+          body: formData,
+        });
+
+        const data = await response.json();
+
+        if (!response.ok) {
+          console.error("Upload error detail:", data);
+          throw new Error(data.error || `Upload failed with status ${response.status}`);
+        }
+
+        if (!data.url) {
+          throw new Error("Server responded successfully but no URL was returned");
+        }
+
+        onUpload(data.url);
       }
-
-      if (!data.url) {
-        throw new Error("Server responded successfully but no URL was returned");
-      }
-
-      onUpload(data.url);
     } catch (err: any) {
       console.error("Frontend upload catch:", err);
-      const msg = err.message || "Failed to upload file.";
+      let msg = err.message || "Failed to upload file.";
+      if (msg.includes("Unexpected token")) {
+        msg = "File too large for standard upload. Please try a smaller file or wait for system sync.";
+      }
       setError(msg.includes("storage") ? "System Error: Storage not configured. Contact Support." : msg);
       setPreview(null);
     } finally {

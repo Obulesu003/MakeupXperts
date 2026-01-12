@@ -309,7 +309,10 @@ export default function ArtistRegisterPage() {
         
         const regData = await regRes.json();
         if (!regRes.ok) {
-           throw new Error(regData.error || "Failed to create account");
+           const errorMsg = regData.details 
+             ? `Account Creation Failed: ${regData.details.map((d: any) => `${d.path.join('.')}: ${d.message}`).join(', ')}`
+             : regData.error || "Failed to create account";
+           throw new Error(errorMsg);
         }
         userId = regData.userId;
       }

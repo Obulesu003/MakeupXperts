@@ -283,33 +283,6 @@ function BookingContent() {
         throw new Error(orderData.error || "Failed to create payment order");
       }
 
-      // 3. Check for Mock Mode
-      if (orderData.keyId === "mock_key_id") {
-        console.warn("⚠️ Mock Payment Mode: Bypassing Razorpay SDK");
-        // Direct verification for mock
-        const verifyRes = await fetch("/api/payments/verify", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            razorpay_order_id: orderData.orderId,
-            razorpay_payment_id: `pay_mock_${Date.now()}`,
-            razorpay_signature: "mock_signature",
-            bookingId: bookingData.id,
-          }),
-        });
-
-        if (!verifyRes.ok) {
-          setErrors({ submit: "Mock payment verification failed." });
-          if (currentBookingId) await cancelBooking(currentBookingId);
-          return;
-        }
-
-        setShowToast(true);
-        setTimeout(() => {
-          router.push("/customer/dashboard");
-        }, 2000);
-        return;
-      }
 
       // 4. Initialize Razorpay Checkout (Real Mode)
       if (!(window as any).Razorpay) {

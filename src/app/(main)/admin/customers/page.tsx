@@ -114,7 +114,7 @@ export default function AdminCustomersPage() {
           <div className={styles.statValue}>
             ₹
             {customers
-              .reduce((sum, c) => sum + (c.totalSpent || 0), 0)
+              .reduce((sum, c) => sum + Number(c.totalSpent || 0), 0)
               .toLocaleString()}
           </div>
         </div>
@@ -130,7 +130,7 @@ export default function AdminCustomersPage() {
             ₹
             {customers.length > 0
               ? Math.round(
-                  customers.reduce((sum, c) => sum + (c.totalSpent || 0), 0) /
+                  customers.reduce((sum, c) => sum + Number(c.totalSpent || 0), 0) /
                     customers.length,
                 ).toLocaleString()
               : 0}

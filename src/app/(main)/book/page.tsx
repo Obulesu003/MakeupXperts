@@ -7,58 +7,22 @@ import Link from "next/link";
 import styles from "./page.module.css";
 import Toast from "@/components/Toast";
 
-// Service packages with pricing
-const packages = [
-  {
-    id: "bridal",
-    name: "Bridal Makeup",
-    price: 15000,
-    duration: "3-4 hours",
-    includes: [
-      "HD/Airbrush Makeup",
-      "Hairstyling",
-      "Draping Assistance",
-      "Touch-up Kit",
-    ],
-  },
-  {
-    id: "party",
-    name: "Party Makeup",
-    price: 3500,
-    duration: "1-2 hours",
-    includes: ["Party Makeup", "Basic Hairstyling"],
-  },
-  {
-    id: "hd",
-    name: "HD Makeup",
-    price: 4500,
-    duration: "1.5-2 hours",
-    includes: ["HD Makeup", "Hairstyling"],
-  },
-  {
-    id: "airbrush",
-    name: "Airbrush Makeup",
-    price: 5500,
-    duration: "2 hours",
-    includes: ["Airbrush Makeup", "Professional Hairstyling"],
-  },
-  {
-    id: "hair",
-    name: "Hair Styling",
-    price: 2000,
-    duration: "1 hour",
-    includes: ["Any Hairstyle", "Hair Accessories"],
-  },
-  {
-    id: "mehndi",
-    name: "Mehndi",
-    price: 3000,
-    duration: "2-3 hours",
-    includes: ["Bridal Mehndi (Both Hands)", "Feet Design"],
-  },
-];
 
-// Time slots
+// Interfaces for our dynamic booking system
+interface ServiceItem {
+  id: string;
+  name: string;
+  price: number;
+  duration?: string;
+  description?: string;
+  category: "standard" | "custom";
+}
+
+interface SelectedService extends ServiceItem {
+  pax: number;
+}
+
+// Time slots (Keeping static for now, could be dynamic later)
 const timeSlots = [
   { id: "morning", label: "Morning", time: "8:00 AM - 11:00 AM" },
   { id: "afternoon", label: "Afternoon", time: "12:00 PM - 3:00 PM" },
@@ -69,11 +33,17 @@ function BookingContent() {
   const searchParams = useSearchParams();
   const router = useRouter();
   const { data: session } = useSession();
-  const serviceParam = searchParams.get("service");
   const artistParam = searchParams.get("artistId");
+  // const serviceParam = searchParams.get("service"); // We will ignore single service param now in favor of multi-select
 
   const [step, setStep] = useState(1);
-  const [selectedPackage, setSelectedPackage] = useState<string | null>(null);
+  const [loadingArtist, setLoadingArtist] = useState(true);
+  const [artist, setArtist] = useState<any>(null);
+  const [availableServices, setAvailableServices] = useState<ServiceItem[]>([]);
+  
+  // Selection State
+  const [selectedServices, setSelectedServices] = useState<SelectedService[]>([]);
+  
   const [selectedDate, setSelectedDate] = useState<string>("");
   const [selectedSlot, setSelectedSlot] = useState<string | null>(null);
   const [location, setLocation] = useState({
@@ -85,12 +55,96 @@ function BookingContent() {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [showToast, setShowToast] = useState(false);
 
+  // Fetch Artist Data
+  useEffect(() => {
+    if (artistParam) {
+      fetchArtistDetails(artistParam);
+    } else {
+      setErrors({ global: "No artist selected. Please go back and select an artist." });
+      setLoadingArtist(false);
+    }
+  }, [artistParam]);
+
+  const fetchArtistDetails = async (id: string) => {
+    try {
+      const res = await fetch(`/api/artists/public/${id}`);
+      if (res.ok) {
+        const data = await res.json();
+        setArtist(data);
+        normalizeServices(data);
+      } else {
+        setErrors({ global: "Artist not found." });
+      }
+    } catch (error) {
+      console.error("Error fetching artist:", error);
+      setErrors({ global: "Failed to load artist details." });
+    } finally {
+      setLoadingArtist(false);
+    }
+  };
+
+  const normalizeServices = (data: any) => {
+    const services: ServiceItem[] = [];
+
+    // Standard Services
+    if (data.bridalPackage) services.push({ id: "bridal", name: "Bridal Makeup Package", price: data.bridalPackage, category: "standard", duration: "3-4 hours" });
+    if (data.bridalHD) services.push({ id: "bridal_hd", name: "Bridal HD Makeup", price: data.bridalHD, category: "standard", duration: "2-3 hours" });
+    if (data.bridalAirbrush) services.push({ id: "bridal_airbrush", name: "Bridal Airbrush Makeup", price: data.bridalAirbrush, category: "standard", duration: "2-3 hours" });
+    if (data.partyPackage) services.push({ id: "party", name: "Party Makeup", price: data.partyPackage, category: "standard", duration: "1-2 hours" });
+    if (data.guestMakeup) services.push({ id: "guest", name: "Guest Makeup", price: data.guestMakeup, category: "standard", duration: "1-1.5 hours" });
+
+    // Custom Services
+    if (data.customServices) {
+      let custom = [];
+      try {
+        custom = typeof data.customServices === 'string' ? JSON.parse(data.customServices) : data.customServices;
+      } catch (e) { custom = []; }
+
+      custom.forEach((s: any, idx: number) => {
+        services.push({
+          id: `custom_${idx}`,
+          name: s.name,
+          price: Number(s.price),
+          description: s.description,
+          category: "custom",
+          duration: "Variable"
+        });
+      });
+    }
+
+    setAvailableServices(services);
+  };
+
+  // Helper: Manage Selection
+  const toggleService = (service: ServiceItem) => {
+    const exists = selectedServices.find(s => s.id === service.id);
+    if (exists) {
+      setSelectedServices(prev => prev.filter(s => s.id !== service.id));
+    } else {
+      setSelectedServices(prev => [...prev, { ...service, pax: 1 }]);
+    }
+  };
+
+  const updatePax = (id: string, delta: number) => {
+    setSelectedServices(prev => prev.map(s => {
+      if (s.id === id) {
+        const newPax = Math.max(1, s.pax + delta);
+        return { ...s, pax: newPax };
+      }
+      return s;
+    }));
+  };
+
+  const calculateTotal = () => {
+    return selectedServices.reduce((sum, s) => sum + (s.price * s.pax), 0);
+  };
+
   const validateStep = (currentStep: number): boolean => {
     const newErrors: Record<string, string> = {};
 
     if (currentStep === 1) {
-      if (!selectedPackage) {
-        newErrors.package = "Please select a package";
+      if (selectedServices.length === 0) {
+        newErrors.package = "Please select at least one service";
       }
     }
 
@@ -101,8 +155,9 @@ function BookingContent() {
         const selected = new Date(selectedDate);
         const tomorrow = new Date();
         tomorrow.setDate(tomorrow.getDate() + 1);
+        tomorrow.setHours(0, 0, 0, 0); // Reset time for accurate comparison
         if (selected < tomorrow) {
-          newErrors.date = "Please select a future date";
+          newErrors.date = "Please select a future date (at least 24h notice)";
         }
       }
       if (!selectedSlot) {
@@ -130,18 +185,6 @@ function BookingContent() {
     return Object.keys(newErrors).length === 0;
   };
 
-  // Pre-select package from URL
-  useEffect(() => {
-    if (serviceParam) {
-      const pkg = packages.find(
-        (p) => p.name.toLowerCase() === serviceParam.toLowerCase(),
-      );
-      if (pkg) setSelectedPackage(pkg.id);
-    }
-  }, [serviceParam]);
-
-  const selectedPkg = packages.find((p) => p.id === selectedPackage);
-
   // Get tomorrow's date as minimum
   const tomorrow = new Date();
   tomorrow.setDate(tomorrow.getDate() + 1);
@@ -154,16 +197,17 @@ function BookingContent() {
     }
   };
 
-  // Load Razorpay script
-  const loadRazorpay = () => {
-    return new Promise((resolve) => {
+  // Pre-load Razorpay script on mount
+  useEffect(() => {
+    const loadScript = async () => {
+      if ((window as any).Razorpay) return; // Already loaded
       const script = document.createElement("script");
       script.src = "https://checkout.razorpay.com/v1/checkout.js";
-      script.onload = () => resolve(true);
-      script.onerror = () => resolve(false);
+      script.async = true;
       document.body.appendChild(script);
-    });
-  };
+    };
+    loadScript();
+  }, []);
 
   const handleSubmit = async () => {
     if (!validateStep(3)) return;
@@ -177,6 +221,10 @@ function BookingContent() {
       ? `${slotDetails.label} (${slotDetails.time})`
       : selectedSlot;
 
+    // Construct detailed notes with breakdown
+    const serviceBreakdown = selectedServices.map(s => `${s.name} x ${s.pax}`).join(", ");
+    const totalAmount = calculateTotal();
+
     try {
       // 1. Create Booking
       const bookingRes = await fetch("/api/bookings", {
@@ -185,13 +233,13 @@ function BookingContent() {
           "Content-Type": "application/json",
         },
         body: JSON.stringify({
-          artistId: artistParam || "default-artist-id", // TODO: Get from artist selection
-          serviceType: selectedPkg?.name,
+          artistId: artistParam,
+          serviceType: "Multiple Services", // Generic title for DB compatibility
           eventDate: selectedDate,
-          eventTime: timeString, // Send readable time string
+          eventTime: timeString, 
           eventAddress: `${location.address}, ${location.locality}`,
-          amount: selectedPkg?.price,
-          notes: `Phone: ${location.phone}`,
+          amount: totalAmount,
+          notes: `Phone: ${location.phone} | Details: ${serviceBreakdown}`,
         }),
       });
 
@@ -201,19 +249,13 @@ function BookingContent() {
         throw new Error(bookingData.error || "Failed to create booking");
       }
 
-      // 2. Load Razorpay
-      const isLoaded = await loadRazorpay();
-      if (!isLoaded) {
-        throw new Error("Razorpay SDK failed to load");
-      }
-
-      // 3. Create Payment Order
+      // 2. Create Payment Order
       const orderRes = await fetch("/api/payments/create-order", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          bookingId: bookingData.id, // ID from the newly created booking
-          amount: selectedPkg?.price,
+          bookingId: bookingData.id, 
+          amount: totalAmount,
         }),
       });
 
@@ -223,10 +265,9 @@ function BookingContent() {
         throw new Error(orderData.error || "Failed to create payment order");
       }
 
-      // 4. Check for Mock Mode
+      // 3. Check for Mock Mode
       if (orderData.keyId === "mock_key_id") {
         console.warn("⚠️ Mock Payment Mode: Bypassing Razorpay SDK");
-
         // Direct verification for mock
         const verifyRes = await fetch("/api/payments/verify", {
           method: "POST",
@@ -251,13 +292,17 @@ function BookingContent() {
         return;
       }
 
-      // 5. Initialize Razorpay Checkout (Real Mode)
+      // 4. Initialize Razorpay Checkout (Real Mode)
+      if (!(window as any).Razorpay) {
+        throw new Error("Payment gateway failed to load. Please refresh and try again.");
+      }
+
       const options = {
         key: orderData.keyId,
         amount: orderData.amount,
         currency: orderData.currency,
         name: "Makeup Xpert",
-        description: `Payment for ${selectedPkg?.name}`,
+        description: `Payment to ${artist?.fullName || 'Artist'}`,
         order_id: orderData.orderId,
         handler: async function (response: any) {
           try {
@@ -273,8 +318,6 @@ function BookingContent() {
               }),
             });
 
-            const verifyData = await verifyRes.json();
-
             if (!verifyRes.ok) {
               setErrors({
                 submit: "Payment verification failed. Please contact support.",
@@ -284,7 +327,7 @@ function BookingContent() {
 
             setShowToast(true);
             setTimeout(() => {
-              router.push("/customer/dashboard"); // Redirect to dashboard instead of home
+              router.push("/customer/dashboard"); 
             }, 2000);
           } catch (error) {
             console.error("Payment verification error:", error);
@@ -299,9 +342,14 @@ function BookingContent() {
         theme: {
           color: "#d4af37",
         },
+        modal: {
+            ondismiss: function() {
+                setIsSubmitting(false);
+            }
+        }
       };
 
-      const paymentObject = new window.Razorpay(options);
+      const paymentObject = new (window as any).Razorpay(options);
       paymentObject.open();
     } catch (error: any) {
       console.error("Booking/Payment error:", error);
@@ -319,6 +367,22 @@ function BookingContent() {
     }
   };
 
+  if (loadingArtist && artistParam) {
+    return <div className={styles.loading}>Loading artist details...</div>;
+  }
+
+  if (errors.global) {
+    return (
+      <div className={styles.bookingPage}>
+         <div className={styles.container}>
+            <h1>Oops!</h1>
+            <p>{errors.global}</p>
+            <Link href="/artists" className={styles.backButton}>Find other artists</Link>
+         </div>
+      </div>
+    );
+  }
+
   return (
     <div className={styles.bookingPage}>
       {/* Progress Bar */}
@@ -330,7 +394,7 @@ function BookingContent() {
           />
         </div>
         <div className={styles.steps}>
-          {["Package", "Date & Time", "Location", "Confirm"].map((label, i) => (
+          {["Services", "Date", "Location", "Pay"].map((label, i) => (
             <div
               key={i}
               className={`${styles.stepDot} ${step > i ? styles.completed : ""} ${step === i + 1 ? styles.active : ""}`}
@@ -342,57 +406,80 @@ function BookingContent() {
         </div>
       </div>
 
-      {/* Step 1: Package Selection */}
+      {/* Step 1: Service Selection */}
       {step === 1 && (
         <section className={styles.stepContent}>
-          <h1 className={styles.stepTitle}>Select Your Package</h1>
+          <h1 className={styles.stepTitle}>Select Services</h1>
           <p className={styles.stepSubtitle}>
-            Choose the service that best fits your needs
+            Booking for <strong style={{ color: "#d4af37" }}>{artist?.fullName}</strong>
           </p>
+          {errors.package && <div className={styles.errorBanner}>{errors.package}</div>}
 
           <div className={styles.packageGrid}>
-            {packages.map((pkg) => (
-              <div
-                key={pkg.id}
-                className={`${styles.packageCard} ${selectedPackage === pkg.id ? styles.selected : ""}`}
-                onClick={() => setSelectedPackage(pkg.id)}
-              >
-                <div className={styles.packageHeader}>
-                  <h3 className={styles.packageName}>{pkg.name}</h3>
-                  <span className={styles.packageDuration}>{pkg.duration}</span>
-                </div>
-                <div className={styles.packagePrice}>
-                  <span className={styles.priceSymbol}>₹</span>
-                  <span className={styles.priceValue}>
-                    {pkg.price.toLocaleString()}
-                  </span>
-                </div>
-                <ul className={styles.packageIncludes}>
-                  {pkg.includes.map((item, i) => (
-                    <li key={i}>
-                      <svg
-                        viewBox="0 0 24 24"
-                        width="16"
-                        height="16"
-                        fill="currentColor"
+            {availableServices.length === 0 ? <p>This artist has no services listed available for booking online.</p> : 
+             availableServices.map((pkg) => {
+               const isSelected = selectedServices.find(s => s.id === pkg.id);
+               return (
+                <div
+                  key={pkg.id}
+                  className={`${styles.packageCard} ${isSelected ? styles.selected : ""}`}
+                  onClick={() => toggleService(pkg)}
+                  style={{ cursor: "pointer", position: "relative" }}
+                >
+                  <div className={styles.packageHeader}>
+                    <h3 className={styles.packageName}>{pkg.name}</h3>
+                    <span className={styles.packageDuration}>{pkg.duration}</span>
+                  </div>
+                  <div className={styles.packagePrice}>
+                    <span className={styles.priceSymbol}>₹</span>
+                    <span className={styles.priceValue}>
+                      {pkg.price.toLocaleString()}
+                    </span>
+                  </div>
+                  {pkg.description && (
+                    <p style={{ fontSize: "0.85rem", color: "#aaa", margin: "0.5rem 0" }}>
+                      {pkg.description}
+                    </p>
+                  )}
+                  
+                  {isSelected && (
+                    <div className={styles.selectedBadge}>Selected</div>
+                  )}
+
+                  {/* Pax Counter - Only show if selected */}
+                  {isSelected && (
+                    <div 
+                      className={styles.paxCounter} 
+                      onClick={(e) => e.stopPropagation()} 
+                      style={{ marginTop: "1rem", display: "flex", alignItems: "center", gap: "10px", background: "rgba(0,0,0,0.5)", padding: "5px", borderRadius: "4px" }}
+                    >
+                      <button 
+                        onClick={() => updatePax(pkg.id, -1)}
+                        style={{ background: "#444", border: "none", color: "white", width: "24px", height: "24px", borderRadius: "50%", cursor: "pointer" }}
                       >
-                        <path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z" />
-                      </svg>
-                      {item}
-                    </li>
-                  ))}
-                </ul>
-                {selectedPackage === pkg.id && (
-                  <div className={styles.selectedBadge}>Selected</div>
-                )}
-              </div>
-            ))}
+                        -
+                      </button>
+                      <span style={{ fontWeight: "bold", fontSize: "14px" }}>{isSelected.pax} Person(s)</span>
+                      <button 
+                        onClick={() => updatePax(pkg.id, 1)}
+                        style={{ background: "#d4af37", border: "none", color: "black", width: "24px", height: "24px", borderRadius: "50%", cursor: "pointer" }}
+                      >
+                        +
+                      </button>
+                    </div>
+                  )}
+                </div>
+              );
+            })}
           </div>
 
           <div className={styles.stepActions}>
+            <div style={{ marginRight: "auto", fontWeight: "bold", fontSize: "1.2rem" }}>
+                Total: ₹{calculateTotal().toLocaleString()}
+            </div>
             <button
               className={styles.nextButton}
-              disabled={!selectedPackage}
+              disabled={selectedServices.length === 0}
               onClick={() => setStep(2)}
             >
               Continue
@@ -416,7 +503,7 @@ function BookingContent() {
         <section className={styles.stepContent}>
           <h1 className={styles.stepTitle}>Choose Date & Time</h1>
           <p className={styles.stepSubtitle}>
-            Select your preferred appointment slot
+            When do you need the service?
           </p>
 
           <div className={styles.dateTimeGrid}>
@@ -430,6 +517,7 @@ function BookingContent() {
                 onChange={(e) => setSelectedDate(e.target.value)}
                 onClick={(e) => e.currentTarget.showPicker()}
               />
+              {errors.date && <span style={{color: "tomato", fontSize: "0.8rem"}}>{errors.date}</span>}
             </div>
 
             <div className={styles.timeSection}>
@@ -446,6 +534,7 @@ function BookingContent() {
                   </button>
                 ))}
               </div>
+              {errors.slot && <span style={{color: "tomato", fontSize: "0.8rem"}}>{errors.slot}</span>}
             </div>
           </div>
 
@@ -478,7 +567,7 @@ function BookingContent() {
       {step === 3 && (
         <section className={styles.stepContent}>
           <h1 className={styles.stepTitle}>Service Location</h1>
-          <p className={styles.stepSubtitle}>Where should the artist come?</p>
+          <p className={styles.stepSubtitle}>Where should {artist?.fullName} come?</p>
 
           <div className={styles.locationForm}>
             <div className={styles.formGroup}>
@@ -492,6 +581,7 @@ function BookingContent() {
                   setLocation({ ...location, phone: e.target.value })
                 }
               />
+               {errors.phone && <span style={{color: "tomato", fontSize: "0.8rem"}}>{errors.phone}</span>}
             </div>
 
             <div className={styles.formGroup}>
@@ -505,6 +595,7 @@ function BookingContent() {
                   setLocation({ ...location, locality: e.target.value })
                 }
               />
+               {errors.locality && <span style={{color: "tomato", fontSize: "0.8rem"}}>{errors.locality}</span>}
             </div>
 
             <div className={styles.formGroup}>
@@ -518,6 +609,7 @@ function BookingContent() {
                   setLocation({ ...location, address: e.target.value })
                 }
               />
+               {errors.address && <span style={{color: "tomato", fontSize: "0.8rem"}}>{errors.address}</span>}
             </div>
           </div>
 
@@ -549,7 +641,7 @@ function BookingContent() {
       )}
 
       {/* Step 4: Confirmation */}
-      {step === 4 && selectedPkg && (
+      {step === 4 && (
         <section className={styles.stepContent}>
           <h1 className={styles.stepTitle}>Confirm Your Booking</h1>
           <p className={styles.stepSubtitle}>
@@ -558,8 +650,15 @@ function BookingContent() {
 
           <div className={styles.confirmationCard}>
             <div className={styles.confirmSection}>
-              <h3>Service</h3>
-              <p className={styles.confirmValue}>{selectedPkg.name}</p>
+              <h3>Selected Services</h3>
+              <ul style={{ listStyle: "none", padding: 0, margin: 0 }}>
+                {selectedServices.map(s => (
+                   <li key={s.id} className={styles.confirmValue} style={{ display: "flex", justifyContent: "space-between" }}>
+                      <span>{s.name} x {s.pax}</span>
+                      <span>₹{(s.price * s.pax).toLocaleString()}</span>
+                   </li>
+                ))}
+              </ul>
             </div>
 
             <div className={styles.confirmSection}>
@@ -589,41 +688,17 @@ function BookingContent() {
             </div>
 
             <div className={styles.priceBreakdown}>
-              <div className={styles.priceRow}>
-                <span>Service Charge</span>
-                <span>₹{selectedPkg.price.toLocaleString()}</span>
-              </div>
-              <div className={styles.priceRow}>
-                <span>Convenience Fee</span>
-                <span>₹0</span>
-              </div>
               <div className={`${styles.priceRow} ${styles.total}`}>
-                <span>Total</span>
-                <span>₹{selectedPkg.price.toLocaleString()}</span>
+                <span>Total Amount</span>
+                <span>₹{calculateTotal().toLocaleString()}</span>
               </div>
             </div>
 
             <div className={styles.trustBadges}>
               <div className={styles.badge}>
-                <svg
-                  viewBox="0 0 24 24"
-                  width="20"
-                  height="20"
-                  fill="currentColor"
-                >
-                  <path d="M12 1L3 5v6c0 5.55 3.84 10.74 9 12 5.16-1.26 9-6.45 9-12V5l-9-4zm-2 16l-4-4 1.41-1.41L10 14.17l6.59-6.59L18 9l-8 8z" />
-                </svg>
                 <span>Verified Professional</span>
               </div>
               <div className={styles.badge}>
-                <svg
-                  viewBox="0 0 24 24"
-                  width="20"
-                  height="20"
-                  fill="currentColor"
-                >
-                  <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 15l-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z" />
-                </svg>
                 <span>Satisfaction Guaranteed</span>
               </div>
             </div>
@@ -633,10 +708,11 @@ function BookingContent() {
             <button className={styles.backButton} onClick={() => setStep(3)}>
               Back
             </button>
-            <button className={styles.confirmButton} onClick={handleSubmit}>
-              Confirm Booking
+            <button className={styles.confirmButton} onClick={handleSubmit} disabled={isSubmitting}>
+              {isSubmitting ? "Processing..." : "Pay & Confirm Booking"}
             </button>
           </div>
+          {errors.submit && <div style={{ color: "red", marginTop: "10px", textAlign: "center" }}>{errors.submit}</div>}
         </section>
       )}
 

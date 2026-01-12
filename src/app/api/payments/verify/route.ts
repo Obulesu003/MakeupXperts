@@ -156,9 +156,13 @@ export async function POST(request: NextRequest) {
         Number(booking.amount),
         "Razorpay"
       );
-    } catch (emailError) {
+    } catch (emailError: any) {
       // Don't fail the payment if email fails
-      console.error("[PAYMENT] Invoice email failed:", emailError);
+      console.error("[PAYMENT] Invoice email failed detailed:", {
+        message: emailError.message,
+        stack: emailError.stack,
+        code: emailError.code
+      });
     }
 
     return NextResponse.json({

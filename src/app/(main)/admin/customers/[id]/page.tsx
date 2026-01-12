@@ -6,6 +6,7 @@ import styles from "../page.module.css"; // Dedicated premium styles
 import { Icons } from "@/components/Icons";
 import Toast from "@/components/Toast";
 import DataTable from "@/components/admin/DataTable";
+import LoadingSpinner from "@/components/LoadingSpinner";
 
 export default function CustomerDetailPage() {
   const params = useParams();
@@ -60,7 +61,19 @@ export default function CustomerDetailPage() {
   };
 
   if (loading)
-    return <div className={styles.loading}>Loading Customer 360...</div>;
+    return (
+      <div
+        className={styles.loading}
+        style={{
+          display: "flex",
+          justifyContent: "center",
+          alignItems: "center",
+          minHeight: "400px",
+        }}
+      >
+        <LoadingSpinner size="lg" color="gold" />
+      </div>
+    );
   if (!data) return <div className={styles.empty}>Customer not found</div>;
 
   const { customer, stats, charts, bookings } = data;

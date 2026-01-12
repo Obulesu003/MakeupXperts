@@ -100,9 +100,8 @@ export async function POST(request: NextRequest) {
     });
 
     // Send Welcome Email
-    // We don't await this to keep response fast
-    import("@/lib/emailNotifications").then(({ sendWelcomeEmail }) => {
-        sendWelcomeEmail(email, fullName).catch(console.error);
+    import("@/lib/gmailEmail").then(({ sendWelcomeEmail }) => {
+        sendWelcomeEmail(email, fullName).catch((err) => console.error("Welcome email failed:", err));
     });
 
     return NextResponse.json(

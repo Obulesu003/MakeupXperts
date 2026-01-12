@@ -236,6 +236,12 @@ export async function POST(request: NextRequest) {
         });
     });
 
+    // 5. Update User Role to ARTIST (Critical for Dashboard Access)
+    await prisma.user.update({
+      where: { id: body.userId },
+      data: { role: "ARTIST" }
+    });
+
     return NextResponse.json(artist, { status: 201 });
   } catch (error) {
     console.error("Error creating artist:", error);

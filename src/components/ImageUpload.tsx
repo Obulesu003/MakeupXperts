@@ -108,20 +108,50 @@ export default function ImageUpload({
         const { uploadUrl, blobUrl } = await sasResponse.json();
 
         // 2. Upload directly to Azure
-        const uploadRes = await fetch(uploadUrl, {
-          method: "PUT",
-          headers: {
-            "x-ms-blob-type": "BlockBlob",
-            "Content-Type": contentType,
-          },
-          body: fileToUpload,
-        });
+        try {
+          const uploadRes = await fetch(uploadUrl, {
+            method: "PUT",
+            headers: {
+              "x-ms-blob-type": "BlockBlob",
+              "Content-Type": contentType,
+            },
+            body: fileToUpload,
+          });
 
-        if (!uploadRes.ok) {
-          throw new Error(`Direct upload failed: ${uploadRes.statusText}`);
+          if (!uploadRes.ok) {
+            throw new Error(`Direct upload failed: ${uploadRes.statusText}`);
+          }
+          
+          onUpload(blobUrl);
+          
+        } catch (sasError) {
+          console.warn("Direct upload failed, falling back to proxy:", sasError);
+          // Fallback to standard proxy API
+          // Note: This might still fail if file is > 4.5MB on Vercel, but it's our best effort.
+          // Ideally we fix CORS on Azure, but we can't do that from here.
+          const formData = new FormData();
+          formData.append("file", fileToUpload);
+          formData.append("folder", folder);
+
+          const apiUrl = usePublicApi ? "/api/public-upload" : "/api/upload";
+          const response = await fetch(apiUrl, {
+            method: "POST",
+            body: formData,
+          });
+
+          const data = await response.json();
+
+          if (!response.ok) {
+            console.error("Upload error detail:", data);
+            throw new Error(data.error || `Upload failed with status ${response.status}`);
+          }
+
+          if (!data.url) {
+            throw new Error("Server responded successfully but no URL was returned");
+          }
+
+          onUpload(data.url);
         }
-
-        onUpload(blobUrl);
       } else {
         // Use standard proxy API for small files (simpler, handles logging/session)
         const formData = new FormData();

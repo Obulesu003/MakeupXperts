@@ -39,7 +39,7 @@ export default function RegistrationSuccess() {
             <Link href="/" className={styles.btnPrimary}>
               Back to Home
             </Link>
-            <Link href="/auth/login" className={styles.btnOutline}>
+            <Link href="/login" className={styles.btnOutline}>
               Login to Dashboard
             </Link>
           </div>

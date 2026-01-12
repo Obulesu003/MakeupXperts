@@ -385,9 +385,12 @@ function BookingContent() {
          // Avoid double cancel if we already did it
       }
       
+      const msg = error.message || "Failed to process request. Please try again.";
       setErrors({
-        submit: error.message || "Failed to process request. Please try again.",
+        submit: msg,
       });
+      // Explicit alert because user might miss the text at bottom
+      alert(`Booking Error: ${msg}\n\n(If this persists, please contact support)`);
       setIsSubmitting(false);
     }
   };
@@ -607,11 +610,15 @@ function BookingContent() {
               <input
                 type="tel"
                 className={styles.textInput}
-                placeholder="Enter your phone number"
+                placeholder="Enter 10-digit mobile number"
                 value={location.phone}
-                onChange={(e) =>
-                  setLocation({ ...location, phone: e.target.value })
-                }
+                maxLength={10}
+                pattern="[0-9]*"
+                inputMode="numeric"
+                onChange={(e) => {
+                  const val = e.target.value.replace(/\D/g, "").slice(0, 10);
+                  setLocation({ ...location, phone: val });
+                }}
               />
                {errors.phone && <span style={{color: "tomato", fontSize: "0.8rem"}}>{errors.phone}</span>}
             </div>

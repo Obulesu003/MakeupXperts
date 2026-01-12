@@ -114,6 +114,10 @@ export default function ArtistRegisterPage() {
   const [newCustomExpertise, setNewCustomExpertise] = useState("");
   const [isCustomArea, setIsCustomArea] = useState(false);
   const customExpertiseRef = useRef<HTMLInputElement>(null);
+  
+  // UI States for OTP
+  const [otpMessage, setOtpMessage] = useState("");
+  const [otpError, setOtpError] = useState("");
 
   // Derived state
   const isGoogleUser = !!session?.user;
@@ -169,6 +173,9 @@ export default function ArtistRegisterPage() {
   const sendEmailOtp = async () => {
       setSendingEmailOtp(true);
       setError("");
+      setOtpError("");
+      setOtpMessage("");
+      
       try {
         const res = await fetch("/api/auth/send-otp", {
           method: "POST",
@@ -178,12 +185,12 @@ export default function ArtistRegisterPage() {
         const data = await res.json();
         
         if (res.ok) {
-           alert("OTP sent to " + formData.email);
+           setOtpMessage("OTP sent to " + formData.email);
         } else {
-           alert(data.error || "Failed to send OTP");
+           setOtpError(data.error || "Failed to send OTP");
         }
       } catch (err) {
-        alert("Failed to send OTP. Please try again.");
+         setOtpError("Failed to send OTP. Please try again.");
       } finally {
         setSendingEmailOtp(false);
       }
@@ -192,6 +199,8 @@ export default function ArtistRegisterPage() {
   const verifyEmailOtp = async () => {
       setVerifyingEmailOtp(true);
       setError("");
+      setOtpError("");
+      
       try {
          const res = await fetch("/api/auth/verify-otp", {
             method: "POST",
@@ -202,13 +211,14 @@ export default function ArtistRegisterPage() {
          
          if (res.ok && data.success) {
              setEmailVerified(true);
+             setOtpMessage("Email verified successfully!");
          } else {
-             alert(data.error || "Invalid OTP");
+             setOtpError(data.error || "Invalid OTP");
          }
       } catch (err) {
-          alert("Verification failed. Please try again.");
+           setOtpError("Verification failed. Please try again.");
       } finally {
-          setVerifyingEmailOtp(false);
+           setVerifyingEmailOtp(false);
       }
   };
 
@@ -584,6 +594,12 @@ export default function ArtistRegisterPage() {
                           {verifyingEmailOtp ? "Verifying..." : "Verify"}
                         </button>
                       </div>
+                    )}
+                    {(otpMessage || otpError) && !emailVerified && (
+                       <div style={{ marginTop: "10px", fontSize: "13px" }}>
+                          {otpMessage && <span style={{ color: "#22c55e", display: "block" }}>{otpMessage}</span>}
+                          {otpError && <span style={{ color: "#ef4444", display: "block" }}>{otpError}</span>}
+                       </div>
                     )}
                   </div>
                   <div className={styles.formGroup}>

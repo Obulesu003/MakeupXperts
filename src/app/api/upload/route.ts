@@ -5,6 +5,14 @@ import { authOptions } from "@/lib/auth";
 import { fileTypeFromBuffer } from "file-type";
 import { rateLimit, getClientIp, rateLimitResponse } from "@/lib/rate-limit";
 
+export const config = {
+  api: {
+    bodyParser: {
+      sizeLimit: "50mb",
+    },
+  },
+};
+
 const getConnectionString = () => {
   const connStr = process.env.AZURE_STORAGE_CONNECTION_STRING?.trim();
   const accName = process.env.AZURE_STORAGE_ACCOUNT_NAME?.trim();

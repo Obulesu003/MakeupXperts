@@ -324,6 +324,7 @@
   background: transparent;
   flex: 1;
   border-radius: 0;
+  color: var(--color-white);
 }
 
 .priceInput input:focus {

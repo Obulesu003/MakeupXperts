@@ -41,22 +41,28 @@ export async function createNotification(
       // Email Delivery
       if (channels.email && user.email) {
         const { sendGeneralNotificationEmail } = await import("@/lib/emailNotifications");
-        // Fire and forget (or await if critical - kept async for performance)
-        sendGeneralNotificationEmail(
-          user.email,
-          user.name || "User",
-          title,
-          message,
-          link,
-        ).catch(err => logger.error("Async Email Error", err));
+        // Await to ensure delivery before lambda termination
+        try {
+          await sendGeneralNotificationEmail(
+            user.email,
+            user.name || "User",
+            title,
+            message,
+            link,
+          );
+        } catch (err) {
+          logger.error("Async Email Error", err);
+        }
       }
 
       // SMS Delivery (NEW)
       if (channels.sms && user.phone) {
          const { sendSMS } = await import("@/lib/smsNotifications");
-         // Basic SMS content - might need shortening or template matching in future
-         const smsBody = `${title}: ${message} - Makeup Xpert`;
-         sendSMS(user.phone, smsBody).catch(err => logger.error("Async SMS Error", err));
+         try {
+           await sendSMS(user.phone, `${title}: ${message} - Makeup Xpert`);
+         } catch (err) {
+            logger.error("Async SMS Error", err);
+         }
       }
     }
 

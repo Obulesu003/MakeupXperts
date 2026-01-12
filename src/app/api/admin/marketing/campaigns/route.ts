@@ -171,7 +171,7 @@ export async function POST(req: NextRequest) {
          return NextResponse.json({ success: true, message: "No new eligible customers found to email." });
        }
 
-       sendBulkCampaignEmails(
+       await sendBulkCampaignEmails(
          customers.map(c => ({ email: c.email, name: c.name || "Customer" })),
          campaign.name,
          `${campaign.discountValue}${campaign.discountType === "PERCENTAGE" ? "%" : " FLAT"}`,

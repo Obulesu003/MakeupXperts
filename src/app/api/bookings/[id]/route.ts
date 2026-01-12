@@ -150,6 +150,14 @@ export async function PATCH(
         `Your ${booking.serviceType} with ${booking.artist.fullName} has been marked complete. You earned ${pointsEarned} loyalty points!`,
         "/customer/bookings",
       );
+
+      // Send Completion Email
+      if (booking.customer.email) {
+          try {
+             const { sendBookingCompletionEmail } = await import("@/lib/emailNotifications");
+             await sendBookingCompletionEmail(booking.customer.email, booking.customer.name || "", booking.serviceType, booking.artist.fullName);
+          } catch (e) { console.error("Completion email failed", e); }
+      }
     }
 
     // On CANCELLED - notify both parties
@@ -281,7 +289,18 @@ export async function PATCH(
       );
 
       // Send Email with refund info
-      // Note: We need to import sendBookingCancellationEmail if not already imported
+      if (booking.customer.email) {
+          try {
+            const { sendBookingCancellationEmail } = await import("@/lib/emailNotifications");
+            await sendBookingCancellationEmail(
+                booking.customer.email, 
+                booking.customer.name || "", 
+                booking.serviceType, 
+                new Date(booking.eventDate).toLocaleDateString(), 
+                refundNote
+            );
+          } catch (e) { console.error("Cancellation email failed", e); }
+      }
     }
 
     return NextResponse.json(updatedBooking);

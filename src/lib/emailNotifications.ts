@@ -5,7 +5,6 @@ import { logger } from "@/lib/logger";
 import { CircuitBreaker } from "@/lib/circuit-breaker";
 
 // Initialize Nodemailer Transporter
-// Lazy Transporter initialization to prevent build-time evaluation
 let transporterInstance: nodemailer.Transporter | null = null;
 
 function getTransporter() {
@@ -28,6 +27,7 @@ const emailBreaker = new CircuitBreaker("Email_SMTP", {
 
 const FROM_EMAIL = process.env.FROM_EMAIL || process.env.GMAIL_USER || "makeupxpert.in@gmail.com";
 const COMPANY_NAME = "Makeup Xpert";
+const APP_URL = "https://maketupxpert.in";
 
 // Helper: Send with Circuit Breaker & Logging
 async function sendWithBreaker(
@@ -60,740 +60,468 @@ async function sendWithBreaker(
   }
 }
 
-
 // ============================================
 // EMAIL TEMPLATES
 // ============================================
 
+// ============================================
+// EMAIL LAYOUT: "MIDNIGHT GLOW" CREATIVE DIRECTION
+// ============================================
+
+const STYLES = {
+  // Global
+  body: "margin: 0; padding: 0; background-color: #050505; color: #ffffff;",
+  
+  // The 'Aura' Background container
+  wrapper: "background-color: #050505; background-image: radial-gradient(circle at 50% 0%, #2a1b3d 0%, #050505 60%); padding: 40px 10px;",
+
+  // Glass Card
+  container: "max-width: 600px; margin: 0 auto; background-color: rgba(255, 255, 255, 0.03); border: 1px solid rgba(255, 255, 255, 0.1); border-radius: 16px; overflow: hidden; backdrop-filter: blur(10px); box-shadow: 0 20px 40px rgba(0,0,0,0.4);",
+  
+  // Header
+  header: "padding: 50px 40px 30px; text-align: center; border-bottom: 1px solid rgba(255, 255, 255, 0.05);",
+  logo: "font-family: 'Playfair Display', serif; font-size: 32px; letter-spacing: 2px; color: #ffffff; text-transform: uppercase; text-shadow: 0 0 20px rgba(255, 255, 255, 0.3);",
+  logoTagline: "font-family: 'Inter', sans-serif; font-size: 9px; letter-spacing: 4px; color: #C6A87C; text-transform: uppercase; margin-top: 10px;",
+
+  // Content
+  content: "padding: 50px 40px;",
+  
+  // Typography
+  preheader: "color: #C6A87C; font-size: 11px; letter-spacing: 3px; text-transform: uppercase; font-weight: 700; text-align: center; margin-bottom: 20px;",
+  heading: "font-family: 'Playfair Display', serif; font-size: 38px; line-height: 1.1; color: #ffffff; text-align: center; margin-bottom: 30px; font-weight: 400;",
+  paragraph: "font-family: 'Inter', sans-serif; font-size: 15px; line-height: 1.8; color: #b3b3b3; margin-bottom: 25px; text-align: left;",
+  
+  // Components
+  btnPrimary: "display: block; width: 100%; max-width: 280px; margin: 40px auto 0; background: linear-gradient(135deg, #dfc294 0%, #c4a068 100%); color: #000000; padding: 18px 0; text-align: center; text-decoration: none; font-weight: 700; font-size: 13px; letter-spacing: 2px; text-transform: uppercase; border-radius: 50px; box-shadow: 0 10px 20px rgba(198, 168, 124, 0.2);",
+  
+  // Data Visuals
+  statBox: "background: rgba(255, 255, 255, 0.03); border: 1px solid rgba(255, 255, 255, 0.08); padding: 25px; border-radius: 12px; margin: 30px 0; text-align: center;",
+  statValue: "font-size: 42px; font-family: 'Playfair Display', serif; color: #ffffff; margin-bottom: 5px;",
+  statLabel: "font-size: 11px; text-transform: uppercase; letter-spacing: 2px; color: #888888;",
+
+  // Footer
+  footer: "padding: 40px; text-align: center; border-top: 1px solid rgba(255, 255, 255, 0.05); background-color: rgba(0,0,0,0.2);",
+  footerText: "color: #555555; font-size: 11px; line-height: 1.6; font-family: 'Inter', sans-serif;",
+  footerLink: "color: #777777; text-decoration: none; border-bottom: 1px solid rgba(119, 119, 119, 0.3);",
+};
+
+const EmailLayout = (marketingTitle: string, mainHeading: string, content: string, cta?: { text: string; url: string }) => `
+  <!DOCTYPE html>
+  <html lang="en">
+    <head>
+      <meta charset="UTF-8">
+      <meta name="viewport" content="width=device-width, initial-scale=1.0">
+      <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600&family=Playfair+Display:ital,wght@0,400;0,600;1,400&display=swap');
+        
+        /* Client-specific resets */
+        body { margin: 0 !important; padding: 0 !important; width: 100% !important; -webkit-text-size-adjust: 100% !important; -ms-text-size-adjust: 100% !important; background-color: #050505; }
+        
+        /* Mobile Responsive */
+        @media only screen and (max-width: 600px) {
+          .container { width: 100% !important; border-radius: 0 !important; border: none !important; }
+          .header { padding: 30px 20px !important; }
+          .content { padding: 30px 20px !important; }
+          .heading { font-size: 32px !important; }
+        }
+        
+        /* Dark Mode Fixes */
+        @media (prefers-color-scheme: dark) {
+          .body { background-color: #050505 !important; }
+        }
+      </style>
+    </head>
+    <body style="${STYLES.body}">
+      <div style="${STYLES.wrapper}">
+        <div class="container" style="${STYLES.container}">
+          
+          <!-- Abstract Header Glow -->
+          <div style="height: 4px; width: 100%; background: linear-gradient(90deg, #000, #C6A87C, #000);"></div>
+          
+          <div class="header" style="${STYLES.header}">
+            <div style="${STYLES.logo}">Makeup Xpert</div>
+            <div style="${STYLES.logoTagline}">EST. 2024</div>
+          </div>
+
+          <div class="content" style="${STYLES.content}">
+            ${marketingTitle ? `<div style="${STYLES.preheader}">● &nbsp; ${marketingTitle} &nbsp; ●</div>` : ''}
+            
+            <h1 class="heading" style="${STYLES.heading}">${mainHeading}</h1>
+            
+            <div style="color: #b3b3b3;">
+              ${content}
+            </div>
+
+            ${
+              cta
+                ? `<a href="${cta.url}" style="${STYLES.btnPrimary}">${cta.text}</a>`
+                : ""
+            }
+          </div>
+
+          <div class="footer" style="${STYLES.footer}">
+            <p style="${STYLES.footerText}">
+              <strong>MAKEUP XPERT</strong><br>
+              <span style="opacity: 0.7">Defining Excellence in Beauty Services</span>
+            </p>
+            <p style="${STYLES.footerText}">
+              <a href="${APP_URL}" style="${STYLES.footerLink}">Website</a> &nbsp;•&nbsp; 
+              <a href="${APP_URL}/privacy" style="${STYLES.footerLink}">Privacy</a> &nbsp;•&nbsp; 
+              <a href="${APP_URL}/support" style="${STYLES.footerLink}">Concierge</a>
+            </p>
+            <p style="${STYLES.footerText}; margin-top: 20px; font-size: 10px; opacity: 0.4;">
+              You are receiving this because you are a valued member of our private network.<br>
+              © ${new Date().getFullYear()} Makeup Xpert. All rights reserved.
+            </p>
+          </div>
+        </div>
+      </div>
+    </body>
+  </html>
+`;
+
 const TEMPLATES = {
-  tierUpgrade: (
-    name: string,
-    oldTier: string,
-    newTier: string,
-    benefits: string[],
-  ) => ({
-    subject: `🎉 Congratulations! You've been upgraded to ${newTier}!`,
-    html: `
-      <!DOCTYPE html>
-      <html>
-        <head>
-          <style>
-            body { font-family: 'Inter', Arial, sans-serif; line-height: 1.6; color: #333; }
-            .container { max-width: 600px; margin: 0 auto; padding: 20px; }
-            .header { background: linear-gradient(135deg, #e91e63, #9c27b0); color: white; padding: 30px; text-align: center; border-radius: 10px 10px 0 0; }
-            .content { background: #fff; padding: 30px; border: 1px solid #eee; }
-            .footer { background: #f9fafb; padding: 20px; text-align: center; font-size: 12px; color: #666; border-radius: 0 0 10px 10px; }
-            .badge { display: inline-block; background: #ffd700; color: #333; padding: 10px 20px; border-radius: 25px; font-weight: bold; font-size: 24px; }
-            .benefits { background: #f0fdf4; padding: 20px; border-radius: 10px; margin: 20px 0; }
-            .benefit-item { padding: 8px 0; display: flex; align-items: center; }
-            .benefit-icon { margin-right: 10px; }
-            .cta-button { display: inline-block; background: linear-gradient(135deg, #e91e63, #9c27b0); color: white; padding: 15px 30px; border-radius: 25px; text-decoration: none; font-weight: bold; margin-top: 20px; }
-          </style>
-        </head>
-        <body>
-          <div class="container">
-            <div class="header">
-              <h1>🎉 Tier Upgrade!</h1>
-            </div>
-            <div class="content">
-              <p>Hi ${name},</p>
-              <p>Congratulations! Your loyalty has been recognized. You've been upgraded from <strong>${oldTier}</strong> to:</p>
-              <p style="text-align: center;">
-                <span class="badge">${newTier}</span>
-              </p>
-              <div class="benefits">
-                <h3>Your New Benefits:</h3>
-                ${benefits.map((b) => `<div class="benefit-item"><span class="benefit-icon">✅</span>${b}</div>`).join("")}
-              </div>
-              <p>Thank you for being a valued customer!</p>
-              <p style="text-align: center;">
-                <a href="${process.env.NEXT_PUBLIC_APP_URL}/customer/dashboard" class="cta-button">View Your Dashboard</a>
-              </p>
-            </div>
-            <div class="footer">
-              <p>${COMPANY_NAME} | Your Beauty, Our Priority</p>
-            </div>
-          </div>
-        </body>
-      </html>
-    `,
+  tierUpgrade: (name: string, oldTier: string, newTier: string, benefits: string[]) => ({
+    subject: `Ascension: You are now ${newTier}`,
+    html: EmailLayout(
+      `MEMBERSHIP ELEVATION`,
+      `Welcome to the <br/>High Table`,
+      `
+      <p style="${STYLES.paragraph}">Dear ${name},</p>
+      <p style="${STYLES.paragraph}">Some journeys elevate you. Today, yours has taken a vertical leap.</p>
+      
+      <div style="${STYLES.statBox}">
+        <div style="font-size: 11px; text-transform: uppercase; letter-spacing: 2px; color: #666; margin-bottom: 10px;">New Status</div>
+        <div style="font-family: 'Playfair Display', serif; font-size: 48px; color: #C6A87C; text-shadow: 0 0 20px rgba(198, 168, 124, 0.4);">${newTier.toUpperCase()}</div>
+      </div>
+      
+      <p style="${STYLES.paragraph}">Your new privileges include:</p>
+      <div style="background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.05); padding: 20px; border-radius: 8px;">
+        ${benefits.map(b => `<div style="padding: 10px 0; border-bottom: 1px solid rgba(255,255,255,0.05); color: #ddd; font-size: 14px;">✦ &nbsp; ${b}</div>`).join('')}
+      </div>
+      `,
+      { text: "Enter Your Dashboard", url: `${APP_URL}/customer/dashboard` }
+    ),
   }),
 
-  achievementUnlocked: (
-    name: string,
-    achievementName: string,
-    achievementIcon: string,
-    pointsReward: number,
-    discountReward?: number,
-  ) => ({
-    subject: `🏆 Achievement Unlocked: ${achievementName}!`,
-    html: `
-      <!DOCTYPE html>
-      <html>
-        <head>
-          <style>
-            body { font-family: 'Inter', Arial, sans-serif; line-height: 1.6; color: #333; }
-            .container { max-width: 600px; margin: 0 auto; padding: 20px; }
-            .header { background: linear-gradient(135deg, #667eea, #764ba2); color: white; padding: 30px; text-align: center; border-radius: 10px 10px 0 0; }
-            .content { background: #fff; padding: 30px; border: 1px solid #eee; }
-            .footer { background: #f9fafb; padding: 20px; text-align: center; font-size: 12px; color: #666; border-radius: 0 0 10px 10px; }
-            .achievement-icon { font-size: 80px; display: block; text-align: center; margin: 20px 0; }
-            .rewards { display: flex; justify-content: center; gap: 20px; margin: 20px 0; }
-            .reward-item { background: #f0fdf4; padding: 15px 25px; border-radius: 10px; text-align: center; }
-            .reward-value { font-size: 24px; font-weight: bold; color: #10b981; }
-            .cta-button { display: inline-block; background: linear-gradient(135deg, #667eea, #764ba2); color: white; padding: 15px 30px; border-radius: 25px; text-decoration: none; font-weight: bold; margin-top: 20px; }
-          </style>
-        </head>
-        <body>
-          <div class="container">
-            <div class="header">
-              <h1>🏆 Achievement Unlocked!</h1>
-            </div>
-            <div class="content">
-              <p>Hi ${name},</p>
-              <p>Amazing! You've unlocked a new achievement:</p>
-              <div class="achievement-icon">${achievementIcon}</div>
-              <h2 style="text-align: center;">${achievementName}</h2>
-              <div class="rewards">
-                <div class="reward-item">
-                  <div class="reward-value">+${pointsReward}</div>
-                  <div>Points Earned</div>
-                </div>
-                ${
-                  discountReward
-                    ? `
-                <div class="reward-item">
-                  <div class="reward-value">+${discountReward}%</div>
-                  <div>Discount Earned</div>
-                </div>
-                `
-                    : ""
-                }
-              </div>
-              <p style="text-align: center;">
-                <a href="${process.env.NEXT_PUBLIC_APP_URL}/customer/achievements" class="cta-button">View All Achievements</a>
-              </p>
-            </div>
-            <div class="footer">
-              <p>${COMPANY_NAME} | Your Beauty, Our Priority</p>
-            </div>
-          </div>
-        </body>
-      </html>
-    `,
+  achievementUnlocked: (name: string, achievementName: string, achievementIcon: string, pointsReward: number, discountReward?: number) => ({
+    subject: `You've Unlocked: ${achievementName}`,
+    html: EmailLayout(
+      `MILESTONE ACHIEVED`,
+      `Excellence Recognized`,
+      `
+      <p style="${STYLES.paragraph}">Dear ${name},</p>
+      <p style="${STYLES.paragraph}">We notice when boundaries are pushed.</p>
+      
+      <div style="${STYLES.statBox}; background: linear-gradient(180deg, rgba(255,255,255,0.02) 0%, rgba(255,255,255,0.05) 100%);">
+        <div style="font-size: 56px; margin-bottom: 15px;">${achievementIcon}</div>
+        <div style="font-family: 'Playfair Display', serif; font-size: 24px; color: #fff;">${achievementName}</div>
+        <div style="height: 1px; width: 40px; background: #C6A87C; margin: 20px auto;"></div>
+        <div style="font-size: 14px; color: #C6A87C; letter-spacing: 2px; text-transform: uppercase;">Reward Unlocked</div>
+        <div style="font-size: 28px; font-weight: 600; color: #fff; margin-top: 10px;">${pointsReward} PTS</div>
+      </div>
+      `,
+      { text: "View Achievements", url: `${APP_URL}/customer/achievements` }
+    ),
   }),
 
-  flashSaleNotification: (
-    name: string,
-    saleName: string,
-    discount: string,
-    endsAt: string,
-  ) => ({
-    subject: `⚡ Flash Sale Alert: ${discount} - Limited Time!`,
-    html: `
-      <!DOCTYPE html>
-      <html>
-        <head>
-          <style>
-            body { font-family: 'Inter', Arial, sans-serif; line-height: 1.6; color: #333; }
-            .container { max-width: 600px; margin: 0 auto; padding: 20px; }
-            .header { background: linear-gradient(135deg, #ff6a00, #ee0979); color: white; padding: 30px; text-align: center; border-radius: 10px 10px 0 0; }
-            .content { background: #fff; padding: 30px; border: 1px solid #eee; }
-            .footer { background: #f9fafb; padding: 20px; text-align: center; font-size: 12px; color: #666; border-radius: 0 0 10px 10px; }
-            .discount-badge { display: inline-block; background: #ff6a00; color: white; padding: 15px 30px; border-radius: 25px; font-weight: bold; font-size: 32px; }
-            .timer { background: #fef3c7; padding: 15px; border-radius: 10px; text-align: center; margin: 20px 0; }
-            .cta-button { display: inline-block; background: linear-gradient(135deg, #ff6a00, #ee0979); color: white; padding: 15px 30px; border-radius: 25px; text-decoration: none; font-weight: bold; margin-top: 20px; }
-          </style>
-        </head>
-        <body>
-          <div class="container">
-            <div class="header">
-              <h1>⚡ Flash Sale!</h1>
-            </div>
-            <div class="content">
-              <p>Hi ${name},</p>
-              <p>A flash sale is live just for you!</p>
-              <h2 style="text-align: center;">${saleName}</h2>
-              <p style="text-align: center;">
-                <span class="discount-badge">${discount}</span>
-              </p>
-              <div class="timer">
-                <p>⏰ <strong>Hurry!</strong> Sale ends: ${endsAt}</p>
-              </div>
-              <p style="text-align: center;">
-                <a href="${process.env.NEXT_PUBLIC_APP_URL}/customer/flash-sales" class="cta-button">Claim Your Slot</a>
-              </p>
-            </div>
-            <div class="footer">
-              <p>${COMPANY_NAME} | Your Beauty, Our Priority</p>
-            </div>
-          </div>
-        </body>
-      </html>
-    `,
+  flashSaleNotification: (name: string, saleName: string, discount: string, endsAt: string) => ({
+    subject: `The Vault is Open: ${discount}`,
+    html: EmailLayout(
+      `PRIVATE ACCESS`,
+      `Don't Let This <br/>Moment Fade`,
+      `
+      <p style="${STYLES.paragraph}">Dear ${name},</p>
+      <p style="${STYLES.paragraph}">We've unlocked a selection of our finest experiences for a limited window. This is your invitation.</p>
+      
+      <div style="text-align: center; margin: 40px 0; position: relative;">
+        <div style="position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); width: 200px; height: 200px; background: radial-gradient(circle, rgba(198,168,124,0.2) 0%, rgba(0,0,0,0) 70%); border-radius: 50%; z-index: 0;"></div>
+        <div style="position: relative; z-index: 1;">
+          <div style="font-family: 'Playfair Display', serif; font-size: 64px; color: #fff; line-height: 1;">${discount}</div>
+          <div style="font-size: 12px; letter-spacing: 4px; text-transform: uppercase; color: #C6A87C; margin-top: 10px;">${saleName}</div>
+        </div>
+      </div>
+      
+      <p style="text-align: center; font-size: 12px; color: #666; letter-spacing: 1px;">THE VAULT CLOSES AT ${endsAt}</p>
+      `,
+      { text: "Acquire Now", url: `${APP_URL}/customer/flash-sales` }
+    ),
   }),
 
   reputationWarning: (name: string, currentScore: number, reason: string) => ({
-    subject: `⚠️ Important: Your Account Reputation Update`,
-    html: `
-      <!DOCTYPE html>
-      <html>
-        <head>
-          <style>
-            body { font-family: 'Inter', Arial, sans-serif; line-height: 1.6; color: #333; }
-            .container { max-width: 600px; margin: 0 auto; padding: 20px; }
-            .header { background: linear-gradient(135deg, #f59e0b, #d97706); color: white; padding: 30px; text-align: center; border-radius: 10px 10px 0 0; }
-            .content { background: #fff; padding: 30px; border: 1px solid #eee; }
-            .footer { background: #f9fafb; padding: 20px; text-align: center; font-size: 12px; color: #666; border-radius: 0 0 10px 10px; }
-            .score-box { background: #fef3c7; padding: 20px; border-radius: 10px; text-align: center; margin: 20px 0; }
-            .score { font-size: 48px; font-weight: bold; color: #f59e0b; }
-            .warning-box { background: #fef2f2; border-left: 4px solid #ef4444; padding: 15px; margin: 20px 0; }
-            .tips { background: #f0fdf4; padding: 20px; border-radius: 10px; margin: 20px 0; }
-          </style>
-        </head>
-        <body>
-          <div class="container">
-            <div class="header">
-              <h1>⚠️ Reputation Update</h1>
-            </div>
-            <div class="content">
-              <p>Hi ${name},</p>
-              <p>We noticed some changes to your account reputation score.</p>
-              <div class="score-box">
-                <div class="score">${currentScore}/100</div>
-                <p>Current Reputation Score</p>
-              </div>
-              <div class="warning-box">
-                <strong>Reason:</strong> ${reason}
-              </div>
-              <div class="tips">
-                <h3>How to improve your score:</h3>
-                <ul>
-                  <li>Complete bookings on time</li>
-                  <li>Leave positive reviews for artists</li>
-                  <li>Avoid late cancellations</li>
-                  <li>Maintain professional communication</li>
-                </ul>
-              </div>
-              <p>We value you as a customer and want to help you maintain a great reputation!</p>
-            </div>
-            <div class="footer">
-              <p>${COMPANY_NAME} | Your Beauty, Our Priority</p>
-            </div>
-          </div>
-        </body>
-      </html>
-    `,
+    subject: `Status Alert: Your Standing`,
+    html: EmailLayout(
+      `COMMUNITY NOTICE`,
+      `Use It Or Lose It`,
+      `
+      <p style="${STYLES.paragraph}">Dear ${name},</p>
+      <p style="${STYLES.paragraph}">Our network thrives on reliability. A recent event has cast a shadow on your standing.</p>
+      
+      <div style="${STYLES.statBox}; border-color: rgba(211, 47, 47, 0.3);">
+        <div style="${STYLES.statLabel}; color: #d32f2f;">Current Reputation</div>
+        <div style="${STYLES.statValue}; color: #d32f2f;">${currentScore}<span style="font-size: 20px; opacity: 0.5;">/100</span></div>
+        <p style="font-size: 12px; color: #999; margin-top: 15px; border-top: 1px solid rgba(255,255,255,0.05); padding-top: 15px;">Reason: ${reason}</p>
+      </div>
+      `,
+      { text: "Review Guidelines", url: `${APP_URL}/customer` }
+    ),
   }),
 
-  voucherRedemption: (
-    name: string,
-    itemName: string,
-    voucherCode: string,
-    voucherValue: number,
-    expiresAt: string,
-  ) => ({
-    subject: `🎟️ Your Voucher is Ready: ${itemName}`,
-    html: `
-      <!DOCTYPE html>
-      <html>
-        <head>
-          <style>
-            body { font-family: 'Inter', Arial, sans-serif; line-height: 1.6; color: #333; }
-            .container { max-width: 600px; margin: 0 auto; padding: 20px; }
-            .header { background: linear-gradient(135deg, #10b981, #059669); color: white; padding: 30px; text-align: center; border-radius: 10px 10px 0 0; }
-            .content { background: #fff; padding: 30px; border: 1px solid #eee; }
-            .footer { background: #f9fafb; padding: 20px; text-align: center; font-size: 12px; color: #666; border-radius: 0 0 10px 10px; }
-            .voucher-box { background: linear-gradient(135deg, #f0fdf4, #dcfce7); border: 2px dashed #10b981; padding: 30px; border-radius: 10px; text-align: center; margin: 20px 0; }
-            .voucher-code { font-size: 32px; font-weight: bold; font-family: monospace; color: #10b981; letter-spacing: 3px; }
-            .voucher-value { font-size: 24px; color: #059669; margin-top: 10px; }
-          </style>
-        </head>
-        <body>
-          <div class="container">
-            <div class="header">
-              <h1>🎟️ Voucher Ready!</h1>
-            </div>
-            <div class="content">
-              <p>Hi ${name},</p>
-              <p>Your redemption was successful! Here's your voucher:</p>
-              <h3 style="text-align: center;">${itemName}</h3>
-              <div class="voucher-box">
-                <div class="voucher-code">${voucherCode}</div>
-                <div class="voucher-value">₹${voucherValue} OFF</div>
-              </div>
-              <p style="text-align: center;">⏰ <strong>Expires:</strong> ${expiresAt}</p>
-              <p>Use this code at checkout to apply your discount!</p>
-            </div>
-            <div class="footer">
-              <p>${COMPANY_NAME} | Your Beauty, Our Priority</p>
-            </div>
-          </div>
-        </body>
-      </html>
-    `,
+  voucherRedemption: (name: string, itemName: string, voucherCode: string, voucherValue: number, expiresAt: string) => ({
+    subject: `Your Gift: ${itemName}`,
+    html: EmailLayout(
+      `A TOKEN OF APPRECIATION`,
+      `Indulge Yourself`,
+      `
+      <p style="${STYLES.paragraph}">Dear ${name},</p>
+      <p style="${STYLES.paragraph}">Your request has been granted. Here is your key to a premium experience.</p>
+      
+      <div style="background: #fff; color: #000; padding: 30px; text-align: center; border-radius: 4px; margin: 30px 0;">
+        <div style="font-family: 'Playfair Display', serif; font-size: 24px; margin-bottom: 20px;">${itemName}</div>
+        <div style="font-family: monospace; font-size: 24px; letter-spacing: 4px; border: 1px dashed #000; padding: 15px; display: inline-block;">${voucherCode}</div>
+        <div style="font-size: 10px; text-transform: uppercase; letter-spacing: 1px; margin-top: 15px;">Value: ₹${voucherValue} • Valid until ${expiresAt}</div>
+      </div>
+      `,
+      { text: "Redeem Now", url: `${APP_URL}` }
+    ),
   }),
 
-  campaignNotification: (
-    name: string,
-    campaignName: string,
-    discount: string,
-    endDate: string,
-  ) => ({
-    subject: `🎊 Special Offer: ${campaignName} - ${discount}!`,
-    html: `
-      <!DOCTYPE html>
-      <html>
-        <head>
-          <style>
-            body { font-family: 'Inter', Arial, sans-serif; line-height: 1.6; color: #333; }
-            .container { max-width: 600px; margin: 0 auto; padding: 20px; }
-            .header { background: linear-gradient(135deg, #e91e63, #9c27b0); color: white; padding: 30px; text-align: center; border-radius: 10px 10px 0 0; }
-            .content { background: #fff; padding: 30px; border: 1px solid #eee; }
-            .footer { background: #f9fafb; padding: 20px; text-align: center; font-size: 12px; color: #666; border-radius: 0 0 10px 10px; }
-            .discount-badge { display: inline-block; background: linear-gradient(135deg, #e91e63, #9c27b0); color: white; padding: 15px 30px; border-radius: 25px; font-weight: bold; font-size: 28px; }
-            .cta-button { display: inline-block; background: linear-gradient(135deg, #e91e63, #9c27b0); color: white; padding: 15px 30px; border-radius: 25px; text-decoration: none; font-weight: bold; margin-top: 20px; }
-          </style>
-        </head>
-        <body>
-          <div class="container">
-            <div class="header">
-              <h1>🎊 ${campaignName}</h1>
-            </div>
-            <div class="content">
-              <p>Hi ${name},</p>
-              <p>Celebrate with us! We have a special offer just for you:</p>
-              <p style="text-align: center;">
-                <span class="discount-badge">${discount}</span>
-              </p>
-              <p style="text-align: center;">Valid until <strong>${endDate}</strong></p>
-              <p style="text-align: center;">
-                <a href="${process.env.NEXT_PUBLIC_APP_URL}/customer/campaigns" class="cta-button">Book Now & Save</a>
-              </p>
-            </div>
-            <div class="footer">
-              <p>${COMPANY_NAME} | Your Beauty, Our Priority</p>
-            </div>
-          </div>
-        </body>
-      </html>
-    `,
+  campaignNotification: (name: string, campaignName: string, discount: string, endDate: string) => ({
+    subject: `Trending: ${campaignName}`,
+    html: EmailLayout(
+      `CURATED COLLECTION`,
+      campaignName,
+      `
+      <p style="${STYLES.paragraph}">Dear ${name},</p>
+      <p style="${STYLES.paragraph}">We've designed a moment just for you. A fusion of artistry and elegance.</p>
+      
+      <div style="font-size: 80px; font-family: 'Playfair Display', serif; color: #C6A87C; text-align: center; opacity: 0.9; margin: 30px 0;">
+        ${discount}
+      </div>
+      
+      <p style="text-align: center; color: #888;">Valid through <strong>${endDate}</strong></p>
+      `,
+      { text: "Explore The Collection", url: `${APP_URL}/customer/campaigns` }
+    ),
   }),
 
-  adminAlert: (
-    alertType: string,
-    customerName: string,
-    severity: string,
-    details: string,
-  ) => ({
-    subject: `🚨 Admin Alert: ${alertType} - ${severity} Severity`,
-    html: `
-      <!DOCTYPE html>
-      <html>
-        <head>
-          <style>
-            body { font-family: 'Inter', Arial, sans-serif; line-height: 1.6; color: #333; }
-            .container { max-width: 600px; margin: 0 auto; padding: 20px; }
-            .header { background: #ef4444; color: white; padding: 30px; text-align: center; border-radius: 10px 10px 0 0; }
-            .content { background: #fff; padding: 30px; border: 1px solid #eee; }
-            .footer { background: #f9fafb; padding: 20px; text-align: center; font-size: 12px; color: #666; border-radius: 0 0 10px 10px; }
-            .alert-box { background: #fef2f2; border-left: 4px solid #ef4444; padding: 20px; margin: 20px 0; }
-            .severity-badge { display: inline-block; padding: 5px 15px; border-radius: 15px; font-weight: bold; text-transform: uppercase; }
-            .severity-high { background: #ef4444; color: white; }
-            .severity-medium { background: #f59e0b; color: white; }
-            .severity-low { background: #3b82f6; color: white; }
-            .cta-button { display: inline-block; background: #ef4444; color: white; padding: 15px 30px; border-radius: 25px; text-decoration: none; font-weight: bold; margin-top: 20px; }
-          </style>
-        </head>
-        <body>
-          <div class="container">
-            <div class="header">
-              <h1>🚨 Admin Alert</h1>
-            </div>
-            <div class="content">
-              <h2>${alertType}</h2>
-              <p><strong>Customer:</strong> ${customerName}</p>
-              <p><strong>Severity:</strong> <span class="severity-badge severity-${severity.toLowerCase()}">${severity}</span></p>
-              <div class="alert-box">
-                <strong>Details:</strong><br>
-                ${details}
-              </div>
-              <p style="text-align: center;">
-                <a href="${process.env.NEXT_PUBLIC_APP_URL}/admin/reputation" class="cta-button">View in Dashboard</a>
-              </p>
-            </div>
-            <div class="footer">
-              <p>${COMPANY_NAME} Admin System</p>
-            </div>
-          </div>
-        </body>
-      </html>
-    `,
+  adminAlert: (alertType: string, customerName: string, severity: string, details: string) => ({
+    subject: `[SYSTEM] ${alertType}`,
+    html: EmailLayout(
+      `OPERATIONAL MONITOR`,
+      `System Alert`,
+      `
+      <div style="background: #111; border: 1px solid #333; padding: 20px; font-family: monospace; color: #ccc;">
+        <div>TYPE: <span style="color: #fff;">${alertType}</span></div>
+        <div>USER: <span style="color: #fff;">${customerName}</span></div>
+        <div>SEVERITY: <span style="color: ${severity === 'HIGH' ? '#ff4444' : '#ffbb33'};">${severity}</span></div>
+        <div style="margin-top: 15px; border-top: 1px solid #333; padding-top: 15px;">${details}</div>
+      </div>
+      `,
+      { text: "Open Console", url: `${APP_URL}/admin` }
+    ),
   }),
 
   otpVerification: (otp: string) => ({
-    subject: `🔐 Your Verification Code: ${otp}`,
-    html: `
-      <!DOCTYPE html>
-      <html>
-        <head>
-          <style>
-            body { font-family: 'Inter', Arial, sans-serif; line-height: 1.6; color: #333; }
-            .container { max-width: 600px; margin: 0 auto; padding: 20px; }
-            .header { background: linear-gradient(135deg, #333, #000); color: white; padding: 30px; text-align: center; border-radius: 10px 10px 0 0; }
-            .content { background: #fff; padding: 30px; border: 1px solid #eee; }
-            .footer { background: #f9fafb; padding: 20px; text-align: center; font-size: 12px; color: #666; border-radius: 0 0 10px 10px; }
-            .otp-box { background: #f3f4f6; letter-spacing: 5px; font-size: 36px; font-weight: bold; text-align: center; padding: 20px; border-radius: 8px; margin: 20px 0; border: 2px dashed #ccc; }
-          </style>
-        </head>
-        <body>
-          <div class="container">
-            <div class="header">
-              <h1>Verification Code</h1>
-            </div>
-            <div class="content">
-              <p>Hello,</p>
-              <p>Use the code below to verify your email address. This code is valid for 10 minutes.</p>
-              <div class="otp-box">${otp}</div>
-              <p>If you didn't request this code, you can ignore this email.</p>
-            </div>
-            <div class="footer">
-              <p>${COMPANY_NAME} | Secure Verification</p>
-            </div>
-          </div>
-        </body>
-      </html>
-    `,
+    subject: `Your Secure Code: ${otp}`,
+    html: EmailLayout(
+      `IDENTITY VERIFICATION`,
+      `Secure Access`,
+      `
+      <p style="${STYLES.paragraph}">Please authenticate your request.</p>
+      
+      <div style="text-align: center; margin: 40px 0;">
+        <div style="font-family: 'Inter', sans-serif; font-size: 42px; font-weight: 300; letter-spacing: 12px; color: #fff;">${otp}</div>
+      </div>
+      
+      <p style="text-align: center; font-size: 11px; color: #555;">Valid for 10 minutes.</p>
+      `
+    ),
   }),
 
-  generalNotification: (
-    name: string,
-    title: string,
-    message: string,
-    link?: string,
-  ) => ({
-    subject: `📢 ${title}`,
-    html: `
-      <!DOCTYPE html>
-      <html>
-        <head>
-          <style>
-            body { font-family: 'Inter', Arial, sans-serif; line-height: 1.6; color: #333; }
-            .container { max-width: 600px; margin: 0 auto; padding: 20px; }
-            .header { background: #333; color: white; padding: 30px; text-align: center; border-radius: 10px 10px 0 0; }
-            .content { background: #fff; padding: 30px; border: 1px solid #eee; }
-            .footer { background: #f9fafb; padding: 20px; text-align: center; font-size: 12px; color: #666; border-radius: 0 0 10px 10px; }
-            .cta-button { display: inline-block; background: #333; color: white; padding: 15px 30px; border-radius: 25px; text-decoration: none; font-weight: bold; margin-top: 20px; }
-          </style>
-        </head>
-        <body>
-          <div class="container">
-            <div class="header">
-              <h1>${title}</h1>
-            </div>
-            <div class="content">
-              <p>Hi ${name},</p>
-              <p>${message}</p>
-              ${
-                link
-                  ? `
-              <p style="text-align: center;">
-                <a href="${process.env.NEXT_PUBLIC_APP_URL}${link}" class="cta-button">View Details</a>
-              </p>
-              `
-                  : ""
-              }
-            </div>
-            <div class="footer">
-              <p>${COMPANY_NAME} | Your Beauty, Our Priority</p>
-            </div>
-          </div>
-        </body>
-      </html>
-    `,
+  generalNotification: (name: string, title: string, message: string, link?: string) => ({
+    subject: title,
+    html: EmailLayout(
+      `NOTIFICATION`,
+      title,
+      `
+      <p style="${STYLES.paragraph}">Dear ${name},</p>
+      <p style="${STYLES.paragraph}">${message}</p>
+      `,
+      link ? { text: "View Details", url: `${APP_URL}${link}` } : undefined
+    ),
   }),
 
   artistWelcome: (name: string) => ({
-    subject: `🎉 Welcome to the Makeup Xpert Team!`,
-    html: `
-      <!DOCTYPE html>
-      <html>
-        <head>
-          <style>
-            body { font-family: 'Inter', Arial, sans-serif; line-height: 1.6; color: #333; }
-            .container { max-width: 600px; margin: 0 auto; padding: 20px; }
-            .header { background: linear-gradient(135deg, #10b981, #059669); color: white; padding: 30px; text-align: center; border-radius: 10px 10px 0 0; }
-            .content { background: #fff; padding: 30px; border: 1px solid #eee; }
-            .footer { background: #f9fafb; padding: 20px; text-align: center; font-size: 12px; color: #666; border-radius: 0 0 10px 10px; }
-            .cta-button { display: inline-block; background: #10b981; color: white; padding: 15px 30px; border-radius: 25px; text-decoration: none; font-weight: bold; margin-top: 20px; }
-          </style>
-        </head>
-        <body>
-          <div class="container">
-            <div class="header">
-              <h1>You're Approved! 🎉</h1>
-            </div>
-            <div class="content">
-              <p>Hi ${name},</p>
-              <p>Great news! Your artist profile has been approved by our team.</p>
-              <p>You can now log in, manage your profile, and start accepting bookings from clients across Bangalore.</p>
-              <div style="background: #f0fdf4; padding: 15px; border-radius: 8px; margin: 20px 0;">
-                <strong>Next Steps:</strong>
-                <ul>
-                  <li>Complete your portfolio with your best work</li>
-                  <li>Set up your availability calendar</li>
-                  <li>Share your profile link on social media</li>
-                </ul>
-              </div>
-              <p style="text-align: center;">
-                <a href="${process.env.NEXT_PUBLIC_APP_URL}/artist/dashboard" class="cta-button">Go to Artist Dashboard</a>
-              </p>
-            </div>
-            <div class="footer">
-              <p>${COMPANY_NAME} | Artist Success Team</p>
-            </div>
-          </div>
-        </body>
-      </html>
-    `,
+    subject: `Welcome to the Pro Network`,
+    html: EmailLayout(
+      `APPLICATION APPROVED`,
+      `Welcome to the <br/>Inner Sanctum`,
+      `
+      <p style="${STYLES.paragraph}">Dear ${name},</p>
+      <p style="${STYLES.paragraph}">Talent like yours is rare. We are honored to welcome you to the <strong>Makeup Xpert Pro Network</strong>.</p>
+      
+      <div style="border-left: 2px solid #C6A87C; padding-left: 20px; margin: 30px 0; font-style: italic; color: #aaa;">
+        "True art is characterized by an irresistible urge in the creative artist."
+      </div>
+      `,
+      { text: "Setup Your Profile", url: `${APP_URL}/artist/dashboard` }
+    ),
   }),
 
   artistRejection: (name: string, reason: string) => ({
-    subject: `Update on your Makeup Xpert Application`,
-    html: `
-      <!DOCTYPE html>
-      <html>
-        <head>
-          <style>
-            body { font-family: 'Inter', Arial, sans-serif; line-height: 1.6; color: #333; }
-            .container { max-width: 600px; margin: 0 auto; padding: 20px; }
-            .header { background: #666; color: white; padding: 30px; text-align: center; border-radius: 10px 10px 0 0; }
-            .content { background: #fff; padding: 30px; border: 1px solid #eee; }
-            .footer { background: #f9fafb; padding: 20px; text-align: center; font-size: 12px; color: #666; border-radius: 0 0 10px 10px; }
-            .feedback-box { background: #f3f4f6; padding: 15px; border-left: 4px solid #666; margin: 20px 0; }
-          </style>
-        </head>
-        <body>
-          <div class="container">
-            <div class="header">
-              <h1>Application Status</h1>
-            </div>
-            <div class="content">
-              <p>Hi ${name},</p>
-              <p>Thank you for your interest in joining Makeup Xpert.</p>
-              <p>Our team has reviewed your profile. Unfortunately, we cannot approve your application at this time.</p>
-              <div class="feedback-box">
-                <strong>Reason / Feedback:</strong><br>
-                ${reason || "Profile does not meet our current requirements."}
-              </div>
-              <p>You may update your profile and re-apply, or contact support if you believe this is an error.</p>
-            </div>
-            <div class="footer">
-              <p>${COMPANY_NAME} | Artist Support</p>
-            </div>
-          </div>
-        </body>
-      </html>
-    `,
-  }),
-
-  adminNewArtistAlert: (name: string, email: string, phone: string, city: string) => ({
-    subject: `🆕 New Artist Registration: ${name}`,
-    html: `
-      <!DOCTYPE html>
-      <html>
-        <head>
-          <style>
-            body { font-family: 'Inter', Arial, sans-serif; line-height: 1.6; color: #333; }
-            .container { max-width: 600px; margin: 0 auto; padding: 20px; }
-            .header { background: #3b82f6; color: white; padding: 30px; text-align: center; border-radius: 10px 10px 0 0; }
-            .content { background: #fff; padding: 30px; border: 1px solid #eee; }
-            .footer { background: #f9fafb; padding: 20px; text-align: center; font-size: 12px; color: #666; border-radius: 0 0 10px 10px; }
-            .info-box { background: #eff6ff; padding: 15px; border-radius: 8px; margin: 20px 0; }
-            .cta-button { display: inline-block; background: #3b82f6; color: white; padding: 15px 30px; border-radius: 25px; text-decoration: none; font-weight: bold; margin-top: 20px; }
-          </style>
-        </head>
-        <body>
-          <div class="container">
-            <div class="header">
-              <h1>🆕 New Artist Signup</h1>
-            </div>
-            <div class="content">
-              <p>A new artist has registered and is waiting for approval.</p>
-              <div class="info-box">
-                <p><strong>Name:</strong> ${name}</p>
-                <p><strong>Email:</strong> ${email}</p>
-                <p><strong>Phone:</strong> ${phone}</p>
-                <p><strong>Location:</strong> ${city}</p>
-              </div>
-              <p>Please review their profile and documents in the admin panel.</p>
-              <p style="text-align: center;">
-                <a href="${process.env.NEXT_PUBLIC_APP_URL}/admin/artists" class="cta-button">Review Artist</a>
-              </p>
-            </div>
-            <div class="footer">
-              <p>${COMPANY_NAME} Admin System</p>
-            </div>
-          </div>
-        </body>
-      </html>
-    `,
+    subject: `Application Update`,
+    html: EmailLayout(
+      `STATUS UPDATE`,
+      `Application Review`,
+      `
+      <p style="${STYLES.paragraph}">Dear ${name},</p>
+      <p style="${STYLES.paragraph}">Our curation team has reviewed your portfolio. While your passion is evident, we are unable to proceed at this time.</p>
+      
+      <div style="background: rgba(255,255,255,0.05); padding: 20px; margin: 20px 0;">
+        <div style="font-size: 10px; text-transform: uppercase;">Feedback</div>
+        <div style="color: #fff;">${reason || "Portfolio alignment."}</div>
+      </div>
+      `
+    ),
   }),
 
   artistRegistrationReceived: (name: string) => ({
-    subject: `🎨 We've Received Your Artist Application - ${COMPANY_NAME}`,
-    html: `
-      <!DOCTYPE html>
-      <html>
-        <head>
-          <style>
-            body { font-family: 'Inter', Arial, sans-serif; line-height: 1.6; color: #333; }
-            .container { max-width: 600px; margin: 0 auto; padding: 20px; }
-            .header { background: linear-gradient(135deg, #daa520, #b8860b); color: white; padding: 30px; text-align: center; border-radius: 10px 10px 0 0; }
-            .content { background: #fff; padding: 30px; border: 1px solid #eee; }
-            .footer { background: #f9fafb; padding: 20px; text-align: center; font-size: 12px; color: #666; border-radius: 0 0 10px 10px; }
-            .status-badge { display: inline-block; background: #fef3c7; color: #92400e; padding: 8px 16px; border-radius: 20px; font-weight: 600; margin: 20px 0; }
-          </style>
-        </head>
-        <body>
-          <div class="container">
-            <div class="header">
-              <h1>Application Received!</h1>
-            </div>
-            <div class="content">
-              <p>Hi ${name},</p>
-              <p>Thank you for your interest in joining the **${COMPANY_NAME}** elite artist network!</p>
-              <p>Your profile and documents have been successfully submitted for review.</p>
-              
-              <div style="text-align: center;">
-                <div class="status-badge">Status: Verification in Progress</div>
-              </div>
-
-              <p><strong>What's next?</strong></p>
-              <ul>
-                <li>Our team will manually review your profile and verification documents.</li>
-                <li>This process typically takes <strong>24-48 hours</strong>.</li>
-                <li>You will receive another email once your account is approved.</li>
-              </ul>
-
-              <p>In the meantime, feel free to log in and explore your artist dashboard to get familiar with our platform tools.</p>
-            </div>
-            <div class="footer">
-              <p>${COMPANY_NAME} | Empowering Beauty Professionals</p>
-            </div>
-          </div>
-        </body>
-      </html>
-    `,
+    subject: `We've Received Your Application`,
+    html: EmailLayout(
+      `SUBMISSION CONFIRMED`,
+      `Under Review`,
+      `
+      <p style="${STYLES.paragraph}">Dear ${name},</p>
+      <p style="${STYLES.paragraph}">This confirms receipt of your application. Our curation team is currently assessing your portfolio for technical precision and artistic flair.</p>
+      `
+    ),
   }),
+
+  adminNewArtistAlert: (name: string, email: string, phone: string, city: string) => ({
+    subject: `New Talent: ${name}`,
+    html: EmailLayout(
+      `RECRUITMENT`,
+      `New Application`,
+      `
+      <div style="${STYLES.statBox}">
+        <div style="font-size: 24px; color: #fff; margin-bottom: 20px;">${name}</div>
+        <div style="font-size: 14px; color: #aaa;">${city}</div>
+        <div style="margin-top: 20px; border-top: 1px solid rgba(255,255,255,0.1); padding-top: 20px;">
+          <div><a href="mailto:${email}" style="color: #C6A87C;">${email}</a></div>
+          <div style="margin-top: 5px;">${phone}</div>
+        </div>
+      </div>
+      `,
+      { text: "Review Profile", url: `${APP_URL}/admin/artists` }
+    ),
+  }),
+
+  bookingCancellation: (name: string, serviceType: string, date: string, refundNote: string) => ({
+    subject: `Booking Update`,
+    html: EmailLayout(
+      `ITINERARY CHANGE`,
+      `Booking Cancelled`,
+      `
+      <p style="${STYLES.paragraph}">Dear ${name},</p>
+      <p style="${STYLES.paragraph}">We have processed the cancellation of your appointment for <strong>${serviceType}</strong> on ${date}.</p>
+      
+      <div style="text-align: center; padding: 20px; border: 1px solid rgba(255,255,255,0.2); margin: 30px 0;">
+        <span style="display: block; font-size: 10px; text-transform: uppercase; color: #888;">Refund Status</span>
+        <span style="color: #fff;">${refundNote}</span>
+      </div>
+      `,
+      { text: "Book Again", url: `${APP_URL}/customer/bookings` }
+    ),
+  }),
+
+  bookingCompletion: (name: string, serviceType: string, artistName: string) => ({
+    subject: `Your Session Is Complete`,
+    html: EmailLayout(
+      `SERVICE COMPLETED`,
+      `How Did You Glow?`,
+      `
+      <p style="${STYLES.paragraph}">Dear ${name},</p>
+      <p style="${STYLES.paragraph}">You've just completed your <strong>${serviceType}</strong> session with ${artistName}.</p>
+      <p style="${STYLES.paragraph}">We'd love to hear how we can make your next experience even more flawless.</p>
+      `,
+      { text: "Rate Experience", url: `${APP_URL}/customer/bookings` }
+    ),
+  }),
+
+  payoutApproved: (name: string, amount: number, transactionId?: string) => ({
+    subject: `Funds Dispatched: ₹${amount}`,
+    html: EmailLayout(
+      `FINANCE UPDATE`,
+      `Funds On The Way`,
+      `
+      <p style="${STYLES.paragraph}">Dear ${name},</p>
+      <p style="${STYLES.paragraph}">Your payout has been processed successfully.</p>
+      
+      <div style="text-align: center; margin: 40px 0;">
+        <div style="font-family: 'Playfair Display', serif; font-size: 56px; color: #fff; line-height: 1;">₹${amount}</div>
+        <div style="font-size: 10px; color: #666; text-transform: uppercase; margin-top: 10px;">Transfer Initiated</div>
+      </div>
+      
+      ${transactionId ? `<p style="text-align: center; font-size: 11px; color: #555;">REF: ${transactionId}</p>` : ''}
+      `
+    ),
+  }),
+
+  payoutRejected: (name: string, amount: number, notes?: string) => ({
+    subject: `Action Required: Payout`,
+    html: EmailLayout(
+      `FINANCE ALERT`,
+      `Payout Declined`,
+      `
+      <p style="${STYLES.paragraph}">Dear ${name},</p>
+      <p style="${STYLES.paragraph}">We could not process your request for <strong>₹${amount}</strong>.</p>
+      
+      <div style="border-left: 2px solid #d32f2f; padding-left: 20px; color: #ffaaaa;">
+        Reason: ${notes || "Verification pending."}
+      </div>
+      `
+    ),
+  }),
+
 };
 
 // ============================================
-// SEND EMAIL FUNCTIONS
+// SEND EMAIL FUNCTIONS (Pass-throughs)
 // ============================================
 
-export async function sendTierUpgradeEmail(
-  email: string,
-  name: string,
-  oldTier: string,
-  newTier: string,
-  benefits: string[],
-) {
+export async function sendTierUpgradeEmail(email: string, name: string, oldTier: string, newTier: string, benefits: string[]) {
   const template = TEMPLATES.tierUpgrade(name, oldTier, newTier, benefits);
   return sendWithBreaker(email, template.subject, template.html, "Tier Upgrade");
 }
 
-export async function sendAchievementEmail(
-  email: string,
-  name: string,
-  achievementName: string,
-  achievementIcon: string,
-  pointsReward: number,
-  discountReward?: number,
-) {
-  const template = TEMPLATES.achievementUnlocked(
-      name,
-      achievementName,
-      achievementIcon,
-      pointsReward,
-      discountReward,
-    );
+export async function sendAchievementEmail(email: string, name: string, achievementName: string, achievementIcon: string, pointsReward: number, discountReward?: number) {
+  const template = TEMPLATES.achievementUnlocked(name, achievementName, achievementIcon, pointsReward, discountReward);
   return sendWithBreaker(email, template.subject, template.html, "Achievement");
 }
 
-export async function sendFlashSaleEmail(
-  email: string,
-  name: string,
-  saleName: string,
-  discount: string,
-  endsAt: string,
-) {
-  const template = TEMPLATES.flashSaleNotification(
-      name,
-      saleName,
-      discount,
-      endsAt,
-    );
+export async function sendFlashSaleEmail(email: string, name: string, saleName: string, discount: string, endsAt: string) {
+  const template = TEMPLATES.flashSaleNotification(name, saleName, discount, endsAt);
   return sendWithBreaker(email, template.subject, template.html, "Flash Sale");
 }
 
-export async function sendReputationWarningEmail(
-  email: string,
-  name: string,
-  currentScore: number,
-  reason: string,
-) {
+export async function sendReputationWarningEmail(email: string, name: string, currentScore: number, reason: string) {
   const template = TEMPLATES.reputationWarning(name, currentScore, reason);
   return sendWithBreaker(email, template.subject, template.html, "Reputation Warning");
 }
 
-export async function sendVoucherEmail(
-  email: string,
-  name: string,
-  itemName: string,
-  voucherCode: string,
-  voucherValue: number,
-  expiresAt: string,
-) {
-  const template = TEMPLATES.voucherRedemption(
-      name,
-      itemName,
-      voucherCode,
-      voucherValue,
-      expiresAt,
-    );
+export async function sendVoucherEmail(email: string, name: string, itemName: string, voucherCode: string, voucherValue: number, expiresAt: string) {
+  const template = TEMPLATES.voucherRedemption(name, itemName, voucherCode, voucherValue, expiresAt);
   return sendWithBreaker(email, template.subject, template.html, "Voucher");
 }
 
-export async function sendCampaignEmail(
-  email: string,
-  name: string,
-  campaignName: string,
-  discount: string,
-  endDate: string,
-) {
-  const template = TEMPLATES.campaignNotification(
-      name,
-      campaignName,
-      discount,
-      endDate,
-    );
+export async function sendCampaignEmail(email: string, name: string, campaignName: string, discount: string, endDate: string) {
+  const template = TEMPLATES.campaignNotification(name, campaignName, discount, endDate);
   return sendWithBreaker(email, template.subject, template.html, "Campaign");
 }
 
-export async function sendAdminAlertEmail(
-  adminEmail: string,
-  alertType: string,
-  customerName: string,
-  severity: string,
-  details: string,
-) {
-  const template = TEMPLATES.adminAlert(
-      alertType,
-      customerName,
-      severity,
-      details,
-    );
+export async function sendAdminAlertEmail(adminEmail: string, alertType: string, customerName: string, severity: string, details: string) {
+  const template = TEMPLATES.adminAlert(alertType, customerName, severity, details);
   return sendWithBreaker(adminEmail, template.subject, template.html, "Admin Alert");
 }
 
@@ -823,89 +551,67 @@ export async function sendAdminNewArtistNotification(name: string, email: string
   return sendWithBreaker(adminEmail, template.subject, template.html, "Admin New Artist Alert");
 }
 
-// ============================================
-// BATCH EMAIL FUNCTIONS
-// ============================================
+export async function sendBookingCancellationEmail(email: string, name: string, serviceType: string, date: string, refundNote: string) {
+  const template = TEMPLATES.bookingCancellation(name, serviceType, date, refundNote);
+  return sendWithBreaker(email, template.subject, template.html, "Booking Cancellation");
+}
 
-export async function sendGeneralNotificationEmail(
-  email: string,
-  name: string,
-  title: string,
-  message: string,
-  link?: string,
-) {
+export async function sendBookingCompletionEmail(email: string, name: string, serviceType: string, artistName: string) {
+  const template = TEMPLATES.bookingCompletion(name, serviceType, artistName);
+  return sendWithBreaker(email, template.subject, template.html, "Booking Completion");
+}
+
+export async function sendPayoutApprovedEmail(email: string, name: string, amount: number, transactionId?: string) {
+  const template = TEMPLATES.payoutApproved(name, amount, transactionId);
+  return sendWithBreaker(email, template.subject, template.html, "Payout Approved");
+}
+
+export async function sendPayoutRejectedEmail(email: string, name: string, amount: number, notes?: string) {
+  const template = TEMPLATES.payoutRejected(name, amount, notes);
+  return sendWithBreaker(email, template.subject, template.html, "Payout Rejected");
+}
+
+export async function sendGeneralNotificationEmail(email: string, name: string, title: string, message: string, link?: string) {
   const template = TEMPLATES.generalNotification(name, title, message, link);
   return sendWithBreaker(email, template.subject, template.html, "General Notification");
 }
 
-export async function sendBulkCampaignEmails(
-  recipients: Array<{ email: string; name: string }>,
-  campaignName: string,
-  discount: string,
-  endDate: string,
-) {
-  const results = await Promise.allSettled(
-    recipients.map((r) =>
-      sendCampaignEmail(r.email, r.name, campaignName, discount, endDate),
-    ),
-  );
-
+export async function sendBulkCampaignEmails(recipients: Array<{ email: string; name: string }>, campaignName: string, discount: string, endDate: string) {
+  const results = await Promise.allSettled(recipients.map((r) => sendCampaignEmail(r.email, r.name, campaignName, discount, endDate)));
   const successful = results.filter((r) => r.status === "fulfilled").length;
   const failed = results.filter((r) => r.status === "rejected").length;
+  console.log(`[EMAIL] Bulk campaign emails: ${successful} sent, ${failed} failed`);
+  return { successful, failed, total: recipients.length };
+}
 
-  console.log(
-    `[EMAIL] Bulk campaign emails: ${successful} sent, ${failed} failed`,
-  );
+export async function sendBulkFlashSaleEmails(recipients: Array<{ email: string; name: string }>, saleName: string, discount: string, endsAt: string) {
+  const results = await Promise.allSettled(recipients.map((r) => sendFlashSaleEmail(r.email, r.name, saleName, discount, endsAt)));
+  const successful = results.filter((r) => r.status === "fulfilled").length;
+  const failed = results.filter((r) => r.status === "rejected").length;
+  console.log(`[EMAIL] Bulk flash sale emails: ${successful} sent, ${failed} failed`);
   return { successful, failed, total: recipients.length };
 }
 
 export async function sendWelcomeEmail(email: string, name: string) {
-  // Use shared transporter check
   const transporter = getTransporter();
   if (!(transporter as any).options.auth?.user) {
-    console.log(
-      "[EMAIL] SMTP not configured. Would send welcome email to:",
-      email,
-    );
+    console.log("[EMAIL] SMTP not configured. Would send welcome email to:", email);
     return { success: false, error: "Email service not configured" };
   }
 
   try {
     const template = {
-      subject: `Welcome to ${COMPANY_NAME}!`,
-      html: `
-        <!DOCTYPE html>
-        <html>
-          <head>
-            <style>
-              body { font-family: 'Inter', Arial, sans-serif; line-height: 1.6; color: #333; }
-              .container { max-width: 600px; margin: 0 auto; padding: 20px; }
-              .header { background: linear-gradient(135deg, #e91e63, #9c27b0); color: white; padding: 30px; text-align: center; border-radius: 10px 10px 0 0; }
-              .content { background: #fff; padding: 30px; border: 1px solid #eee; }
-              .footer { background: #f9fafb; padding: 20px; text-align: center; font-size: 12px; color: #666; border-radius: 0 0 10px 10px; }
-              .cta-button { display: inline-block; background: linear-gradient(135deg, #e91e63, #9c27b0); color: white; padding: 15px 30px; border-radius: 25px; text-decoration: none; font-weight: bold; margin-top: 20px; }
-            </style>
-          </head>
-          <body>
-            <div class="container">
-              <div class="header">
-                <h1>Welcome to ${COMPANY_NAME}!</h1>
-              </div>
-              <div class="content">
-                <p>Hi ${name},</p>
-                <p>We are thrilled to have you join our community!</p>
-                <p>Explore our premium cleanup and makeup services, book your favorite artists, and start earning loyalty points with every booking.</p>
-                <p style="text-align: center;">
-                  <a href="${process.env.NEXT_PUBLIC_APP_URL}/customer/dashboard" class="cta-button">Explore Services</a>
-                </p>
-              </div>
-              <div class="footer">
-                <p>${COMPANY_NAME} | Your Beauty, Our Priority</p>
-              </div>
-            </div>
-          </body>
-        </html>
-      `
+      subject: `Welcome to the Inner Circle`,
+      html: EmailLayout(
+        `INITIATION`,
+        `Welcome to ${COMPANY_NAME}`,
+        `
+        <p style="${STYLES.paragraph}">Dear ${name},</p>
+        <p style="${STYLES.paragraph}">You have successfully joined a community that values perfection above all else.</p>
+        <p style="${STYLES.paragraph}">From exclusive artist bookings to premium beauty cleanup services, your journey to flawless aesthetics begins here.</p>
+        `,
+        { text: "Explore The Menu", url: `${APP_URL}/customer/dashboard` }
+      )
     };
 
     const result = await emailBreaker.execute(async () => {
@@ -925,33 +631,6 @@ export async function sendWelcomeEmail(email: string, name: string) {
   }
 }
 
-
-
-export async function sendBulkFlashSaleEmails(
-  recipients: Array<{ email: string; name: string }>,
-  saleName: string,
-  discount: string,
-  endsAt: string,
-) {
-  const results = await Promise.allSettled(
-    recipients.map((r) =>
-      sendFlashSaleEmail(r.email, r.name, saleName, discount, endsAt),
-    ),
-  );
-
-  const successful = results.filter((r) => r.status === "fulfilled").length;
-  const failed = results.filter((r) => r.status === "rejected").length;
-
-  console.log(
-    `[EMAIL] Bulk flash sale emails: ${successful} sent, ${failed} failed`,
-  );
-  return { successful, failed, total: recipients.length };
-}
-
-// ============================================
-// EMERGENCY PAYOUT EMAIL (FOR ADMIN)
-// ============================================
-
 type BankDetailsForEmail = {
   accountHolderName: string;
   accountNumber: string;
@@ -960,119 +639,37 @@ type BankDetailsForEmail = {
   upiId?: string | null;
 };
 
-export async function sendEmergencyPayoutEmail(
-  adminEmails: string[],
-  artistName: string,
-  artistPhone: string,
-  amount: number,
-  reason: string,
-  bankDetails: BankDetailsForEmail,
-  approveLink: string,
-  rejectLink: string,
-  // ... other details
-) {
+export async function sendEmergencyPayoutEmail(adminEmails: string[], artistName: string, artistPhone: string, amount: number, reason: string, bankDetails: BankDetailsForEmail, approveLink: string, rejectLink: string) {
   const transporter = getTransporter();
   if (!(transporter as any).options.auth?.user) {
-    console.log(
-      "[EMAIL] SMTP not configured. Would send emergency payout email to admins:",
-      adminEmails,
-    );
+    console.log("[EMAIL] SMTP not configured. Would send emergency payout email to admins:", adminEmails);
     return { success: false, error: "Email service not configured" };
   }
 
-  const subject = `🚨 URGENT: Emergency Payout Request - ₹${amount.toLocaleString("en-IN")} - ${artistName}`;
+  const subject = `🚨 URGENT: Emergency W/D Request`;
   
-  const html = `
-    <!DOCTYPE html>
-    <html>
-      <head>
-        <style>
-          body { font-family: 'Inter', Arial, sans-serif; line-height: 1.6; color: #333; }
-          .container { max-width: 600px; margin: 0 auto; padding: 20px; }
-          .header { background: linear-gradient(135deg, #ef4444, #dc2626); color: white; padding: 30px; text-align: center; border-radius: 10px 10px 0 0; }
-          .content { background: #fff; padding: 30px; border: 1px solid #eee; }
-          .footer { background: #f9fafb; padding: 20px; text-align: center; font-size: 12px; color: #666; border-radius: 0 0 10px 10px; }
-          .amount-box { background: #fef2f2; border: 2px solid #ef4444; padding: 20px; border-radius: 10px; text-align: center; margin: 20px 0; }
-          .amount { font-size: 36px; font-weight: bold; color: #ef4444; }
-          .bank-details { background: #f0fdf4; padding: 20px; border-radius: 10px; margin: 20px 0; }
-          .bank-row { display: flex; padding: 8px 0; border-bottom: 1px solid #e5e7eb; }
-          .bank-label { font-weight: 600; width: 140px; color: #666; }
-          .bank-value { font-family: monospace; font-size: 14px; }
-          .reason-box { background: #fef3c7; border-left: 4px solid #f59e0b; padding: 15px; margin: 20px 0; }
-          .buttons { display: flex; gap: 15px; justify-content: center; margin-top: 25px; }
-          .btn { display: inline-block; padding: 15px 40px; border-radius: 25px; text-decoration: none; font-weight: bold; font-size: 16px; }
-          .btn-approve { background: #22c55e; color: white; }
-          .btn-reject { background: #ef4444; color: white; }
-        </style>
-      </head>
-      <body>
-        <div class="container">
-          <div class="header">
-            <h1>🚨 Emergency Payout Request</h1>
-          </div>
-          <div class="content">
-            <p>An artist has requested an <strong>emergency withdrawal</strong>. Please review and process manually.</p>
-            
-            <div class="amount-box">
-              <div class="amount">₹${amount.toLocaleString("en-IN")}</div>
-              <p style="margin: 5px 0 0;">Requested Amount</p>
-            </div>
-            
-            <h3>👤 Artist Details</h3>
-            <p><strong>Name:</strong> ${artistName}</p>
-            <p><strong>Phone:</strong> ${artistPhone}</p>
-            
-            <div class="reason-box">
-              <strong>Reason for Emergency:</strong><br>
-              ${reason}
-            </div>
-            
-            <h3>🏦 Bank Details (for manual transfer)</h3>
-            <div class="bank-details">
-              <div class="bank-row">
-                <span class="bank-label">Account Name:</span>
-                <span class="bank-value">${bankDetails.accountHolderName}</span>
-              </div>
-              <div class="bank-row">
-                <span class="bank-label">Account No:</span>
-                <span class="bank-value">${bankDetails.accountNumber}</span>
-              </div>
-              <div class="bank-row">
-                <span class="bank-label">Bank Name:</span>
-                <span class="bank-value">${bankDetails.bankName}</span>
-              </div>
-              <div class="bank-row">
-                <span class="bank-label">IFSC Code:</span>
-                <span class="bank-value">${bankDetails.ifscCode}</span>
-              </div>
-              ${bankDetails.upiId ? `
-              <div class="bank-row">
-                <span class="bank-label">UPI ID:</span>
-                <span class="bank-value">${bankDetails.upiId}</span>
-              </div>
-              ` : ''}
-            </div>
-            
-            <p style="text-align: center; margin-top: 30px;">
-              <strong>After completing the manual transfer, click Approve:</strong>
-            </p>
-            
-            <div class="buttons">
-              <a href="${approveLink}" class="btn btn-approve">✓ Approve (Done)</a>
-              <a href="${rejectLink}" class="btn btn-reject">✗ Reject</a>
-            </div>
-            
-            <p style="text-align: center; color: #666; font-size: 12px; margin-top: 20px;">
-              Clicking Approve will mark the payout as completed and deduct the wallet balance.
-            </p>
-          </div>
-          <div class="footer">
-            <p>${COMPANY_NAME} Admin System</p>
-          </div>
-        </div>
-      </body>
-    </html>
+  const content = `
+    <div style="${STYLES.statBox}; border: 1px solid #d32f2f;">
+      <div style="font-size: 36px; font-weight: 300; color: #d32f2f; text-align: center;">₹${amount.toLocaleString("en-IN")}</div>
+      <p style="margin: 5px 0 0; text-align: center; font-size: 11px; text-transform: uppercase; color: #888;">Artist: ${artistName}</p>
+    </div>
+    
+    <p style="${STYLES.paragraph}"><strong>Reason:</strong> ${reason}</p>
+    <p style="${STYLES.paragraph}"><strong>Phone:</strong> ${artistPhone}</p>
+    
+    <div style="background-color: rgba(255,255,255,0.05); padding: 20px; border: 1px solid rgba(255,255,255,0.1); margin: 20px 0;">
+      <p style="margin: 5px 0;"><strong>Bank:</strong> ${bankDetails.bankName}</p>
+      <p style="margin: 5px 0;"><strong>Acc:</strong> ${bankDetails.accountNumber}</p>
+      <p style="margin: 5px 0;"><strong>IFSC:</strong> ${bankDetails.ifscCode}</p>
+    </div>
+    
+    <div style="text-align: center; margin-top: 30px;">
+      <a href="${approveLink}" style="color: #22c55e; font-weight: bold; margin-right: 20px; text-decoration: none;">[ APPROVE ]</a>
+      <a href="${rejectLink}" style="color: #d32f2f; font-weight: bold; text-decoration: none;">[ REJECT ]</a>
+    </div>
   `;
+
+  const html = EmailLayout(`EMERGENCY`, `Payout Request`, content);
 
   try {
     const results = await Promise.allSettled(
@@ -1094,4 +691,3 @@ export async function sendEmergencyPayoutEmail(
     return { success: false, error };
   }
 }
-

@@ -20,7 +20,10 @@ export async function GET(request: NextRequest) {
       where: { approvalToken: token },
       include: {
         artist: {
-          include: { bankDetails: true },
+          include: { 
+            bankDetails: true,
+            user: { select: { email: true } }
+          },
         },
       },
     });
@@ -99,6 +102,13 @@ export async function GET(request: NextRequest) {
         },
       });
 
+      if (payout.artist.user?.email) {
+          try {
+             const { sendPayoutApprovedEmail } = await import("@/lib/emailNotifications");
+             await sendPayoutApprovedEmail(payout.artist.user.email, payout.artist.fullName, Number(payout.amount));
+          } catch (e) { console.error("Email failed", e); }
+      }
+
       return NextResponse.json({
         success: true,
         message: `Payout of ₹${payout.amount} to ${payout.artist.fullName} marked as completed. Wallet deducted.`,
@@ -123,6 +133,13 @@ export async function GET(request: NextRequest) {
           },
         }),
       ]);
+
+      if (payout.artist.user?.email) {
+          try {
+            const { sendPayoutRejectedEmail } = await import("@/lib/emailNotifications");
+            await sendPayoutRejectedEmail(payout.artist.user.email, payout.artist.fullName, Number(payout.amount), "Rejected via email approval link");
+          } catch (e) { console.error("Email failed", e); }
+      }
 
       return NextResponse.json({
         success: true,
@@ -159,7 +176,10 @@ export async function POST(request: NextRequest) {
       where: { id: payoutId },
       include: {
         artist: {
-          include: { bankDetails: true },
+          include: { 
+            bankDetails: true,
+            user: { select: { email: true } }
+          },
         },
       },
     });
@@ -200,6 +220,13 @@ export async function POST(request: NextRequest) {
         },
       });
 
+      if (payout.artist.user?.email) {
+          try {
+             const { sendPayoutApprovedEmail } = await import("@/lib/emailNotifications");
+             await sendPayoutApprovedEmail(payout.artist.user.email, payout.artist.fullName, Number(payout.amount), transactionId);
+          } catch (e) { console.error("Email failed", e); }
+      }
+
       return NextResponse.json({
         success: true,
         message: `Payout of ₹${payout.amount} approved and wallet deducted`,
@@ -228,12 +255,20 @@ export async function POST(request: NextRequest) {
         }),
       ]);
 
+      if (payout.artist.user?.email) {
+          try {
+             const { sendPayoutRejectedEmail } = await import("@/lib/emailNotifications");
+             await sendPayoutRejectedEmail(payout.artist.user.email, payout.artist.fullName, Number(payout.amount), notes || "Rejected by admin");
+          } catch (e) { console.error("Email failed", e); }
+      }
+
       return NextResponse.json({
         success: true,
         message: "Payout request rejected",
         payout: updatedPayout,
       });
     }
+
   } catch (error) {
     console.error("Error processing approval:", error);
     return NextResponse.json({ error: "Failed to process" }, { status: 500 });

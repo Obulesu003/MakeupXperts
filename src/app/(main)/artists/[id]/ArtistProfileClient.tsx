@@ -78,10 +78,10 @@ export default function ArtistProfileClient({ id }: { id: string }) {
     if (items.length === 0) return null;
     
     return (
-      <div style={{ display: "flex", gap: "6px", marginTop: "8px", overflowX: "auto", paddingBottom: "4px" }}>
+      <div style={{ display: "flex", gap: "8px", marginTop: "10px", overflowX: "auto", paddingBottom: "8px", maxWidth: "100%" }}>
         {items.slice(0,5).map((item: any) => (
-          <div key={item.id} style={{ flexShrink: 0, width: "50px", height: "50px", borderRadius: "4px", overflow: "hidden", border: "1px solid rgba(255,255,255,0.1)" }}>
-             <Image src={item.url} alt={serviceName} width={50} height={50} style={{ objectFit: "cover", width: "100%", height: "100%" }} />
+          <div key={item.id} style={{ flexShrink: 0, width: "60px", height: "60px", borderRadius: "8px", overflow: "hidden", border: "1px solid rgba(255,255,255,0.1)" }}>
+             <Image src={item.url} alt={serviceName} width={60} height={60} style={{ objectFit: "cover", width: "100%", height: "100%" }} />
           </div>
         ))}
       </div>
@@ -209,6 +209,11 @@ export default function ArtistProfileClient({ id }: { id: string }) {
       </div>
     );
   }
+
+  // Determine if any bridal services are active
+  const hasBridalServices = artist.bridalPackage > 0 || artist.bridalHD > 0 || artist.bridalAirbrush > 0;
+  // Determine if any party services are active
+  const hasPartyServices = artist.partyPackage > 0 || artist.guestMakeup > 0;
 
   return (
     <div className={styles.page}>
@@ -392,101 +397,108 @@ export default function ArtistProfileClient({ id }: { id: string }) {
             <div className={styles.sidebar}>
               <div className={styles.pricingCard}>
                 <h3>Service Pricing</h3>
-                <div className={styles.priceCategory}>
-                  <h4>Bridal Services</h4>
-                  <div className={styles.priceRow} style={{ flexDirection: "column", alignItems: "flex-start" }}>
-                    <div style={{ display: "flex", justifyContent: "space-between", width: "100%" }}>
-                        <span>Bridal Makeup Package</span>
-                        <strong>
-                        {artist.bridalPackage
-                            ? `₹${artist.bridalPackage.toLocaleString()}`
-                            : "Ask"}
-                        </strong>
-                    </div>
-                    {renderServiceThumbnails("Bridal Makeup")}
+
+                {/* Bridal Services */}
+                {hasBridalServices && (
+                  <div className={styles.priceCategory}>
+                    <h4>Bridal Services</h4>
+                    {artist.bridalPackage > 0 && (
+                      <div className={styles.priceRow} style={{ flexDirection: "column", alignItems: "flex-start" }}>
+                        <div style={{ display: "flex", justifyContent: "space-between", width: "100%" }}>
+                            <span>Bridal Makeup Package</span>
+                            <strong>₹{artist.bridalPackage.toLocaleString()}</strong>
+                        </div>
+                        {renderServiceThumbnails("Bridal Makeup")}
+                      </div>
+                    )}
+                    {artist.bridalHD > 0 && (
+                      <div className={styles.priceRow} style={{ flexDirection: "column", alignItems: "flex-start" }}>
+                        <div style={{ display: "flex", justifyContent: "space-between", width: "100%" }}>
+                            <span>Bridal HD Makeup</span>
+                            <strong>₹{artist.bridalHD.toLocaleString()}</strong>
+                        </div>
+                        {renderServiceThumbnails("HD Makeup")}
+                      </div>
+                    )}
+                    {artist.bridalAirbrush > 0 && (
+                      <div className={styles.priceRow} style={{ flexDirection: "column", alignItems: "flex-start" }}>
+                        <div style={{ display: "flex", justifyContent: "space-between", width: "100%" }}>
+                            <span>Bridal Airbrush Makeup</span>
+                            <strong>₹{artist.bridalAirbrush.toLocaleString()}</strong>
+                        </div>
+                        {renderServiceThumbnails("Airbrush Makeup")}
+                      </div>
+                    )}
                   </div>
-                  <div className={styles.priceRow} style={{ flexDirection: "column", alignItems: "flex-start" }}>
-                    <div style={{ display: "flex", justifyContent: "space-between", width: "100%" }}>
-                        <span>Bridal HD Makeup</span>
-                        <strong>
-                        {artist.bridalHD
-                            ? `₹${artist.bridalHD.toLocaleString()}`
-                            : "Ask"}
-                        </strong>
-                    </div>
-                     {renderServiceThumbnails("HD Makeup")}
+                )}
+
+                {/* Party & Other */}
+                {hasPartyServices && (
+                  <div className={styles.priceCategory}>
+                    <h4>Party & Other</h4>
+                    {artist.partyPackage > 0 && (
+                      <div className={styles.priceRow} style={{ flexDirection: "column", alignItems: "flex-start" }}>
+                        <div style={{ display: "flex", justifyContent: "space-between", width: "100%" }}>
+                            <span>Party Makeup</span>
+                            <strong>₹{artist.partyPackage.toLocaleString()}</strong>
+                        </div>
+                        {renderServiceThumbnails("Party Makeup")}
+                      </div>
+                    )}
+                    {artist.guestMakeup > 0 && (
+                      <div className={styles.priceRow} style={{ flexDirection: "column", alignItems: "flex-start" }}>
+                        <div style={{ display: "flex", justifyContent: "space-between", width: "100%" }}>
+                            <span>Guest Makeup</span>
+                            <strong>₹{artist.guestMakeup.toLocaleString()}</strong>
+                        </div>
+                        {renderServiceThumbnails("Guest Makeup")}
+                      </div>
+                    )}
                   </div>
-                  <div className={styles.priceRow} style={{ flexDirection: "column", alignItems: "flex-start" }}>
-                    <div style={{ display: "flex", justifyContent: "space-between", width: "100%" }}>
-                        <span>Bridal Airbrush Makeup</span>
-                        <strong>
-                        {artist.bridalAirbrush
-                            ? `₹${artist.bridalAirbrush.toLocaleString()}`
-                            : "Ask"}
-                        </strong>
-                    </div>
-                    {renderServiceThumbnails("Airbrush Makeup")}
-                  </div>
-                </div>
-                <div className={styles.priceCategory}>
-                  <h4>Party & Other</h4>
-                  <div className={styles.priceRow} style={{ flexDirection: "column", alignItems: "flex-start" }}>
-                    <div style={{ display: "flex", justifyContent: "space-between", width: "100%" }}>
-                        <span>Party Makeup</span>
-                        <strong>
-                        {artist.partyPackage
-                            ? `₹${artist.partyPackage.toLocaleString()}`
-                            : "Ask"}
-                        </strong>
-                    </div>
-                    {renderServiceThumbnails("Party Makeup")}
-                  </div>
-                  <div className={styles.priceRow} style={{ flexDirection: "column", alignItems: "flex-start" }}>
-                    <div style={{ display: "flex", justifyContent: "space-between", width: "100%" }}>
-                        <span>Guest Makeup</span>
-                        <strong>
-                        {artist.guestMakeup
-                            ? `₹${artist.guestMakeup.toLocaleString()}`
-                            : "Ask"}
-                        </strong>
-                    </div>
-                    {renderServiceThumbnails("Guest Makeup")}
-                  </div>
-                </div>
+                )}
 
                 {/* Custom Services */}
                 {artist.customServices && artist.customServices.length > 0 && (
                   <div
                     className={styles.priceCategory}
                     style={{
-                      borderTop: "1px solid rgba(255,255,255,0.1)",
+                      borderTop: hasBridalServices || hasPartyServices ? "1px solid rgba(255,255,255,0.1)" : "none",
                       paddingTop: "1rem",
                       marginTop: "1rem",
                     }}
                   >
-                    <h4>Special Services</h4>
-                    {artist.customServices.map((service: any, idx: number) => (
-                      <div key={idx} className={styles.priceRow} style={{ flexDirection: "column", alignItems: "flex-start" }}>
-                        <div style={{ display: "flex", justifyContent: "space-between", width: "100%" }}>
-                            <span>
-                            {service.name}
-                            {service.description && (
-                                <small
-                                style={{
-                                    display: "block",
-                                    fontSize: "0.7em",
-                                    color: "rgba(255,255,255,0.5)",
-                                }}
-                                >
-                                {service.description}
-                                </small>
-                            )}
-                            </span>
-                            <strong>₹{service.price.toLocaleString()}</strong>
+                     {/* Filter to show only if price > 0, though likely custom services typically have price */}
+                     {artist.customServices.map((service: any, idx: number) => (
+                       (service.price > 0) && (
+                        <div key={idx} className={styles.priceRow} style={{ flexDirection: "column", alignItems: "flex-start" }}>
+                          <div style={{ display: "flex", justifyContent: "space-between", width: "100%" }}>
+                              <span>
+                              {service.name}
+                              {service.description && (
+                                  <small
+                                  style={{
+                                      display: "block",
+                                      fontSize: "0.7em",
+                                      color: "rgba(255,255,255,0.5)",
+                                  }}
+                                  >
+                                  {service.description}
+                                  </small>
+                              )}
+                              </span>
+                              <strong>₹{service.price.toLocaleString()}</strong>
+                          </div>
+                          {renderServiceThumbnails(service.name)}
                         </div>
-                         {renderServiceThumbnails(service.name)}
-                      </div>
+                       )
                     ))}
+                  </div>
+                )}
+                
+                {/* Fallback if no services are priced */}
+                {!hasBridalServices && !hasPartyServices && (!artist.customServices || artist.customServices.length === 0) && (
+                  <div style={{ padding: "2rem", textAlign: "center", color: "#666" }}>
+                    <p>Contact for pricing</p>
                   </div>
                 )}
               </div>

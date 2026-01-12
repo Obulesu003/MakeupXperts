@@ -321,6 +321,28 @@ export default function ArtistProfileClient({ id }: { id: string }) {
                     <span className={styles.badge}>✓ Owns Salon</span>
                   )}
                 </div>
+
+                {/* Video Introduction */}
+                {artist.videoIntroUrl && (
+                  <div style={{ marginTop: "2rem" }}>
+                    <h3 style={{ marginBottom: "1rem", fontSize: "1.2rem", color: "#d4af37" }}>Video Introduction</h3>
+                    <div style={{ 
+                      borderRadius: "12px", 
+                      overflow: "hidden", 
+                      background: "#000",
+                      boxShadow: "0 10px 30px rgba(0,0,0,0.3)",
+                      aspectRatio: "16/9",
+                      width: "100%",
+                      maxWidth: "800px"
+                    }}>
+                      <video 
+                        src={artist.videoIntroUrl} 
+                        controls 
+                        style={{ width: "100%", height: "100%", objectFit: "cover" }}
+                      />
+                    </div>
+                  </div>
+                )}
               </div>
 
               {/* Portfolio */}

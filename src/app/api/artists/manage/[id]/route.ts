@@ -91,6 +91,8 @@ export async function PATCH(
       brands,
       instagram,
       facebook,
+      profilePicture,
+      videoIntroUrl,
       // New Pricing Fields
       bridalPackage,
       bridalHD,
@@ -111,6 +113,8 @@ export async function PATCH(
         experience: parseFloat(experience),
         bio,
         brandsUsed: brands, 
+        profilePicture,
+        videoIntroUrl,
         socialLinks: JSON.stringify({ instagram, facebook }),
         
         // Detailed Pricing

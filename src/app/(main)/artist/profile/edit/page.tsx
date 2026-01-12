@@ -29,6 +29,7 @@ export default function ArtistProfileEdit() {
     instagram: "",
     facebook: "",
     profilePicture: "",
+    videoIntroUrl: "",
     // Standard Pricing
     bridalPackage: "",
     bridalHD: "",
@@ -76,6 +77,7 @@ export default function ArtistProfileEdit() {
           instagram: (socialLinks as any).instagram || "",
           facebook: (socialLinks as any).facebook || "",
           profilePicture: data.profilePicture || "",
+          videoIntroUrl: data.videoIntroUrl || "",
           bridalPackage: data.bridalPackage?.toString() || "",
           bridalHD: data.bridalHD?.toString() || "",
           bridalAirbrush: data.bridalAirbrush?.toString() || "",
@@ -204,6 +206,17 @@ export default function ArtistProfileEdit() {
               onUpload={(url) => setFormData({ ...formData, profilePicture: url })}
               folder="artists"
               label="Change Photo"
+            />
+          </div>
+
+          <div className={styles.uploadSection}>
+            <label>Video Introduction</label>
+            <ImageUpload
+              currentImage={formData.videoIntroUrl}
+              onUpload={(url) => setFormData({ ...formData, videoIntroUrl: url })}
+              folder="artists"
+              label="Change Video"
+              accept="video/mp4,video/webm"
             />
           </div>
 

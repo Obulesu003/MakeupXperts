@@ -94,6 +94,7 @@ export async function GET(
       avgRating,
       reviewCount: artist._count.reviews,
       certifiedBy: artist.certifiedBy, // Public credential
+      videoIntroUrl: artist.videoIntroUrl, // Added for introduction video
       userId: artist.userId, // Required for client-side ownership check
     };
 

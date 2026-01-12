@@ -192,7 +192,7 @@ export default function ArtistProfileClient({ id }: { id: string }) {
                 artistId={artist.id}
                 onItemAdded={fetchArtist}
                 services={[
-                  ...artist.expertise.split(", "),
+                  ...(typeof artist.expertise === 'string' ? artist.expertise.split(", ") : []),
                   ...(artist.customServices || []).map((s: any) => s.name)
                 ]}
               />
@@ -255,7 +255,7 @@ export default function ArtistProfileClient({ id }: { id: string }) {
                 {artist.certifiedBy && <span>🎓 {artist.certifiedBy}</span>}
               </div>
               <div className={styles.expertise}>
-                {artist.expertise && artist.expertise.split(", ").filter(Boolean).map((exp: string) => (
+                {artist.expertise && typeof artist.expertise === 'string' && artist.expertise.split(", ").filter(Boolean).map((exp: string) => (
                   <span key={exp} className={styles.tag}>
                     {formatExpertise(exp)}
                   </span>

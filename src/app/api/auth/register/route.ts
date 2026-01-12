@@ -100,9 +100,12 @@ export async function POST(request: NextRequest) {
     });
 
     // Send Welcome Email
-    import("@/lib/gmailEmail").then(({ sendWelcomeEmail }) => {
-        sendWelcomeEmail(email, fullName).catch((err) => console.error("Welcome email failed:", err));
-    });
+    try {
+        const { sendWelcomeEmail } = await import("@/lib/gmailEmail");
+        await sendWelcomeEmail(email, fullName);
+    } catch (err) {
+        console.error("Welcome email failed:", err);
+    }
 
     return NextResponse.json(
       {

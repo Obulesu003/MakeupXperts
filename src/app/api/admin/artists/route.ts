@@ -120,23 +120,21 @@ export async function PATCH(req: NextRequest) {
     });
 
     // Notify Artist on Status Change
+    // Notify Artist on Status Change
     if (status && artist.user?.email) {
-      import("@/lib/emailNotifications").then(
-        ({ sendArtistWelcomeEmail, sendArtistRejectionEmail }) => {
-          if (status === "APPROVED") {
-            sendArtistWelcomeEmail(artist.user.email, artist.fullName).catch(
-              console.error,
-            );
-          } else if (status === "REJECTED" || status === "SUSPENDED") {
-            const reason = "Profile does not meet criteria or violated terms."; // You might want to pass a specific reason in the body if available
-            sendArtistRejectionEmail(
-              artist.user.email,
-              artist.fullName,
-              reason,
-            ).catch(console.error);
-          }
-        },
-      );
+      try {
+        const { sendArtistWelcomeEmail, sendArtistRejectionEmail } = await import("@/lib/emailNotifications");
+        
+        if (status === "APPROVED") {
+          await sendArtistWelcomeEmail(artist.user.email, artist.fullName);
+        } else if (status === "REJECTED" || status === "SUSPENDED") {
+          const reason = "Profile does not meet criteria or violated terms.";
+          await sendArtistRejectionEmail(artist.user.email, artist.fullName, reason);
+        }
+      } catch (emailError) {
+        console.error("Failed to send status notification email:", emailError);
+        // Don't fail the request, just log it
+      }
     }
 
     // Audit log

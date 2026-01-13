@@ -113,7 +113,7 @@ export async function POST(request: NextRequest) {
     const booking = await prisma.booking.findUnique({
       where: { id: bookingId },
       include: {
-        artist: { select: { id: true, fullName: true, userId: true, email: true } }, // Added email select if not present on artist model directly, wait artist model has userId which links to User. Artist model doesn't have email. User has email.
+        artist: { select: { id: true, fullName: true, userId: true } },
         customer: { select: { id: true, name: true, email: true, phone: true, address: true } },
       },
     });
